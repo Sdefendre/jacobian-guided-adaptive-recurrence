@@ -202,8 +202,9 @@ def plot(arms: Dict[str, Rows], out_png: Path, title: str) -> None:
         if ylim:
             ax.set_ylim(*ylim)
 
-    grouped(axes[0, 0], "id", "accuracy", 100, "ID accuracy (%)", "(a) ID accuracy, mean ± SD over seeds", (0, 105))
-    axes[0, 0].legend(frameon=False, fontsize=8, loc="lower left")
+    grouped(axes[0, 0], "id", "accuracy", 100, "ID accuracy (%)", "(a) ID accuracy, mean ± SD over seeds", (0, 128))
+    axes[0, 0].set_yticks(range(0, 101, 20))
+    axes[0, 0].legend(frameon=False, fontsize=8, loc="upper center", ncol=2)
     grouped(axes[0, 1], "id", "depth_spearman", 1, "Spearman ρ(E[T|x], k)", "(b) Depth alignment ρ (ID), mean ± SD", (-1, 1))
     axes[0, 1].axhline(0, color=muted, linewidth=0.8)
 
@@ -263,7 +264,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     arms: Dict[str, Rows] = {}
     for spec in args.arm:
-        label, _, path = spec.partition("=")
+        label, _, path = spec.rpartition("=")  # labels may contain "="
         arms[label] = load_arm(Path(path))
 
     parts = ["## Summary (mean ± SD over seeds)", "", summary_table(arms), "",
