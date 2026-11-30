@@ -14,8 +14,10 @@ This directory provides a minimal, modular PyTorch reference implementation of *
   - Variable-Density Binary Parity
   - Multi-Digit Addition stratified by carry-chain length
   - Iterative $k$-Hop Pointer Chasing
-- [`scripts/train_tier1.py`](./scripts/train_tier1.py) — Reproducible multi-seed Tier 1 training & ablation CLI logging ID/OOD accuracy, mean steps, wall-clock latency, Spearman difficulty correlation $\rho(\mathbb{E}[T|x], d^*(x))$, and JSON trajectory traces.
-- [`tests/test_jgar.py`](./tests/test_jgar.py) — Unit tests verifying task generators, mathematical JVP identities, the Tier 1 harness, and end-to-end forward/backward passes across all modes.
+- [`jgar/maze.py`](./jgar/maze.py) — Tier 2 solvable $H \times W$ Grid Maze generator (exact BFS shortest path $d^*(x)$) + `JGARGridMazeModel` with per-cell sensitivity wavefront recording.
+- [`jgar/lm.py`](./jgar/lm.py) — Tier 3 strictly causal `JGARLanguageModel` with **per-token adaptive halting** and per-token causal JVP/FD sensitivity probes.
+- [`scripts/train_tier1.py`](./scripts/train_tier1.py), [`scripts/train_tier2_maze.py`](./scripts/train_tier2_maze.py), [`scripts/train_tier3_lm.py`](./scripts/train_tier3_lm.py), [`scripts/plot_tier1.py`](./scripts/plot_tier1.py) — Reproducible multi-seed training, ablation, and plotting CLIs with KL warmup.
+- [`tests/`](./tests/) — Unit tests verifying task generators, BFS exactness, mathematical JVP identities, **strict LM causality under JVP/FD probes**, and end-to-end smoke tests across Tier 1, Tier 2, and Tier 3.
 
 ## Running a Tier 1 Experiment
 

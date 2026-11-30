@@ -4,7 +4,8 @@
 
 [![Build Paper & Run Tests](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/actions/workflows/build-paper.yml/badge.svg)](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/actions/workflows/build-paper.yml)
 [![Project Page & Simulator](https://img.shields.io/badge/Live%20Site-Simulator%20%26%20Slides-0f766e.svg)](https://sdefendre.github.io/jacobian-guided-adaptive-recurrence/)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sdefendre/jacobian-guided-adaptive-recurrence/blob/main/notebooks/jgar_tier1_quickstart.ipynb)
+[![Tier 1 Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sdefendre/jacobian-guided-adaptive-recurrence/blob/main/notebooks/jgar_tier1_quickstart.ipynb)
+[![Tier 2 & 3 GPU Colab](https://img.shields.io/badge/Colab%20GPU-Tier%202%20Maze%20%26%20Tier%203%20LM-f9ab00.svg?logo=googlecolab)](https://colab.research.google.com/github/Sdefendre/jacobian-guided-adaptive-recurrence/blob/main/notebooks/jgar_tier2_tier3_colab_gpu.ipynb)
 [![Paper PDF](https://img.shields.io/badge/Paper-arXiv--Style%20PDF-b31b1b.svg)](paper/jgar_paper.pdf)
 [![Slides PDF](https://img.shields.io/badge/Slides-16%3A9%20PDF-1e3a8a.svg)](slides/jgar_slides.pdf)
 [![Code License: MIT](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](LICENSE)
@@ -39,7 +40,8 @@ Because materializing full state-to-state Jacobians scales as $\mathcal{O}(D^2)$
 | **arXiv-Style Research Paper (PDF)** | [`paper/jgar_paper.pdf`](paper/jgar_paper.pdf) | 13-page preprint with 26 verified academic references, mathematical formulation, complexity break-even bounds, failure modes, and falsifiable experimental protocol |
 | **LaTeX Source & arXiv Bundle** | [`paper/main.tex`](paper/main.tex), [`paper/references.bib`](paper/references.bib) | Full reproducible LaTeX + TikZ figures + `arxiv.sty` (`make pdf` and `make arxiv-tar` for direct arXiv upload) |
 | **Accompanying Slides (PDF & Web)** | [`slides/jgar_slides.pdf`](slides/jgar_slides.pdf) · [Live Web Deck](https://sdefendre.github.io/jacobian-guided-adaptive-recurrence/slides/index.html) | 14-slide 16:9 presentation deck ready for talks, reading groups, and offline browser presenting |
-| **Tier 1 Benchmark Harness & Colab** | [`code/scripts/train_tier1.py`](code/scripts/train_tier1.py) · [`notebooks/jgar_tier1_quickstart.ipynb`](notebooks/jgar_tier1_quickstart.ipynb) | Multi-seed training/ablation CLI & 1-click Google Colab notebook logging ID/OOD accuracy, mean steps, wall-clock ms, and Spearman depth correlation |
+| **Tier 1 Benchmark Harness & Colab** | [`code/scripts/train_tier1.py`](code/scripts/train_tier1.py) · [`notebooks/jgar_tier1_quickstart.ipynb`](notebooks/jgar_tier1_quickstart.ipynb) | Multi-seed Tier 1 CLI & Colab notebook + [First 5-seed pilot results (Issue #1)](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/1) |
+| **Tier 2 Maze & Tier 3 Causal LM (GPU)** | [`code/scripts/train_tier2_maze.py`](code/scripts/train_tier2_maze.py) · [`code/scripts/train_tier3_lm.py`](code/scripts/train_tier3_lm.py) · [`notebooks/jgar_tier2_tier3_colab_gpu.ipynb`](notebooks/jgar_tier2_tier3_colab_gpu.ipynb) | 1-click Colab A100/L4/T4 notebook for $9\times 9$ Grid Maze (with KL warmup & per-cell sensitivity wavefronts) and Per-Token Adaptive Causal LM on WikiText-2 / TinyStories |
 | **Minimal PyTorch Reference Code** | [`code/jgar/`](code/jgar/) | JVP sensitivity probes (`probes.py`), `JGARTransformer` with all 8 ablation modes (`model.py`), Tier 1 exact-depth task generators (`tasks.py`), and unit tests |
 | **Open Research Roadmap** | [`ROADMAP.md`](ROADMAP.md) | Phased experimental milestones (Tier 1–3) & falsification checklist |
 

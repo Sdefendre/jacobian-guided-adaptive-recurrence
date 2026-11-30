@@ -5,6 +5,7 @@ Working concept / experimental research blueprint accompanying:
 via Local Sensitivity Diagnostics" (v0.1).
 """
 
+from .maze import generate_maze_dataset
 from .tasks import (
     generate_carry_addition_dataset,
     generate_parity_dataset,
@@ -15,9 +16,12 @@ __all__ = [
     "generate_parity_dataset",
     "generate_carry_addition_dataset",
     "generate_pointer_chasing_dataset",
+    "generate_maze_dataset",
 ]
 
 try:
+    from .lm import JGARLMConfig, JGARLMOutput, JGARLanguageModel, compute_lm_loss
+    from .maze import JGARGridMazeConfig, JGARGridMazeModel, JGARGridMazeOutput, compute_maze_loss
     from .model import JGARConfig, JGAROutput, JGARTransformer, compute_jgar_loss
     from .probes import (
         amortized_power_iteration_step,
@@ -31,6 +35,14 @@ try:
         "JGAROutput",
         "JGARTransformer",
         "compute_jgar_loss",
+        "JGARGridMazeConfig",
+        "JGARGridMazeModel",
+        "JGARGridMazeOutput",
+        "compute_maze_loss",
+        "JGARLMConfig",
+        "JGARLMOutput",
+        "JGARLanguageModel",
+        "compute_lm_loss",
         "directional_contraction_jvp",
         "hutchinson_frobenius_jvp",
         "amortized_power_iteration_step",
