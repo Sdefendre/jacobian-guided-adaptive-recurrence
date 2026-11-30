@@ -35,10 +35,24 @@ from jgar.lm import JGARLMConfig, JGARLanguageModel, compute_lm_loss  # noqa: E4
 from scripts.train_tier1 import resolve_device, spearman_rank_corr  # noqa: E402
 
 
+class _ByteTokenizer:
+    """Zero-dependency UTF-8 byte tokenizer (vocab=256) for fast WikiText-2 / TinyStories runs."""
+
+    n_vocab = 256
+    eot_token = 10  # newline
+
+    def encode_ordinary(self, text: str) -> List[int]:
+        return list(text.encode("utf-8", errors="ignore"))
+
+    def decode(self, ids: Sequence[int]) -> str:
+        return bytes(ids).decode("utf-8", errors="replace")
+
+
 def load_lm_tokens(
     dataset_name: str,
     max_train_tokens: int = 1_500_000,
     max_val_tokens: int = 120_000,
+    tokenizer_type: str = "gpt2",
     seed: int = 42,
 ) -> Tuple[torch.Tensor, torch.Tensor, int, Optional[object]]:
     """Return (train_ids, val_ids, vocab_size, tokenizer_or_None)."""
@@ -67,19 +81,24 @@ def load_lm_tokens(
         return tr, va, vocab_size, None
 
     try:
-        import tiktoken
         from datasets import load_dataset
     except ImportError as exc:
         raise ImportError(
-            f"Dataset '{dataset_name}' requires `datasets` and `tiktoken`. "
-            "Install via: pip install datasets tiktoken"
+            f"Dataset '{dataset_name}' requires `datasets`. Install via: pip install datasets tiktoken"
         ) from exc
 
-    enc = tiktoken.get_encoding("gpt2")
-    vocab_size = enc.n_vocab  # 50257
+    if tokenizer_type == "byte":
+        enc = _ByteTokenizer()
+    else:
+        try:
+            import tiktoken
+        except ImportError as exc:
+            raise ImportError("GPT-2 tokenization requires `tiktoken` (or pass --tokenizer byte).") from exc
+        enc = tiktoken.get_encoding("gpt2")
+    vocab_size = enc.n_vocab
 
     if dataset_name == "wikitext2":
-        ds = load_dataset("wikitext", "wikitext-2-raw-v1")
+        ds = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1")
         tr_text = "\n".join(t for t in ds["train"]["text"] if t.strip())
         va_text = "\n".join(t for t in ds["validation"]["text"] if t.strip())
         tr_ids = enc.encode_ordinary(tr_text)[:max_train_tokens]
@@ -306,6 +325,7 @@ def format_lm_markdown(results: List[Dict[str, object]]) -> str:
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Run Tier 3 Per-Token Adaptive Causal LM benchmarks.")
     p.add_argument("--dataset", choices=("wikitext2", "tinystories", "synthetic"), default="wikitext2")
+    p.add_argument("--tokenizer", choices=("gpt2", "byte"), default="gpt2")
     p.add_argument("--modes", default="fixed,pondernet,residual_only,random_probe,jgar_fd,jgar_dir")
     p.add_argument("--seeds", default="0,1")
     p.add_argument("--d-model", type=int, default=256)
@@ -334,9 +354,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     modes = [m.strip() for m in args.modes.split(",") if m.strip()]
     seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
 
-    print(f"Loading dataset '{args.dataset}'...")
+    print(f"Loading dataset '{args.dataset}' (tokenizer={args.tokenizer})...")
     train_stream, val_stream, vocab_size, tokenizer = load_lm_tokens(
-        args.dataset, max_train_tokens=args.max_train_tokens, max_val_tokens=args.max_val_tokens
+        args.dataset,
+        max_train_tokens=args.max_train_tokens,
+        max_val_tokens=args.max_val_tokens,
+        tokenizer_type=args.tokenizer,
     )
     print(f"Loaded {train_stream.numel():,} train tokens, {val_stream.numel():,} val tokens (vocab={vocab_size:,}).")
 

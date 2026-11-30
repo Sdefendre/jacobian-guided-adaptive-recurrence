@@ -145,8 +145,21 @@ class JGARLanguageModel(nn.Module):
         self.controller = HaltingController(cfg.d_model, diag_dim)
         self.coda_norm = nn.LayerNorm(cfg.d_model)
         self.lm_head = nn.Linear(cfg.d_model, cfg.vocab_size, bias=False)
+        # GPT-2 standard initialization (critical when weight-tying token_emb and lm_head!)
+        self.apply(self._init_weights)
+        # Preserve negative halting-gate bias so pondering does not collapse at step 1
+        nn.init.constant_(self.controller.net[-1].bias, -1.5)
         # Weight tying between input embeddings and output unembedding head
         self.lm_head.weight = self.token_emb.weight
+
+    @staticmethod
+    def _init_weights(module: nn.Module) -> None:
+        if isinstance(module, nn.Linear):
+            nn.init.normal_(module.weight, mean=0.0, std=0.02)
+            if module.bias is not None:
+                nn.init.zeros_(module.bias)
+        elif isinstance(module, nn.Embedding):
+            nn.init.normal_(module.weight, mean=0.0, std=0.02)
 
     def _per_token_fd_kappa(
         self,
