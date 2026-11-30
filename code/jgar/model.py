@@ -60,6 +60,7 @@ class JGARConfig:
     jac_max_nu: float = 1.5
     fd_step_size: float = 1e-3
     dropout: float = 0.0
+    pool: Literal["mean", "last"] = "mean"
 
 
 @dataclass
@@ -254,7 +255,8 @@ class JGARTransformer(nn.Module):
             if self.cfg.detach_diagnostics:
                 s_vec = s_vec.detach()
 
-            pooled = self.coda_norm(h_next).mean(dim=1)
+            normed_h = self.coda_norm(h_next)
+            pooled = normed_h[:, -1, :] if self.cfg.pool == "last" else normed_h.mean(dim=1)
             logits_t = self.coda_head(pooled)
             step_logits_list.append(logits_t)
 

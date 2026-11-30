@@ -105,7 +105,7 @@ def build_task_splits(
         return train, id_eval, ood_eval, 12, 2, 2 * num_digits + 1
 
     if task == "pointer_chase":
-        num_nodes = 12
+        num_nodes = 8
         train = generate_pointer_chasing_dataset(train_size, num_nodes=num_nodes, min_hops=1, max_hops=4, seed=seed)
         id_eval = generate_pointer_chasing_dataset(eval_size, num_nodes=num_nodes, min_hops=1, max_hops=4, seed=seed + 1000)
         ood_eval = generate_pointer_chasing_dataset(eval_size, num_nodes=num_nodes, min_hops=5, max_hops=8, seed=seed + 2000)
@@ -174,6 +174,7 @@ def run_single_experiment(
         detach_diagnostics=detach_diagnostics,
         kl_beta=kl_beta,
         prior_lambda=prior_lambda,
+        pool="last" if task == "pointer_chase" else "mean",
     )
     model = JGARTransformer(cfg).to(device)
     param_count = sum(p.numel() for p in model.parameters())
@@ -212,6 +213,7 @@ def run_single_experiment(
         correct = 0
         total = 0
         expected_steps_all: List[float] = []
+        correct_flags: List[int] = []
         delta_means: List[List[float]] = []
         kappa_means: List[List[float]] = []
 
@@ -225,12 +227,24 @@ def run_single_experiment(
                 with torch.enable_grad():
                     out = model(bx, max_steps=eval_steps, early_stop=False)
                 preds = out.final_logits.detach().argmax(dim=-1)
-                correct += int((preds == by).sum().item())
+                matches = (preds == by)
+                correct += int(matches.sum().item())
                 total += int(by.numel())
+                correct_flags.extend(matches.int().cpu().tolist())
                 expected_steps_all.extend(out.expected_steps.detach().cpu().tolist())
                 delta_means.append([d.mean().item() for d in out.diagnostics["delta"]])
                 kappa_means.append([k.mean().item() for k in out.diagnostics["kappa"]])
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
+
+        # Per-depth stratification (accuracy & mean expected steps for each exact d*(x))
+        by_depth: Dict[str, Dict[str, float]] = {}
+        for d_val in sorted(set(depths_all)):
+            idxs = [i for i, dv in enumerate(depths_all) if dv == d_val]
+            by_depth[str(d_val)] = {
+                "count": float(len(idxs)),
+                "accuracy": sum(correct_flags[i] for i in idxs) / max(1, len(idxs)),
+                "mean_steps": sum(expected_steps_all[i] for i in idxs) / max(1, len(idxs)),
+            }
 
         # Average per-step trajectory across batches
         avg_delta = [sum(col) / len(col) for col in zip(*delta_means)] if delta_means else []
@@ -241,6 +255,7 @@ def run_single_experiment(
             "mean_steps": sum(expected_steps_all) / max(1, len(expected_steps_all)),
             "depth_spearman": spearman_rank_corr(expected_steps_all, [float(d) for d in depths_all]),
             "eval_ms_per_example": elapsed_ms / max(1, total),
+            "by_depth": by_depth,
             "trajectory_delta": avg_delta,
             "trajectory_kappa": avg_kappa,
         }

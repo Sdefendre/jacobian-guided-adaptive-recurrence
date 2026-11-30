@@ -1,0 +1,5002 @@
+[
+  {
+    "task": "pointer_chase",
+    "mode": "fixed",
+    "seed": 0,
+    "device": "cpu",
+    "params": 42377,
+    "train_seconds": 25.656,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "fixed",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.745,
+      "mean_steps": 6.0,
+      "depth_spearman": 0.0,
+      "eval_ms_per_example": 0.10610409663058817,
+      "by_depth": {
+        "1": {
+          "count": 152.0,
+          "accuracy": 1.0,
+          "mean_steps": 6.0
+        },
+        "2": {
+          "count": 147.0,
+          "accuracy": 0.8639455782312925,
+          "mean_steps": 6.0
+        },
+        "3": {
+          "count": 152.0,
+          "accuracy": 0.6052631578947368,
+          "mean_steps": 6.0
+        },
+        "4": {
+          "count": 149.0,
+          "accuracy": 0.5100671140939598,
+          "mean_steps": 6.0
+        }
+      },
+      "trajectory_delta": [
+        2.3820976495742796,
+        0.8424617707729339,
+        0.4971979737281799,
+        0.35653223693370817,
+        0.27794305980205536,
+        0.22830522209405898
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.32,
+      "mean_steps": 10.0,
+      "depth_spearman": 0.0,
+      "eval_ms_per_example": 0.17196555505506694,
+      "by_depth": {
+        "5": {
+          "count": 144.0,
+          "accuracy": 0.2708333333333333,
+          "mean_steps": 10.0
+        },
+        "6": {
+          "count": 167.0,
+          "accuracy": 0.2994011976047904,
+          "mean_steps": 10.0
+        },
+        "7": {
+          "count": 139.0,
+          "accuracy": 0.302158273381295,
+          "mean_steps": 10.0
+        },
+        "8": {
+          "count": 150.0,
+          "accuracy": 0.4066666666666667,
+          "mean_steps": 10.0
+        }
+      },
+      "trajectory_delta": [
+        1.919111394882202,
+        0.8213927090168,
+        0.5349718034267426,
+        0.3981040418148041,
+        0.30658688545227053,
+        0.24471172243356704,
+        0.2026390552520752,
+        0.17334041446447374,
+        0.15173742920160294,
+        0.13494428545236586
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "fixed",
+    "seed": 1,
+    "device": "cpu",
+    "params": 42377,
+    "train_seconds": 25.616,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "fixed",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.6533333333333333,
+      "mean_steps": 6.0,
+      "depth_spearman": 0.0,
+      "eval_ms_per_example": 0.10530992993153632,
+      "by_depth": {
+        "1": {
+          "count": 155.0,
+          "accuracy": 1.0,
+          "mean_steps": 6.0
+        },
+        "2": {
+          "count": 160.0,
+          "accuracy": 0.91875,
+          "mean_steps": 6.0
+        },
+        "3": {
+          "count": 141.0,
+          "accuracy": 0.2695035460992908,
+          "mean_steps": 6.0
+        },
+        "4": {
+          "count": 144.0,
+          "accuracy": 0.3611111111111111,
+          "mean_steps": 6.0
+        }
+      },
+      "trajectory_delta": [
+        2.2056958436965943,
+        0.6867824137210846,
+        0.4734376519918442,
+        0.3284666270017624,
+        0.2588701039552689,
+        0.21570210456848143
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.295,
+      "mean_steps": 10.0,
+      "depth_spearman": 0.0,
+      "eval_ms_per_example": 0.17293360996215293,
+      "by_depth": {
+        "5": {
+          "count": 160.0,
+          "accuracy": 0.24375,
+          "mean_steps": 10.0
+        },
+        "6": {
+          "count": 136.0,
+          "accuracy": 0.25735294117647056,
+          "mean_steps": 10.0
+        },
+        "7": {
+          "count": 134.0,
+          "accuracy": 0.2537313432835821,
+          "mean_steps": 10.0
+        },
+        "8": {
+          "count": 170.0,
+          "accuracy": 0.40588235294117647,
+          "mean_steps": 10.0
+        }
+      },
+      "trajectory_delta": [
+        2.2339369535446165,
+        0.6733757615089416,
+        0.4726716995239258,
+        0.3326363444328308,
+        0.2679385393857956,
+        0.22457388639450074,
+        0.19213408529758452,
+        0.16724217683076859,
+        0.14754861146211623,
+        0.13168935477733612
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "fixed",
+    "seed": 2,
+    "device": "cpu",
+    "params": 42377,
+    "train_seconds": 25.464,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "fixed",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.9283333333333333,
+      "mean_steps": 6.0,
+      "depth_spearman": 0.0,
+      "eval_ms_per_example": 0.10495229177953054,
+      "by_depth": {
+        "1": {
+          "count": 146.0,
+          "accuracy": 1.0,
+          "mean_steps": 6.0
+        },
+        "2": {
+          "count": 157.0,
+          "accuracy": 0.9745222929936306,
+          "mean_steps": 6.0
+        },
+        "3": {
+          "count": 145.0,
+          "accuracy": 0.9586206896551724,
+          "mean_steps": 6.0
+        },
+        "4": {
+          "count": 152.0,
+          "accuracy": 0.7828947368421053,
+          "mean_steps": 6.0
+        }
+      },
+      "trajectory_delta": [
+        2.27773597240448,
+        0.790921026468277,
+        0.5578141033649444,
+        0.41638935804367067,
+        0.3313752830028534,
+        0.2731494218111038
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.2916666666666667,
+      "mean_steps": 10.0,
+      "depth_spearman": 0.0,
+      "eval_ms_per_example": 0.17165284681444368,
+      "by_depth": {
+        "5": {
+          "count": 149.0,
+          "accuracy": 0.35570469798657717,
+          "mean_steps": 10.0
+        },
+        "6": {
+          "count": 156.0,
+          "accuracy": 0.2692307692307692,
+          "mean_steps": 10.0
+        },
+        "7": {
+          "count": 156.0,
+          "accuracy": 0.2692307692307692,
+          "mean_steps": 10.0
+        },
+        "8": {
+          "count": 139.0,
+          "accuracy": 0.2733812949640288,
+          "mean_steps": 10.0
+        }
+      },
+      "trajectory_delta": [
+        2.053257870674133,
+        0.8467710018157959,
+        0.596465426683426,
+        0.4525211900472641,
+        0.3609063059091568,
+        0.2965414643287659,
+        0.25264165103435515,
+        0.21422839313745498,
+        0.18455482572317122,
+        0.16410581767559052
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "fixed",
+    "seed": 3,
+    "device": "cpu",
+    "params": 42377,
+    "train_seconds": 25.454,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "fixed",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.98,
+      "mean_steps": 6.0,
+      "depth_spearman": 0.0,
+      "eval_ms_per_example": 0.10463604160274069,
+      "by_depth": {
+        "1": {
+          "count": 153.0,
+          "accuracy": 0.9934640522875817,
+          "mean_steps": 6.0
+        },
+        "2": {
+          "count": 150.0,
+          "accuracy": 0.9733333333333334,
+          "mean_steps": 6.0
+        },
+        "3": {
+          "count": 143.0,
+          "accuracy": 0.993006993006993,
+          "mean_steps": 6.0
+        },
+        "4": {
+          "count": 154.0,
+          "accuracy": 0.961038961038961,
+          "mean_steps": 6.0
+        }
+      },
+      "trajectory_delta": [
+        2.2109004735946653,
+        0.7188250422477722,
+        0.5822048366069794,
+        0.4475575864315033,
+        0.34313488006591797,
+        0.28387494683265685
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.2833333333333333,
+      "mean_steps": 10.0,
+      "depth_spearman": 0.0,
+      "eval_ms_per_example": 0.1726456950806702,
+      "by_depth": {
+        "5": {
+          "count": 156.0,
+          "accuracy": 0.2564102564102564,
+          "mean_steps": 10.0
+        },
+        "6": {
+          "count": 154.0,
+          "accuracy": 0.2727272727272727,
+          "mean_steps": 10.0
+        },
+        "7": {
+          "count": 144.0,
+          "accuracy": 0.3402777777777778,
+          "mean_steps": 10.0
+        },
+        "8": {
+          "count": 146.0,
+          "accuracy": 0.2671232876712329,
+          "mean_steps": 10.0
+        }
+      },
+      "trajectory_delta": [
+        2.153995656967163,
+        0.7208303511142731,
+        0.6143125832080841,
+        0.43812214732170107,
+        0.37849862575531007,
+        0.29547494649887085,
+        0.2510235711932182,
+        0.21394864916801454,
+        0.1801759496331215,
+        0.15458158552646636
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "fixed",
+    "seed": 4,
+    "device": "cpu",
+    "params": 42377,
+    "train_seconds": 25.523,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "fixed",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 1.0,
+      "mean_steps": 6.0,
+      "depth_spearman": 0.0,
+      "eval_ms_per_example": 0.10464541672263294,
+      "by_depth": {
+        "1": {
+          "count": 126.0,
+          "accuracy": 1.0,
+          "mean_steps": 6.0
+        },
+        "2": {
+          "count": 174.0,
+          "accuracy": 1.0,
+          "mean_steps": 6.0
+        },
+        "3": {
+          "count": 138.0,
+          "accuracy": 1.0,
+          "mean_steps": 6.0
+        },
+        "4": {
+          "count": 162.0,
+          "accuracy": 1.0,
+          "mean_steps": 6.0
+        }
+      },
+      "trajectory_delta": [
+        3.7796953439712526,
+        0.6975671112537384,
+        0.5656110584735871,
+        0.3886598706245422,
+        0.2933616667985916,
+        0.23536334484815596
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.31,
+      "mean_steps": 10.0,
+      "depth_spearman": 0.0,
+      "eval_ms_per_example": 0.17241909673127034,
+      "by_depth": {
+        "5": {
+          "count": 161.0,
+          "accuracy": 0.22981366459627328,
+          "mean_steps": 10.0
+        },
+        "6": {
+          "count": 155.0,
+          "accuracy": 0.33548387096774196,
+          "mean_steps": 10.0
+        },
+        "7": {
+          "count": 158.0,
+          "accuracy": 0.2721518987341772,
+          "mean_steps": 10.0
+        },
+        "8": {
+          "count": 126.0,
+          "accuracy": 0.42857142857142855,
+          "mean_steps": 10.0
+        }
+      },
+      "trajectory_delta": [
+        3.631917643547058,
+        0.7357525408267975,
+        0.6239408075809478,
+        0.4007792890071869,
+        0.29739840030670167,
+        0.23901993483304979,
+        0.19957989156246186,
+        0.1712034076452255,
+        0.14998931884765626,
+        0.13361725956201553
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "pondernet",
+    "seed": 0,
+    "device": "cpu",
+    "params": 42377,
+    "train_seconds": 26.115,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "pondernet",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.67,
+      "mean_steps": 3.6335241242249805,
+      "depth_spearman": -0.1292302718080851,
+      "eval_ms_per_example": 0.10655166678285848,
+      "by_depth": {
+        "1": {
+          "count": 152.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.2440489185483834
+        },
+        "2": {
+          "count": 147.0,
+          "accuracy": 0.9795918367346939,
+          "mean_steps": 4.40106447213361
+        },
+        "3": {
+          "count": 152.0,
+          "accuracy": 0.3355263157894737,
+          "mean_steps": 3.720315329338375
+        },
+        "4": {
+          "count": 149.0,
+          "accuracy": 0.3691275167785235,
+          "mean_steps": 3.185064640621211
+        }
+      },
+      "trajectory_delta": [
+        2.9224130868911744,
+        0.7213578641414642,
+        0.48852508068084716,
+        0.3452913075685501,
+        0.2644126057624817,
+        0.21193279176950455
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.29833333333333334,
+      "mean_steps": 4.163132691582044,
+      "depth_spearman": 0.02316821916878961,
+      "eval_ms_per_example": 0.17601111166489622,
+      "by_depth": {
+        "5": {
+          "count": 144.0,
+          "accuracy": 0.25,
+          "mean_steps": 3.946224096748564
+        },
+        "6": {
+          "count": 167.0,
+          "accuracy": 0.2994011976047904,
+          "mean_steps": 4.484117719227682
+        },
+        "7": {
+          "count": 139.0,
+          "accuracy": 0.30935251798561153,
+          "mean_steps": 4.074948300560601
+        },
+        "8": {
+          "count": 150.0,
+          "accuracy": 0.3333333333333333,
+          "mean_steps": 4.095719147523244
+        }
+      },
+      "trajectory_delta": [
+        2.876323914527893,
+        0.707516098022461,
+        0.48383709192276003,
+        0.34509561359882357,
+        0.2669408082962036,
+        0.21556799113750458,
+        0.17934079021215438,
+        0.15349398255348207,
+        0.13426726013422013,
+        0.11939185261726379
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "pondernet",
+    "seed": 1,
+    "device": "cpu",
+    "params": 42377,
+    "train_seconds": 26.184,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "pondernet",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.9683333333333334,
+      "mean_steps": 4.393943463961284,
+      "depth_spearman": 0.9282070841900613,
+      "eval_ms_per_example": 0.10373222156583022,
+      "by_depth": {
+        "1": {
+          "count": 155.0,
+          "accuracy": 1.0,
+          "mean_steps": 2.999668841208181
+        },
+        "2": {
+          "count": 160.0,
+          "accuracy": 1.0,
+          "mean_steps": 4.050428043305874
+        },
+        "3": {
+          "count": 141.0,
+          "accuracy": 1.0,
+          "mean_steps": 4.762968886828592
+        },
+        "4": {
+          "count": 144.0,
+          "accuracy": 0.8680555555555556,
+          "mean_steps": 5.915071583456463
+        }
+      },
+      "trajectory_delta": [
+        2.206226181983948,
+        0.7929285228252411,
+        0.6083843231201171,
+        0.43118480145931243,
+        0.32454817593097685,
+        0.2645932108163834
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.26,
+      "mean_steps": 6.4180878023306525,
+      "depth_spearman": 0.26382827298275585,
+      "eval_ms_per_example": 0.17240784674262008,
+      "by_depth": {
+        "5": {
+          "count": 160.0,
+          "accuracy": 0.23125,
+          "mean_steps": 6.181551830470562
+        },
+        "6": {
+          "count": 136.0,
+          "accuracy": 0.23529411764705882,
+          "mean_steps": 6.305283267708385
+        },
+        "7": {
+          "count": 134.0,
+          "accuracy": 0.23134328358208955,
+          "mean_steps": 5.8269241870339235
+        },
+        "8": {
+          "count": 170.0,
+          "accuracy": 0.32941176470588235,
+          "mean_steps": 7.196929547365974
+        }
+      },
+      "trajectory_delta": [
+        2.2052919387817385,
+        0.7237627685070038,
+        0.6034068107604981,
+        0.43237982988357543,
+        0.33473232984542844,
+        0.2873881787061691,
+        0.22930991053581237,
+        0.18967254757881163,
+        0.16353134512901307,
+        0.14623069167137145
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "pondernet",
+    "seed": 2,
+    "device": "cpu",
+    "params": 42377,
+    "train_seconds": 26.138,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "pondernet",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.45166666666666666,
+      "mean_steps": 3.1497515217463175,
+      "depth_spearman": -0.30180471247186313,
+      "eval_ms_per_example": 0.10650201506602268,
+      "by_depth": {
+        "1": {
+          "count": 146.0,
+          "accuracy": 0.9931506849315068,
+          "mean_steps": 3.172371183356194
+        },
+        "2": {
+          "count": 157.0,
+          "accuracy": 0.27388535031847133,
+          "mean_steps": 3.2799409969597106
+        },
+        "3": {
+          "count": 145.0,
+          "accuracy": 0.2206896551724138,
+          "mean_steps": 3.2163707897580904
+        },
+        "4": {
+          "count": 152.0,
+          "accuracy": 0.3355263157894737,
+          "mean_steps": 2.9300014423696616
+        }
+      },
+      "trajectory_delta": [
+        3.389042782783508,
+        0.7323732912540436,
+        0.4707292079925537,
+        0.304663348197937,
+        0.22064531594514847,
+        0.17291132509708404
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.31166666666666665,
+      "mean_steps": 3.176314920981725,
+      "depth_spearman": 0.15166876158210846,
+      "eval_ms_per_example": 0.17609583349743238,
+      "by_depth": {
+        "5": {
+          "count": 149.0,
+          "accuracy": 0.26174496644295303,
+          "mean_steps": 3.10603037776563
+        },
+        "6": {
+          "count": 156.0,
+          "accuracy": 0.4423076923076923,
+          "mean_steps": 3.1976923759167013
+        },
+        "7": {
+          "count": 156.0,
+          "accuracy": 0.2564102564102564,
+          "mean_steps": 3.139178911844889
+        },
+        "8": {
+          "count": 139.0,
+          "accuracy": 0.2805755395683453,
+          "mean_steps": 3.269341765547828
+        }
+      },
+      "trajectory_delta": [
+        3.3462311267852782,
+        0.7372458219528198,
+        0.4769455909729004,
+        0.30240032374858855,
+        0.21595417112112045,
+        0.16848879009485246,
+        0.13919733911752702,
+        0.11937619298696518,
+        0.10504160150885582,
+        0.09415938705205917
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "pondernet",
+    "seed": 3,
+    "device": "cpu",
+    "params": 42377,
+    "train_seconds": 26.15,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "pondernet",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.4683333333333333,
+      "mean_steps": 3.2656719881296157,
+      "depth_spearman": -0.3329760494418398,
+      "eval_ms_per_example": 0.10636506834998727,
+      "by_depth": {
+        "1": {
+          "count": 153.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.28368622960608
+        },
+        "2": {
+          "count": 150.0,
+          "accuracy": 0.30666666666666664,
+          "mean_steps": 4.053797171910603
+        },
+        "3": {
+          "count": 143.0,
+          "accuracy": 0.25874125874125875,
+          "mean_steps": 2.821589324857805
+        },
+        "4": {
+          "count": 154.0,
+          "accuracy": 0.2922077922077922,
+          "mean_steps": 2.8924827954985877
+        }
+      },
+      "trajectory_delta": [
+        3.276456022262573,
+        0.5360698878765107,
+        0.38045348823070524,
+        0.27444203197956085,
+        0.20954641103744506,
+        0.16891303658485413
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.29833333333333334,
+      "mean_steps": 3.0899655397733055,
+      "depth_spearman": 0.1359174506318296,
+      "eval_ms_per_example": 0.17538868181873113,
+      "by_depth": {
+        "5": {
+          "count": 156.0,
+          "accuracy": 0.25,
+          "mean_steps": 3.039493740369112
+        },
+        "6": {
+          "count": 154.0,
+          "accuracy": 0.3181818181818182,
+          "mean_steps": 2.837447532585689
+        },
+        "7": {
+          "count": 144.0,
+          "accuracy": 0.3194444444444444,
+          "mean_steps": 3.402114861541324
+        },
+        "8": {
+          "count": 146.0,
+          "accuracy": 0.3082191780821918,
+          "mean_steps": 3.102375618399006
+        }
+      },
+      "trajectory_delta": [
+        3.2655111074447634,
+        0.5302618324756623,
+        0.38021600246429443,
+        0.2749934643507004,
+        0.21129787862300872,
+        0.17124266773462296,
+        0.14433845281600952,
+        0.12531516179442406,
+        0.11131506785750389,
+        0.10064928978681564
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "pondernet",
+    "seed": 4,
+    "device": "cpu",
+    "params": 42377,
+    "train_seconds": 26.231,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "pondernet",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.83,
+      "mean_steps": 3.802998100121816,
+      "depth_spearman": 0.1076572941274375,
+      "eval_ms_per_example": 0.10667416674550623,
+      "by_depth": {
+        "1": {
+          "count": 126.0,
+          "accuracy": 1.0,
+          "mean_steps": 2.891634910825699
+        },
+        "2": {
+          "count": 174.0,
+          "accuracy": 1.0,
+          "mean_steps": 4.033325446063075
+        },
+        "3": {
+          "count": 138.0,
+          "accuracy": 0.9927536231884058,
+          "mean_steps": 5.1819940045260005
+        },
+        "4": {
+          "count": 162.0,
+          "accuracy": 0.3765432098765432,
+          "mean_steps": 3.089747290552398
+        }
+      },
+      "trajectory_delta": [
+        2.3375431299209595,
+        0.6896126806735993,
+        0.5132579863071441,
+        0.40048110485076904,
+        0.3034373015165329,
+        0.2401741400361061
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.30666666666666664,
+      "mean_steps": 4.009780862728754,
+      "depth_spearman": 0.2296413009148257,
+      "eval_ms_per_example": 0.17757506827668598,
+      "by_depth": {
+        "5": {
+          "count": 161.0,
+          "accuracy": 0.2732919254658385,
+          "mean_steps": 3.371855374448788
+        },
+        "6": {
+          "count": 155.0,
+          "accuracy": 0.2838709677419355,
+          "mean_steps": 4.341938829421997
+        },
+        "7": {
+          "count": 158.0,
+          "accuracy": 0.25316455696202533,
+          "mean_steps": 4.657632106467139
+        },
+        "8": {
+          "count": 126.0,
+          "accuracy": 0.4444444444444444,
+          "mean_steps": 3.6039159600696866
+        }
+      },
+      "trajectory_delta": [
+        2.3446737051010134,
+        0.6826535582542419,
+        0.5058105528354645,
+        0.39529869556427,
+        0.3016227722167969,
+        0.2413785383105278,
+        0.19991914331912994,
+        0.16967327445745467,
+        0.14705921411514283,
+        0.12969215214252472
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "residual_only",
+    "seed": 0,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 26.423,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "residual_only",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.6583333333333333,
+      "mean_steps": 3.4048035462697346,
+      "depth_spearman": -0.35814678052792853,
+      "eval_ms_per_example": 0.10687118008111914,
+      "by_depth": {
+        "1": {
+          "count": 152.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.173135685293298
+        },
+        "2": {
+          "count": 147.0,
+          "accuracy": 0.9931972789115646,
+          "mean_steps": 4.566212199983143
+        },
+        "3": {
+          "count": 152.0,
+          "accuracy": 0.26973684210526316,
+          "mean_steps": 2.882613381272868
+        },
+        "4": {
+          "count": 149.0,
+          "accuracy": 0.37583892617449666,
+          "mean_steps": 3.0280206459480645
+        }
+      },
+      "trajectory_delta": [
+        2.464036250114441,
+        0.7704452037811279,
+        0.5066631317138672,
+        0.36825773417949675,
+        0.26851287186145784,
+        0.20784514546394348
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.35833333333333334,
+      "mean_steps": 3.574940817753474,
+      "depth_spearman": 0.42150502400430717,
+      "eval_ms_per_example": 0.17767416662536561,
+      "by_depth": {
+        "5": {
+          "count": 144.0,
+          "accuracy": 0.2847222222222222,
+          "mean_steps": 3.414613268441624
+        },
+        "6": {
+          "count": 167.0,
+          "accuracy": 0.32934131736526945,
+          "mean_steps": 3.3230686616040988
+        },
+        "7": {
+          "count": 139.0,
+          "accuracy": 0.4460431654676259,
+          "mean_steps": 3.760693953191634
+        },
+        "8": {
+          "count": 150.0,
+          "accuracy": 0.38,
+          "mean_steps": 3.837141693433126
+        }
+      },
+      "trajectory_delta": [
+        2.4083598613739015,
+        0.7472666680812836,
+        0.5165811598300933,
+        0.37344797551631925,
+        0.2746989607810974,
+        0.215578593313694,
+        0.17732945680618287,
+        0.1512742429971695,
+        0.13237905949354173,
+        0.11809422299265862
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "residual_only",
+    "seed": 1,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 26.399,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "residual_only",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.445,
+      "mean_steps": 3.250479994217555,
+      "depth_spearman": -0.26755054030814757,
+      "eval_ms_per_example": 0.10737368002689134,
+      "by_depth": {
+        "1": {
+          "count": 155.0,
+          "accuracy": 0.9935483870967742,
+          "mean_steps": 3.1479885885792394
+        },
+        "2": {
+          "count": 160.0,
+          "accuracy": 0.275,
+          "mean_steps": 3.6168225899338724
+        },
+        "3": {
+          "count": 141.0,
+          "accuracy": 0.19858156028368795,
+          "mean_steps": 3.1905427131247013
+        },
+        "4": {
+          "count": 144.0,
+          "accuracy": 0.2847222222222222,
+          "mean_steps": 3.0124418636163077
+        }
+      },
+      "trajectory_delta": [
+        2.9982718229293823,
+        0.7738705754280091,
+        0.4374841064214706,
+        0.2929543137550354,
+        0.21958763003349305,
+        0.17614887207746505
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.2783333333333333,
+      "mean_steps": 3.316109906832377,
+      "depth_spearman": -0.270720458309141,
+      "eval_ms_per_example": 0.17668451512387642,
+      "by_depth": {
+        "5": {
+          "count": 160.0,
+          "accuracy": 0.28125,
+          "mean_steps": 3.5457346469163893
+        },
+        "6": {
+          "count": 136.0,
+          "accuracy": 0.3382352941176471,
+          "mean_steps": 3.2407824642517986
+        },
+        "7": {
+          "count": 134.0,
+          "accuracy": 0.22388059701492538,
+          "mean_steps": 3.2567567006865543
+        },
+        "8": {
+          "count": 170.0,
+          "accuracy": 0.27058823529411763,
+          "mean_steps": 3.2070387503680062
+        }
+      },
+      "trajectory_delta": [
+        3.169096088409424,
+        0.7589337885379791,
+        0.4245370626449585,
+        0.2842676192522049,
+        0.2127238169312477,
+        0.17019184082746505,
+        0.14203241616487502,
+        0.12197347283363343,
+        0.10691405311226845,
+        0.09515084996819496
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "residual_only",
+    "seed": 2,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 26.403,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "residual_only",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.6266666666666667,
+      "mean_steps": 3.908177353143692,
+      "depth_spearman": -0.12643681799527792,
+      "eval_ms_per_example": 0.10667888990913828,
+      "by_depth": {
+        "1": {
+          "count": 146.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.32731247274843
+        },
+        "2": {
+          "count": 157.0,
+          "accuracy": 0.9171974522292994,
+          "mean_steps": 5.0152338963405345
+        },
+        "3": {
+          "count": 145.0,
+          "accuracy": 0.22758620689655173,
+          "mean_steps": 3.8708798507164266
+        },
+        "4": {
+          "count": 152.0,
+          "accuracy": 0.34868421052631576,
+          "mean_steps": 3.3582203341157815
+        }
+      },
+      "trajectory_delta": [
+        2.348165011405945,
+        0.6840745687484742,
+        0.46765048503875734,
+        0.3354083985090256,
+        0.2575130477547646,
+        0.20452678799629212
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.31833333333333336,
+      "mean_steps": 4.378931049505869,
+      "depth_spearman": 0.0961342916850532,
+      "eval_ms_per_example": 0.17662201503602168,
+      "by_depth": {
+        "5": {
+          "count": 149.0,
+          "accuracy": 0.2684563758389262,
+          "mean_steps": 4.076555781716468
+        },
+        "6": {
+          "count": 156.0,
+          "accuracy": 0.38461538461538464,
+          "mean_steps": 4.48633971122595
+        },
+        "7": {
+          "count": 156.0,
+          "accuracy": 0.27564102564102566,
+          "mean_steps": 4.778224851840582
+        },
+        "8": {
+          "count": 139.0,
+          "accuracy": 0.34532374100719426,
+          "mean_steps": 4.134386664671863
+        }
+      },
+      "trajectory_delta": [
+        2.2861214876174927,
+        0.6666396915912628,
+        0.4278085559606552,
+        0.31191774904727937,
+        0.24818489104509353,
+        0.20188292860984802,
+        0.17004908621311188,
+        0.14706654846668243,
+        0.1296788990497589,
+        0.11592523753643036
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "residual_only",
+    "seed": 3,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 26.388,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "residual_only",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.6333333333333333,
+      "mean_steps": 3.5449154539903005,
+      "depth_spearman": 0.02560397928487195,
+      "eval_ms_per_example": 0.10590555514985074,
+      "by_depth": {
+        "1": {
+          "count": 153.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.1402326471665325
+        },
+        "2": {
+          "count": 150.0,
+          "accuracy": 0.9866666666666667,
+          "mean_steps": 4.394867021242778
+        },
+        "3": {
+          "count": 143.0,
+          "accuracy": 0.23076923076923078,
+          "mean_steps": 3.351850294566655
+        },
+        "4": {
+          "count": 154.0,
+          "accuracy": 0.2987012987012987,
+          "mean_steps": 3.2983703381055363
+        }
+      },
+      "trajectory_delta": [
+        2.3314557790756227,
+        0.9179474651813507,
+        0.5585937023162841,
+        0.3782543033361435,
+        0.2732345134019852,
+        0.2135823756456375
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.31666666666666665,
+      "mean_steps": 3.728965106010437,
+      "depth_spearman": -0.08465805671737059,
+      "eval_ms_per_example": 0.1753822915876905,
+      "by_depth": {
+        "5": {
+          "count": 156.0,
+          "accuracy": 0.2564102564102564,
+          "mean_steps": 3.997954235627101
+        },
+        "6": {
+          "count": 154.0,
+          "accuracy": 0.3246753246753247,
+          "mean_steps": 3.3314984928477895
+        },
+        "7": {
+          "count": 144.0,
+          "accuracy": 0.3611111111111111,
+          "mean_steps": 3.9357888599236808
+        },
+        "8": {
+          "count": 146.0,
+          "accuracy": 0.3287671232876712,
+          "mean_steps": 3.656807117266198
+        }
+      },
+      "trajectory_delta": [
+        2.3273112535476685,
+        0.9051064372062683,
+        0.5679051637649536,
+        0.38290547728538515,
+        0.27653137743473055,
+        0.21622708588838577,
+        0.17772824317216873,
+        0.15088651180267335,
+        0.1311221092939377,
+        0.11592833399772644
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "residual_only",
+    "seed": 4,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 26.362,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "residual_only",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.4633333333333333,
+      "mean_steps": 3.89723038593928,
+      "depth_spearman": -0.13860917566023118,
+      "eval_ms_per_example": 0.10489041664792846,
+      "by_depth": {
+        "1": {
+          "count": 126.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.455126650749691
+        },
+        "2": {
+          "count": 174.0,
+          "accuracy": 0.3735632183908046,
+          "mean_steps": 4.675912188387465
+        },
+        "3": {
+          "count": 138.0,
+          "accuracy": 0.26811594202898553,
+          "mean_steps": 3.830514453459477
+        },
+        "4": {
+          "count": 162.0,
+          "accuracy": 0.30864197530864196,
+          "mean_steps": 3.461559001310372
+        }
+      },
+      "trajectory_delta": [
+        4.052122259140015,
+        0.704932689666748,
+        0.43084788918495176,
+        0.29221250116825104,
+        0.22195138335227965,
+        0.17991437315940856
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.28,
+      "mean_steps": 4.39040467262268,
+      "depth_spearman": -0.07281302538018491,
+      "eval_ms_per_example": 0.17507444329870245,
+      "by_depth": {
+        "5": {
+          "count": 161.0,
+          "accuracy": 0.2795031055900621,
+          "mean_steps": 4.264299543747991
+        },
+        "6": {
+          "count": 155.0,
+          "accuracy": 0.2967741935483871,
+          "mean_steps": 4.781891132170154
+        },
+        "7": {
+          "count": 158.0,
+          "accuracy": 0.2088607594936709,
+          "mean_steps": 4.336910357958154
+        },
+        "8": {
+          "count": 126.0,
+          "accuracy": 0.3492063492063492,
+          "mean_steps": 4.13702869036841
+        }
+      },
+      "trajectory_delta": [
+        4.050921320915222,
+        0.7008947014808655,
+        0.4258944243192673,
+        0.2917951911687851,
+        0.22185844630002977,
+        0.1796344518661499,
+        0.15185069888830185,
+        0.1319281741976738,
+        0.11672572568058967,
+        0.10466187447309494
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "random_probe",
+    "seed": 0,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 26.642,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "random_probe",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.6616666666666666,
+      "mean_steps": 3.377624377806981,
+      "depth_spearman": -0.14958627509421693,
+      "eval_ms_per_example": 0.10767757000091176,
+      "by_depth": {
+        "1": {
+          "count": 152.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.020518811125504
+        },
+        "2": {
+          "count": 147.0,
+          "accuracy": 0.9523809523809523,
+          "mean_steps": 4.448722125721627
+        },
+        "3": {
+          "count": 152.0,
+          "accuracy": 0.3026315789473684,
+          "mean_steps": 2.9278231043564644
+        },
+        "4": {
+          "count": 149.0,
+          "accuracy": 0.3959731543624161,
+          "mean_steps": 3.144057067448661
+        }
+      },
+      "trajectory_delta": [
+        2.4443896055221557,
+        0.7864856898784638,
+        0.5437766313552856,
+        0.3770368039608002,
+        0.28012811541557314,
+        0.2192414104938507
+      ],
+      "trajectory_kappa": [
+        1.0355553388595582,
+        1.0358481705188751,
+        1.0246262490749358,
+        1.0332885682582855,
+        1.0330844342708587,
+        1.0361737310886383
+      ]
+    },
+    "ood": {
+      "accuracy": 0.32166666666666666,
+      "mean_steps": 3.611166205406189,
+      "depth_spearman": -0.052547423831176006,
+      "eval_ms_per_example": 0.17790027835872024,
+      "by_depth": {
+        "5": {
+          "count": 144.0,
+          "accuracy": 0.2569444444444444,
+          "mean_steps": 3.681647981206576
+        },
+        "6": {
+          "count": 167.0,
+          "accuracy": 0.3652694610778443,
+          "mean_steps": 3.747845718246734
+        },
+        "7": {
+          "count": 139.0,
+          "accuracy": 0.3669064748201439,
+          "mean_steps": 3.2048630114081953
+        },
+        "8": {
+          "count": 150.0,
+          "accuracy": 0.29333333333333333,
+          "mean_steps": 3.767841469446818
+        }
+      },
+      "trajectory_delta": [
+        2.4647490978240967,
+        0.7436858773231506,
+        0.5377983748912811,
+        0.3762731611728668,
+        0.2808290243148804,
+        0.22154479026794432,
+        0.1825387641787529,
+        0.15533074587583542,
+        0.13544789254665374,
+        0.1202425204217434
+      ],
+      "trajectory_kappa": [
+        1.0287669897079468,
+        1.0387006282806397,
+        1.0460036098957062,
+        1.0248287737369537,
+        1.033304786682129,
+        1.0211825788021087,
+        1.0367576062679291,
+        1.03123020529747,
+        1.0429231882095338,
+        1.023448747396469
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "random_probe",
+    "seed": 1,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 26.463,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "random_probe",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.66,
+      "mean_steps": 3.3583108433087667,
+      "depth_spearman": -0.28201155666937033,
+      "eval_ms_per_example": 0.10727944337607671,
+      "by_depth": {
+        "1": {
+          "count": 155.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.0331036644597207
+        },
+        "2": {
+          "count": 160.0,
+          "accuracy": 0.9875,
+          "mean_steps": 4.556236965954303
+        },
+        "3": {
+          "count": 141.0,
+          "accuracy": 0.2553191489361702,
+          "mean_steps": 2.7287057595895536
+        },
+        "4": {
+          "count": 144.0,
+          "accuracy": 0.3263888888888889,
+          "mean_steps": 2.9938195231888027
+        }
+      },
+      "trajectory_delta": [
+        2.272806692123413,
+        0.7406899809837342,
+        0.5135393112897872,
+        0.3844944894313812,
+        0.299580916762352,
+        0.23811547458171844
+      ],
+      "trajectory_kappa": [
+        1.0348371982574462,
+        1.0333526968955993,
+        1.0512858927249908,
+        1.0177811563014985,
+        1.0209696590900421,
+        1.0321397006511688
+      ]
+    },
+    "ood": {
+      "accuracy": 0.31166666666666665,
+      "mean_steps": 3.1139093641440074,
+      "depth_spearman": -0.35458171718416237,
+      "eval_ms_per_example": 0.17634423663063595,
+      "by_depth": {
+        "5": {
+          "count": 160.0,
+          "accuracy": 0.2875,
+          "mean_steps": 3.5079435557127
+        },
+        "6": {
+          "count": 136.0,
+          "accuracy": 0.3235294117647059,
+          "mean_steps": 2.78346744705649
+        },
+        "7": {
+          "count": 134.0,
+          "accuracy": 0.27611940298507465,
+          "mean_steps": 3.297200380866207
+        },
+        "8": {
+          "count": 170.0,
+          "accuracy": 0.35294117647058826,
+          "mean_steps": 2.862930739627165
+        }
+      },
+      "trajectory_delta": [
+        2.307047939300537,
+        0.7056984066963196,
+        0.5023040175437927,
+        0.3784558415412903,
+        0.29829113781452177,
+        0.23911509662866592,
+        0.19682759642601014,
+        0.16673451364040376,
+        0.14457705318927766,
+        0.12763007506728172
+      ],
+      "trajectory_kappa": [
+        1.0330086290836333,
+        1.0270741760730744,
+        1.0263851642608643,
+        1.0303106427192688,
+        1.0387048482894898,
+        1.0411038100719452,
+        1.0546790957450867,
+        1.0368720412254333,
+        1.0417919635772706,
+        1.0302795827388764
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "random_probe",
+    "seed": 2,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 26.534,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "random_probe",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.45,
+      "mean_steps": 3.5531926409403485,
+      "depth_spearman": -0.18474328890744957,
+      "eval_ms_per_example": 0.10627736162859946,
+      "by_depth": {
+        "1": {
+          "count": 146.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.2914549618551177
+        },
+        "2": {
+          "count": 157.0,
+          "accuracy": 0.2802547770700637,
+          "mean_steps": 4.1825319004666275
+        },
+        "3": {
+          "count": 145.0,
+          "accuracy": 0.23448275862068965,
+          "mean_steps": 3.4672738963160024
+        },
+        "4": {
+          "count": 152.0,
+          "accuracy": 0.3026315789473684,
+          "mean_steps": 3.2365193210150065
+        }
+      },
+      "trajectory_delta": [
+        2.616638994216919,
+        0.6812596321105957,
+        0.47597865760326385,
+        0.34004499912261965,
+        0.26041348874568937,
+        0.21096361577510833
+      ],
+      "trajectory_kappa": [
+        1.029020321369171,
+        1.013530707359314,
+        1.0246761858463287,
+        1.0410406589508057,
+        1.0319337725639344,
+        1.0158616364002229
+      ]
+    },
+    "ood": {
+      "accuracy": 0.31,
+      "mean_steps": 3.699253842830658,
+      "depth_spearman": -0.2562691760145004,
+      "eval_ms_per_example": 0.1784063883436223,
+      "by_depth": {
+        "5": {
+          "count": 149.0,
+          "accuracy": 0.3288590604026846,
+          "mean_steps": 3.753079039938498
+        },
+        "6": {
+          "count": 156.0,
+          "accuracy": 0.3525641025641026,
+          "mean_steps": 3.8967230182427626
+        },
+        "7": {
+          "count": 156.0,
+          "accuracy": 0.23076923076923078,
+          "mean_steps": 3.5919590454835157
+        },
+        "8": {
+          "count": 139.0,
+          "accuracy": 0.33093525179856115,
+          "mean_steps": 3.5403534302608572
+        }
+      },
+      "trajectory_delta": [
+        2.6619577646255492,
+        0.6627111911773682,
+        0.4679798185825348,
+        0.33935906887054446,
+        0.2605817377567291,
+        0.21019583195447922,
+        0.17622820138931275,
+        0.1522357776761055,
+        0.13409205675125122,
+        0.11985489204525948
+      ],
+      "trajectory_kappa": [
+        1.0197888672351838,
+        1.0271609902381897,
+        1.0278594672679902,
+        1.0291779160499572,
+        1.049502182006836,
+        1.034670603275299,
+        1.054657483100891,
+        1.0231341242790222,
+        1.0438954293727876,
+        1.0146600127220153
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "random_probe",
+    "seed": 3,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 26.517,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "random_probe",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.59,
+      "mean_steps": 3.5109537132581075,
+      "depth_spearman": -0.26292420480011547,
+      "eval_ms_per_example": 0.1080387500890841,
+      "by_depth": {
+        "1": {
+          "count": 153.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.103372862136442
+        },
+        "2": {
+          "count": 150.0,
+          "accuracy": 0.82,
+          "mean_steps": 4.7310796674092614
+        },
+        "3": {
+          "count": 143.0,
+          "accuracy": 0.25874125874125875,
+          "mean_steps": 3.221198692188396
+        },
+        "4": {
+          "count": 154.0,
+          "accuracy": 0.2662337662337662,
+          "mean_steps": 2.9965117984003835
+        }
+      },
+      "trajectory_delta": [
+        2.699274015426636,
+        0.7283031225204468,
+        0.4789459228515625,
+        0.3579654723405838,
+        0.272816127538681,
+        0.21569957584142685
+      ],
+      "trajectory_kappa": [
+        1.0318939447402955,
+        1.0183563649654388,
+        1.0391650021076202,
+        1.0204670548439025,
+        1.0355554044246673,
+        1.0218232929706574
+      ]
+    },
+    "ood": {
+      "accuracy": 0.305,
+      "mean_steps": 3.854239699045817,
+      "depth_spearman": 0.3346472835321006,
+      "eval_ms_per_example": 0.17712374993910393,
+      "by_depth": {
+        "5": {
+          "count": 156.0,
+          "accuracy": 0.25,
+          "mean_steps": 3.8120360573132834
+        },
+        "6": {
+          "count": 154.0,
+          "accuracy": 0.3051948051948052,
+          "mean_steps": 3.2318288676150435
+        },
+        "7": {
+          "count": 144.0,
+          "accuracy": 0.3611111111111111,
+          "mean_steps": 4.298920182718171
+        },
+        "8": {
+          "count": 146.0,
+          "accuracy": 0.3082191780821918,
+          "mean_steps": 4.117260565496471
+        }
+      },
+      "trajectory_delta": [
+        2.6907720804214477,
+        0.7224317252635956,
+        0.47113954424858095,
+        0.3538032710552216,
+        0.27165440320968626,
+        0.2164796233177185,
+        0.17941431999206542,
+        0.1530662313103676,
+        0.13342654705047607,
+        0.1182263359427452
+      ],
+      "trajectory_kappa": [
+        1.0329469442367554,
+        1.0423396468162536,
+        1.0426507830619811,
+        1.0111454784870149,
+        1.0335421502590179,
+        1.0414445281028748,
+        1.0344939053058624,
+        1.024927306175232,
+        1.0257978320121766,
+        1.0508195877075195
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "random_probe",
+    "seed": 4,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 26.537,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "random_probe",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.64,
+      "mean_steps": 3.4954451735814414,
+      "depth_spearman": -0.5218655566486321,
+      "eval_ms_per_example": 0.10809937492012978,
+      "by_depth": {
+        "1": {
+          "count": 126.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.1487816477578785
+        },
+        "2": {
+          "count": 174.0,
+          "accuracy": 1.0,
+          "mean_steps": 5.050704888913823
+        },
+        "3": {
+          "count": 138.0,
+          "accuracy": 0.2536231884057971,
+          "mean_steps": 2.5834521487139273
+        },
+        "4": {
+          "count": 162.0,
+          "accuracy": 0.30246913580246915,
+          "mean_steps": 2.8714911687521285
+        }
+      },
+      "trajectory_delta": [
+        2.6222001791000364,
+        0.6810039162635804,
+        0.47527279853820803,
+        0.3684843689203262,
+        0.28454583287239077,
+        0.226261730492115
+      ],
+      "trajectory_kappa": [
+        1.0319608986377715,
+        1.0087140798568726,
+        1.038114845752716,
+        1.020516586303711,
+        1.0201630532741546,
+        1.0357388138771058
+      ]
+    },
+    "ood": {
+      "accuracy": 0.30833333333333335,
+      "mean_steps": 3.7410070927937826,
+      "depth_spearman": 0.08156829405752557,
+      "eval_ms_per_example": 0.1782713884798189,
+      "by_depth": {
+        "5": {
+          "count": 161.0,
+          "accuracy": 0.2670807453416149,
+          "mean_steps": 3.479258338857141
+        },
+        "6": {
+          "count": 155.0,
+          "accuracy": 0.3419354838709677,
+          "mean_steps": 4.196067476272583
+        },
+        "7": {
+          "count": 158.0,
+          "accuracy": 0.22151898734177214,
+          "mean_steps": 3.539282617689688
+        },
+        "8": {
+          "count": 126.0,
+          "accuracy": 0.42857142857142855,
+          "mean_steps": 3.7686234182781644
+        }
+      },
+      "trajectory_delta": [
+        2.7008304834365844,
+        0.6155919909477234,
+        0.4415436774492264,
+        0.3469677358865738,
+        0.2769392728805542,
+        0.22626574486494064,
+        0.19045850783586502,
+        0.16389158368110657,
+        0.14349808692932128,
+        0.12748685032129287
+      ],
+      "trajectory_kappa": [
+        1.0292202889919282,
+        1.0145258843898772,
+        1.0133400440216065,
+        1.0441032886505126,
+        1.0132091879844665,
+        1.0313223242759704,
+        1.042259556055069,
+        1.0204656600952149,
+        1.0630903244018555,
+        1.0282705128192902
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_dir",
+    "seed": 0,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 70.701,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_dir",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.8466666666666667,
+      "mean_steps": 3.7511669997374217,
+      "depth_spearman": -0.08636234452348765,
+      "eval_ms_per_example": 0.5280561116524041,
+      "by_depth": {
+        "1": {
+          "count": 152.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.205516035619535
+        },
+        "2": {
+          "count": 147.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.936867347379931
+        },
+        "3": {
+          "count": 152.0,
+          "accuracy": 1.0,
+          "mean_steps": 4.964975239414918
+        },
+        "4": {
+          "count": 149.0,
+          "accuracy": 0.3825503355704698,
+          "mean_steps": 2.886349167599774
+        }
+      },
+      "trajectory_delta": [
+        2.308999538421631,
+        0.7139839291572571,
+        0.7031843006610871,
+        0.548384839296341,
+        0.3540823608636856,
+        0.25190662294626237
+      ],
+      "trajectory_kappa": [
+        0.8685566544532776,
+        1.22310528755188,
+        1.5199605226516724,
+        1.155972707271576,
+        0.985183036327362,
+        0.9789430499076843
+      ]
+    },
+    "ood": {
+      "accuracy": 0.35833333333333334,
+      "mean_steps": 4.489106436570485,
+      "depth_spearman": 0.03866778514692811,
+      "eval_ms_per_example": 0.8797200699336827,
+      "by_depth": {
+        "5": {
+          "count": 144.0,
+          "accuracy": 0.22916666666666666,
+          "mean_steps": 4.364663895633486
+        },
+        "6": {
+          "count": 167.0,
+          "accuracy": 0.4550898203592814,
+          "mean_steps": 4.472369439587622
+        },
+        "7": {
+          "count": 139.0,
+          "accuracy": 0.2733812949640288,
+          "mean_steps": 4.81529471170988
+        },
+        "8": {
+          "count": 150.0,
+          "accuracy": 0.4533333333333333,
+          "mean_steps": 4.324937330881754
+        }
+      },
+      "trajectory_delta": [
+        2.282676100730896,
+        0.686892169713974,
+        0.7190817177295685,
+        0.5617265105247498,
+        0.356477752327919,
+        0.25799939930439,
+        0.20887055844068528,
+        0.17994810789823532,
+        0.1606286123394966,
+        0.1464179128408432
+      ],
+      "trajectory_kappa": [
+        0.8757040441036225,
+        1.1582377552986145,
+        1.5683087944984435,
+        1.14137601852417,
+        1.0036034524440764,
+        1.001110702753067,
+        1.0117758870124818,
+        1.021741008758545,
+        1.0277577996253968,
+        1.029849123954773
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_dir",
+    "seed": 1,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 70.68,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_dir",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.4716666666666667,
+      "mean_steps": 3.273973503311475,
+      "depth_spearman": -0.5077491214323273,
+      "eval_ms_per_example": 0.5383086817649504,
+      "by_depth": {
+        "1": {
+          "count": 155.0,
+          "accuracy": 0.9935483870967742,
+          "mean_steps": 3.5436684362349973
+        },
+        "2": {
+          "count": 160.0,
+          "accuracy": 0.33125,
+          "mean_steps": 3.458259975910187
+        },
+        "3": {
+          "count": 141.0,
+          "accuracy": 0.2624113475177305,
+          "mean_steps": 2.9822517946256815
+        },
+        "4": {
+          "count": 144.0,
+          "accuracy": 0.2708333333333333,
+          "mean_steps": 3.064558299879233
+        }
+      },
+      "trajectory_delta": [
+        3.2099621057510377,
+        0.7049696803092956,
+        0.4521222859621048,
+        0.3007030963897705,
+        0.22356717884540558,
+        0.1784460335969925
+      ],
+      "trajectory_kappa": [
+        1.841170108318329,
+        1.2699378728866577,
+        0.9907650828361512,
+        0.9476683974266052,
+        0.9565638124942779,
+        0.9682326436042785
+      ]
+    },
+    "ood": {
+      "accuracy": 0.275,
+      "mean_steps": 3.1967139333486556,
+      "depth_spearman": -0.16361570764060865,
+      "eval_ms_per_example": 0.886536041701523,
+      "by_depth": {
+        "5": {
+          "count": 160.0,
+          "accuracy": 0.26875,
+          "mean_steps": 3.3306605920195578
+        },
+        "6": {
+          "count": 136.0,
+          "accuracy": 0.3161764705882353,
+          "mean_steps": 3.1999155826428356
+        },
+        "7": {
+          "count": 134.0,
+          "accuracy": 0.21641791044776118,
+          "mean_steps": 3.204075783046324
+        },
+        "8": {
+          "count": 170.0,
+          "accuracy": 0.29411764705882354,
+          "mean_steps": 3.0622823006966535
+        }
+      },
+      "trajectory_delta": [
+        2.8285691499710084,
+        0.7792237222194671,
+        0.47946061491966246,
+        0.3097545087337494,
+        0.22572856843471528,
+        0.17819601893424988,
+        0.14778425246477128,
+        0.12667633593082428,
+        0.11114179119467735,
+        0.09919546842575074
+      ],
+      "trajectory_kappa": [
+        1.9867188215255738,
+        1.2733667969703675,
+        0.979379004240036,
+        0.935130512714386,
+        0.9486165940761566,
+        0.9622320771217346,
+        0.9721367120742798,
+        0.9790698051452636,
+        0.9839250385761261,
+        0.9874046683311463
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_dir",
+    "seed": 2,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 70.651,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_dir",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.47833333333333333,
+      "mean_steps": 3.4091205370426176,
+      "depth_spearman": -0.4693454227852695,
+      "eval_ms_per_example": 0.5294531934972232,
+      "by_depth": {
+        "1": {
+          "count": 146.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.503436055901932
+        },
+        "2": {
+          "count": 157.0,
+          "accuracy": 0.3184713375796178,
+          "mean_steps": 4.171065960720086
+        },
+        "3": {
+          "count": 145.0,
+          "accuracy": 0.2206896551724138,
+          "mean_steps": 2.9922557797925227
+        },
+        "4": {
+          "count": 152.0,
+          "accuracy": 0.3881578947368421,
+          "mean_steps": 2.9291856194797314
+        }
+      },
+      "trajectory_delta": [
+        2.702476716041565,
+        0.6241139829158783,
+        0.3963118463754654,
+        0.2783677250146866,
+        0.21258975118398665,
+        0.17209363281726836
+      ],
+      "trajectory_kappa": [
+        1.7034095644950866,
+        1.177840232849121,
+        0.9945794939994812,
+        0.9562399208545684,
+        0.9550703763961792,
+        0.9641035556793213
+      ]
+    },
+    "ood": {
+      "accuracy": 0.305,
+      "mean_steps": 3.4791568620999653,
+      "depth_spearman": 0.1786424813499531,
+      "eval_ms_per_example": 0.8784800699989622,
+      "by_depth": {
+        "5": {
+          "count": 149.0,
+          "accuracy": 0.26174496644295303,
+          "mean_steps": 3.2345101737336024
+        },
+        "6": {
+          "count": 156.0,
+          "accuracy": 0.3717948717948718,
+          "mean_steps": 3.4597579592313523
+        },
+        "7": {
+          "count": 156.0,
+          "accuracy": 0.23717948717948717,
+          "mean_steps": 3.671848089267046
+        },
+        "8": {
+          "count": 139.0,
+          "accuracy": 0.35251798561151076,
+          "mean_steps": 3.546917682071384
+        }
+      },
+      "trajectory_delta": [
+        2.644093132019043,
+        0.6095915555953979,
+        0.3725138157606125,
+        0.25761619210243225,
+        0.19625394493341447,
+        0.16044103503227233,
+        0.13850177675485612,
+        0.12441688254475594,
+        0.11471679657697678,
+        0.10762824639678001
+      ],
+      "trajectory_kappa": [
+        1.7333483338356017,
+        1.083457064628601,
+        0.9659464538097382,
+        0.9365468323230743,
+        0.9485882818698883,
+        0.9679960072040558,
+        0.986603707075119,
+        1.0007206499576569,
+        1.0116336047649384,
+        1.0189289569854736
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_dir",
+    "seed": 3,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 71.738,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_dir",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.6183333333333333,
+      "mean_steps": 3.600596638917923,
+      "depth_spearman": 0.16346465210425437,
+      "eval_ms_per_example": 0.5455786798847839,
+      "by_depth": {
+        "1": {
+          "count": 153.0,
+          "accuracy": 1.0,
+          "mean_steps": 2.989769271775788
+        },
+        "2": {
+          "count": 150.0,
+          "accuracy": 0.94,
+          "mean_steps": 4.152351762453715
+        },
+        "3": {
+          "count": 143.0,
+          "accuracy": 0.21678321678321677,
+          "mean_steps": 3.904839450662786
+        },
+        "4": {
+          "count": 154.0,
+          "accuracy": 0.2987012987012987,
+          "mean_steps": 3.3875225906248216
+        }
+      },
+      "trajectory_delta": [
+        2.474247407913208,
+        0.8673215091228486,
+        0.5494530677795411,
+        0.38108071088790896,
+        0.2899334102869034,
+        0.2313434436917305
+      ],
+      "trajectory_kappa": [
+        1.496705412864685,
+        1.4167526483535766,
+        1.1829643368721008,
+        1.0597910046577455,
+        1.0154998540878295,
+        1.0033899545669556
+      ]
+    },
+    "ood": {
+      "accuracy": 0.3416666666666667,
+      "mean_steps": 3.8267199301719668,
+      "depth_spearman": -0.0005563976278002237,
+      "eval_ms_per_example": 0.9003218750391776,
+      "by_depth": {
+        "5": {
+          "count": 156.0,
+          "accuracy": 0.28846153846153844,
+          "mean_steps": 3.9507876206666994
+        },
+        "6": {
+          "count": 154.0,
+          "accuracy": 0.38311688311688313,
+          "mean_steps": 3.645559349617401
+        },
+        "7": {
+          "count": 144.0,
+          "accuracy": 0.3402777777777778,
+          "mean_steps": 3.800188711947865
+        },
+        "8": {
+          "count": 146.0,
+          "accuracy": 0.3561643835616438,
+          "mean_steps": 3.911409417243853
+        }
+      },
+      "trajectory_delta": [
+        2.519563817977905,
+        0.8420230984687805,
+        0.540713107585907,
+        0.37889958918094635,
+        0.28960112035274505,
+        0.23187210261821747,
+        0.19216102808713914,
+        0.16355930268764496,
+        0.1420711025595665,
+        0.12539498135447502
+      ],
+      "trajectory_kappa": [
+        1.5050825834274293,
+        1.4022093653678893,
+        1.1661752223968507,
+        1.0571489095687867,
+        1.0178793013095855,
+        1.0046093940734864,
+        1.0005178093910216,
+        0.9985690116882324,
+        0.9977682828903198,
+        0.9974905490875244
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_dir",
+    "seed": 4,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 71.728,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_dir",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.6316666666666667,
+      "mean_steps": 3.4791137492656707,
+      "depth_spearman": -0.4693173905411206,
+      "eval_ms_per_example": 0.5300320834309483,
+      "by_depth": {
+        "1": {
+          "count": 126.0,
+          "accuracy": 1.0,
+          "mean_steps": 2.9742712766405135
+        },
+        "2": {
+          "count": 174.0,
+          "accuracy": 0.9310344827586207,
+          "mean_steps": 5.386504459655148
+        },
+        "3": {
+          "count": 138.0,
+          "accuracy": 0.2608695652173913,
+          "mean_steps": 2.558676676473756
+        },
+        "4": {
+          "count": 162.0,
+          "accuracy": 0.3395061728395062,
+          "mean_steps": 2.607166119563727
+        }
+      },
+      "trajectory_delta": [
+        3.010999250411987,
+        0.7715034008026123,
+        0.5151760399341583,
+        0.3721405416727066,
+        0.29848626255989075,
+        0.2462814196944237
+      ],
+      "trajectory_kappa": [
+        1.5031772255897522,
+        1.3982030272483825,
+        1.1950748801231383,
+        1.112653660774231,
+        1.0665424466133118,
+        1.0322478652000426
+      ]
+    },
+    "ood": {
+      "accuracy": 0.31833333333333336,
+      "mean_steps": 3.2798944799105327,
+      "depth_spearman": -0.03450499085283213,
+      "eval_ms_per_example": 0.8907009032554924,
+      "by_depth": {
+        "5": {
+          "count": 161.0,
+          "accuracy": 0.30434782608695654,
+          "mean_steps": 3.1277306642591585
+        },
+        "6": {
+          "count": 155.0,
+          "accuracy": 0.3096774193548387,
+          "mean_steps": 3.685111218114053
+        },
+        "7": {
+          "count": 158.0,
+          "accuracy": 0.24050632911392406,
+          "mean_steps": 3.028454163406469
+        },
+        "8": {
+          "count": 126.0,
+          "accuracy": 0.4444444444444444,
+          "mean_steps": 3.2911432886880543
+        }
+      },
+      "trajectory_delta": [
+        3.1439379930496214,
+        0.7218643844127655,
+        0.4858846336603165,
+        0.3605014055967331,
+        0.29026358723640444,
+        0.24027879536151886,
+        0.20184417366981505,
+        0.1729831099510193,
+        0.15097320824861526,
+        0.13376492112874985
+      ],
+      "trajectory_kappa": [
+        1.4879966020584106,
+        1.3843572616577149,
+        1.2181756854057313,
+        1.1117578148841858,
+        1.061455523967743,
+        1.0286236643791198,
+        1.0135164260864258,
+        1.0075262665748597,
+        1.0046330213546752,
+        1.003955990076065
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_fd",
+    "seed": 0,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 37.388,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_fd",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.6533333333333333,
+      "mean_steps": 3.9496492834885917,
+      "depth_spearman": -0.0005213433827635258,
+      "eval_ms_per_example": 0.2121853467542678,
+      "by_depth": {
+        "1": {
+          "count": 152.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.3540633681573366
+        },
+        "2": {
+          "count": 147.0,
+          "accuracy": 0.9931972789115646,
+          "mean_steps": 4.94340544817399
+        },
+        "3": {
+          "count": 152.0,
+          "accuracy": 0.3026315789473684,
+          "mean_steps": 4.002746690260737
+        },
+        "4": {
+          "count": 149.0,
+          "accuracy": 0.3221476510067114,
+          "mean_steps": 3.522643223704908
+        }
+      },
+      "trajectory_delta": [
+        2.625652551651001,
+        0.6826573789119721,
+        0.4907028615474701,
+        0.38326467871665953,
+        0.28811186254024507,
+        0.21700474619865417
+      ],
+      "trajectory_kappa": [
+        1.4075652599334716,
+        1.2339829087257386,
+        1.2737930297851563,
+        1.0854069709777832,
+        0.9736757755279541,
+        0.9475148260593415
+      ]
+    },
+    "ood": {
+      "accuracy": 0.375,
+      "mean_steps": 4.266915946801504,
+      "depth_spearman": -0.09341172760071352,
+      "eval_ms_per_example": 0.354102291748859,
+      "by_depth": {
+        "5": {
+          "count": 144.0,
+          "accuracy": 0.2708333333333333,
+          "mean_steps": 4.241092882222599
+        },
+        "6": {
+          "count": 167.0,
+          "accuracy": 0.38922155688622756,
+          "mean_steps": 4.420393127167296
+        },
+        "7": {
+          "count": 139.0,
+          "accuracy": 0.38848920863309355,
+          "mean_steps": 4.234845518208236
+        },
+        "8": {
+          "count": 150.0,
+          "accuracy": 0.44666666666666666,
+          "mean_steps": 4.150553425153096
+        }
+      },
+      "trajectory_delta": [
+        2.555199694633484,
+        0.6688539803028106,
+        0.5051919013261795,
+        0.39875613451004027,
+        0.2991419792175293,
+        0.22515269219875336,
+        0.17793390154838562,
+        0.14723265916109085,
+        0.12626500353217124,
+        0.1112711638212204
+      ],
+      "trajectory_kappa": [
+        1.4088860273361206,
+        1.2313575267791748,
+        1.309783387184143,
+        1.0930574178695678,
+        0.9815144777297974,
+        0.9512639284133911,
+        0.9532582700252533,
+        0.9616820275783539,
+        0.9706722855567932,
+        0.9782856345176697
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_fd",
+    "seed": 1,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 37.563,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_fd",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.4716666666666667,
+      "mean_steps": 3.2564032493035,
+      "depth_spearman": -0.09121383157394491,
+      "eval_ms_per_example": 0.21091430661423752,
+      "by_depth": {
+        "1": {
+          "count": 155.0,
+          "accuracy": 0.9935483870967742,
+          "mean_steps": 3.2195538059357673
+        },
+        "2": {
+          "count": 160.0,
+          "accuracy": 0.31875,
+          "mean_steps": 3.398725263774395
+        },
+        "3": {
+          "count": 141.0,
+          "accuracy": 0.2553191489361702,
+          "mean_steps": 3.2004511322535523
+        },
+        "4": {
+          "count": 144.0,
+          "accuracy": 0.2916666666666667,
+          "mean_steps": 3.19271845701668
+        }
+      },
+      "trajectory_delta": [
+        2.8907416105270385,
+        0.6960904538631439,
+        0.42637190520763396,
+        0.2874543875455856,
+        0.21335159838199616,
+        0.16934942752122878
+      ],
+      "trajectory_kappa": [
+        1.777738058567047,
+        1.2224137663841248,
+        0.9729067146778106,
+        0.9426086187362671,
+        0.9473291158676147,
+        0.9569159686565399
+      ]
+    },
+    "ood": {
+      "accuracy": 0.2833333333333333,
+      "mean_steps": 3.286255792379379,
+      "depth_spearman": -0.16931661418449806,
+      "eval_ms_per_example": 0.3507359032907213,
+      "by_depth": {
+        "5": {
+          "count": 160.0,
+          "accuracy": 0.2875,
+          "mean_steps": 3.4802466824650766
+        },
+        "6": {
+          "count": 136.0,
+          "accuracy": 0.27205882352941174,
+          "mean_steps": 3.161564925137688
+        },
+        "7": {
+          "count": 134.0,
+          "accuracy": 0.23134328358208955,
+          "mean_steps": 3.192769824568905
+        },
+        "8": {
+          "count": 170.0,
+          "accuracy": 0.32941176470588235,
+          "mean_steps": 3.2771177642485676
+        }
+      },
+      "trajectory_delta": [
+        2.8204066276550295,
+        0.7045775651931763,
+        0.40164304375648496,
+        0.25861418396234515,
+        0.18919451981782914,
+        0.14995002895593643,
+        0.12489494234323502,
+        0.10748812481760979,
+        0.0946833461523056,
+        0.08485928550362587
+      ],
+      "trajectory_kappa": [
+        1.8421750903129577,
+        1.0569648265838623,
+        0.895695436000824,
+        0.9019027590751648,
+        0.9252914190292358,
+        0.9431046307086944,
+        0.9563037097454071,
+        0.9655542492866516,
+        0.9725516200065613,
+        0.9778828322887421
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_fd",
+    "seed": 2,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 37.499,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_fd",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.4533333333333333,
+      "mean_steps": 3.318155544201533,
+      "depth_spearman": -0.2825325933550595,
+      "eval_ms_per_example": 0.21150409670857093,
+      "by_depth": {
+        "1": {
+          "count": 146.0,
+          "accuracy": 0.958904109589041,
+          "mean_steps": 3.4542352483697134
+        },
+        "2": {
+          "count": 157.0,
+          "accuracy": 0.28662420382165604,
+          "mean_steps": 3.380544714107635
+        },
+        "3": {
+          "count": 145.0,
+          "accuracy": 0.2413793103448276,
+          "mean_steps": 3.3331508554261307
+        },
+        "4": {
+          "count": 152.0,
+          "accuracy": 0.34210526315789475,
+          "mean_steps": 3.1087012243898293
+        }
+      },
+      "trajectory_delta": [
+        2.679240417480469,
+        0.7440574467182159,
+        0.458259254693985,
+        0.3157558113336563,
+        0.24129236936569215,
+        0.19614488780498504
+      ],
+      "trajectory_kappa": [
+        1.8130028605461121,
+        1.245075809955597,
+        1.0234467029571532,
+        0.9963506937026978,
+        0.9954764008522033,
+        0.9982616066932678
+      ]
+    },
+    "ood": {
+      "accuracy": 0.32166666666666666,
+      "mean_steps": 3.432861361106237,
+      "depth_spearman": 0.07028389224838537,
+      "eval_ms_per_example": 0.35415194327166927,
+      "by_depth": {
+        "5": {
+          "count": 149.0,
+          "accuracy": 0.28859060402684567,
+          "mean_steps": 3.3543667169225295
+        },
+        "6": {
+          "count": 156.0,
+          "accuracy": 0.4358974358974359,
+          "mean_steps": 3.429264322305337
+        },
+        "7": {
+          "count": 156.0,
+          "accuracy": 0.28205128205128205,
+          "mean_steps": 3.527488722251012
+        },
+        "8": {
+          "count": 139.0,
+          "accuracy": 0.2733812949640288,
+          "mean_steps": 3.414839574758955
+        }
+      },
+      "trajectory_delta": [
+        2.665302801132202,
+        0.757312148809433,
+        0.45167604386806487,
+        0.31147644221782683,
+        0.23908697068691254,
+        0.19488040655851363,
+        0.16495537161827087,
+        0.1431937411427498,
+        0.1266099788248539,
+        0.11354213282465934
+      ],
+      "trajectory_kappa": [
+        1.848364233970642,
+        1.1956328868865966,
+        1.008484846353531,
+        0.9943401455879212,
+        0.996545958518982,
+        0.9999042510986328,
+        1.0020785868167876,
+        1.0032860457897186,
+        1.0043405890464783,
+        1.004555344581604
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_fd",
+    "seed": 3,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 37.432,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_fd",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.785,
+      "mean_steps": 3.702357910076777,
+      "depth_spearman": 0.3596496346744258,
+      "eval_ms_per_example": 0.21185701499537876,
+      "by_depth": {
+        "1": {
+          "count": 153.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.0935859508763732
+        },
+        "2": {
+          "count": 150.0,
+          "accuracy": 0.9866666666666667,
+          "mean_steps": 3.7270278882980348
+        },
+        "3": {
+          "count": 143.0,
+          "accuracy": 0.9230769230769231,
+          "mean_steps": 4.470628448299594
+        },
+        "4": {
+          "count": 154.0,
+          "accuracy": 0.24675324675324675,
+          "mean_steps": 3.5697535338339867
+        }
+      },
+      "trajectory_delta": [
+        2.5955738544464113,
+        0.8141215026378632,
+        0.7348028898239136,
+        0.5287726879119873,
+        0.3450705915689468,
+        0.25641117095947263
+      ],
+      "trajectory_kappa": [
+        1.2241461634635926,
+        1.33466317653656,
+        1.3248942017555236,
+        1.136656153202057,
+        1.0090210139751434,
+        0.9949102878570557
+      ]
+    },
+    "ood": {
+      "accuracy": 0.30333333333333334,
+      "mean_steps": 4.204363178014756,
+      "depth_spearman": -0.06378637433409483,
+      "eval_ms_per_example": 0.3500347217777744,
+      "by_depth": {
+        "5": {
+          "count": 156.0,
+          "accuracy": 0.27564102564102566,
+          "mean_steps": 4.431825133470388
+        },
+        "6": {
+          "count": 154.0,
+          "accuracy": 0.2922077922077922,
+          "mean_steps": 4.087156899563678
+        },
+        "7": {
+          "count": 144.0,
+          "accuracy": 0.3402777777777778,
+          "mean_steps": 3.906316227383084
+        },
+        "8": {
+          "count": 146.0,
+          "accuracy": 0.3082191780821918,
+          "mean_steps": 4.378914292544534
+        }
+      },
+      "trajectory_delta": [
+        2.5905288457870483,
+        0.7765386998653412,
+        0.7417971611022949,
+        0.5631682395935058,
+        0.35533575117588045,
+        0.26152665019035337,
+        0.20960980355739595,
+        0.17474399507045746,
+        0.14954744130373002,
+        0.13056336790323259
+      ],
+      "trajectory_kappa": [
+        1.2114059209823609,
+        1.3295268297195435,
+        1.3865934491157532,
+        1.1536677837371827,
+        0.9950599849224091,
+        0.9931340157985687,
+        0.991565716266632,
+        0.9911986291408539,
+        0.9920349359512329,
+        0.9934412956237793
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_fd",
+    "seed": 4,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 37.41,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_fd",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.665,
+      "mean_steps": 4.1163016172250115,
+      "depth_spearman": 0.11556224253757637,
+      "eval_ms_per_example": 0.23949437503082058,
+      "by_depth": {
+        "1": {
+          "count": 126.0,
+          "accuracy": 1.0,
+          "mean_steps": 2.802361804341513
+        },
+        "2": {
+          "count": 174.0,
+          "accuracy": 0.9770114942528736,
+          "mean_steps": 5.2160740117917115
+        },
+        "3": {
+          "count": 138.0,
+          "accuracy": 0.3188405797101449,
+          "mean_steps": 4.207253155500992
+        },
+        "4": {
+          "count": 162.0,
+          "accuracy": 0.36419753086419754,
+          "mean_steps": 3.8795405523276623
+        }
+      },
+      "trajectory_delta": [
+        2.334622383117676,
+        0.9709094583988189,
+        0.6091885507106781,
+        0.4254611998796463,
+        0.3365562200546265,
+        0.2684008002281189
+      ],
+      "trajectory_kappa": [
+        1.8111656546592712,
+        1.6045453667640686,
+        1.2088632106781005,
+        1.1329673051834106,
+        1.0624710202217102,
+        1.005625557899475
+      ]
+    },
+    "ood": {
+      "accuracy": 0.325,
+      "mean_steps": 5.02738031744957,
+      "depth_spearman": 0.11284568063435091,
+      "eval_ms_per_example": 0.3531215966601546,
+      "by_depth": {
+        "5": {
+          "count": 161.0,
+          "accuracy": 0.2422360248447205,
+          "mean_steps": 4.797858784657828
+        },
+        "6": {
+          "count": 155.0,
+          "accuracy": 0.36129032258064514,
+          "mean_steps": 5.3274501846682645
+        },
+        "7": {
+          "count": 158.0,
+          "accuracy": 0.20253164556962025,
+          "mean_steps": 4.860672796828838
+        },
+        "8": {
+          "count": 126.0,
+          "accuracy": 0.5396825396825397,
+          "mean_steps": 5.16057020331186
+        }
+      },
+      "trajectory_delta": [
+        2.373361873626709,
+        0.9341674864292144,
+        0.5977237045764923,
+        0.4248827278614044,
+        0.33929280638694764,
+        0.27133998572826384,
+        0.22011613249778747,
+        0.1841685488820076,
+        0.15849190354347228,
+        0.13933759927749634
+      ],
+      "trajectory_kappa": [
+        1.6736998081207275,
+        1.6032398223876954,
+        1.2109150886535645,
+        1.1394566178321839,
+        1.0660917639732361,
+        1.011357444524765,
+        0.9979110836982727,
+        0.9968964278697967,
+        0.9975235402584076,
+        0.9988219678401947
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_hutch",
+    "seed": 0,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 71.756,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_hutch",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.44333333333333336,
+      "mean_steps": 3.6847595512866973,
+      "depth_spearman": -0.2858940443966596,
+      "eval_ms_per_example": 0.5459179851459339,
+      "by_depth": {
+        "1": {
+          "count": 152.0,
+          "accuracy": 0.9407894736842105,
+          "mean_steps": 3.7903957884562645
+        },
+        "2": {
+          "count": 147.0,
+          "accuracy": 0.24489795918367346,
+          "mean_steps": 3.808109088819854
+        },
+        "3": {
+          "count": 152.0,
+          "accuracy": 0.3092105263157895,
+          "mean_steps": 3.628261100304754
+        },
+        "4": {
+          "count": 149.0,
+          "accuracy": 0.2684563758389262,
+          "mean_steps": 3.5129385746565442
+        }
+      },
+      "trajectory_delta": [
+        3.02303466796875,
+        0.6323793768882752,
+        0.38675814867019653,
+        0.2734950095415115,
+        0.210112302005291,
+        0.17112769782543183
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.285,
+      "mean_steps": 4.039392661650975,
+      "depth_spearman": 0.051792183347776154,
+      "eval_ms_per_example": 0.8985673599333192,
+      "by_depth": {
+        "5": {
+          "count": 144.0,
+          "accuracy": 0.2222222222222222,
+          "mean_steps": 3.932206592626042
+        },
+        "6": {
+          "count": 167.0,
+          "accuracy": 0.2994011976047904,
+          "mean_steps": 4.1647495124154466
+        },
+        "7": {
+          "count": 139.0,
+          "accuracy": 0.37410071942446044,
+          "mean_steps": 3.9692024275553313
+        },
+        "8": {
+          "count": 150.0,
+          "accuracy": 0.24666666666666667,
+          "mean_steps": 4.067770277659099
+        }
+      },
+      "trajectory_delta": [
+        3.0073059797286987,
+        0.6392428636550903,
+        0.3860981523990631,
+        0.2714374899864197,
+        0.20821029245853423,
+        0.1693357229232788,
+        0.1431077554821968,
+        0.12431728839874268,
+        0.11016110777854919,
+        0.09907545149326324
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_hutch",
+    "seed": 1,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 71.787,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_hutch",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.47833333333333333,
+      "mean_steps": 3.643323072989782,
+      "depth_spearman": -0.35714341938644323,
+      "eval_ms_per_example": 0.5360468050154547,
+      "by_depth": {
+        "1": {
+          "count": 155.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.4604701703594576
+        },
+        "2": {
+          "count": 160.0,
+          "accuracy": 0.4125,
+          "mean_steps": 4.588569539785385
+        },
+        "3": {
+          "count": 141.0,
+          "accuracy": 0.20567375886524822,
+          "mean_steps": 3.1875281858106033
+        },
+        "4": {
+          "count": 144.0,
+          "accuracy": 0.2569444444444444,
+          "mean_steps": 3.236169214049975
+        }
+      },
+      "trajectory_delta": [
+        2.638951826095581,
+        0.7166060984134675,
+        0.4746962249279022,
+        0.3312801331281662,
+        0.25327687710523605,
+        0.2049530863761902
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.29,
+      "mean_steps": 3.650434950987498,
+      "depth_spearman": -0.22634917205454175,
+      "eval_ms_per_example": 0.8972691666955749,
+      "by_depth": {
+        "5": {
+          "count": 160.0,
+          "accuracy": 0.275,
+          "mean_steps": 3.9635634914040567
+        },
+        "6": {
+          "count": 136.0,
+          "accuracy": 0.3382352941176471,
+          "mean_steps": 3.4476324372431812
+        },
+        "7": {
+          "count": 134.0,
+          "accuracy": 0.2835820895522388,
+          "mean_steps": 3.6326989664960263
+        },
+        "8": {
+          "count": 170.0,
+          "accuracy": 0.27058823529411763,
+          "mean_steps": 3.5319478764253502
+        }
+      },
+      "trajectory_delta": [
+        2.7460023164749146,
+        0.6841018259525299,
+        0.45038177371025084,
+        0.3217484951019287,
+        0.247392375767231,
+        0.20070086419582367,
+        0.16905301660299302,
+        0.14618508517742157,
+        0.12886299267411233,
+        0.11522996500134468
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_hutch",
+    "seed": 2,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 71.456,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_hutch",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.6483333333333333,
+      "mean_steps": 3.6648659948507945,
+      "depth_spearman": -0.09595589755166657,
+      "eval_ms_per_example": 0.5361781249909351,
+      "by_depth": {
+        "1": {
+          "count": 146.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.102817120617383
+        },
+        "2": {
+          "count": 157.0,
+          "accuracy": 0.9936305732484076,
+          "mean_steps": 4.596352912817791
+        },
+        "3": {
+          "count": 145.0,
+          "accuracy": 0.2206896551724138,
+          "mean_steps": 3.7387670599181075
+        },
+        "4": {
+          "count": 152.0,
+          "accuracy": 0.3618421052631579,
+          "mean_steps": 3.1721030677619733
+        }
+      },
+      "trajectory_delta": [
+        2.2093382596969606,
+        0.8313579618930816,
+        0.4764076262712479,
+        0.34616977870464327,
+        0.26276749074459077,
+        0.20984961986541747
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.2633333333333333,
+      "mean_steps": 3.753639767964681,
+      "depth_spearman": -0.0007091664409712932,
+      "eval_ms_per_example": 0.8898760417165855,
+      "by_depth": {
+        "5": {
+          "count": 149.0,
+          "accuracy": 0.2684563758389262,
+          "mean_steps": 3.70254745259381
+        },
+        "6": {
+          "count": 156.0,
+          "accuracy": 0.33974358974358976,
+          "mean_steps": 3.630075894869291
+        },
+        "7": {
+          "count": 156.0,
+          "accuracy": 0.1987179487179487,
+          "mean_steps": 4.097865222356258
+        },
+        "8": {
+          "count": 139.0,
+          "accuracy": 0.2446043165467626,
+          "mean_steps": 3.5607588205406135
+        }
+      },
+      "trajectory_delta": [
+        2.198710012435913,
+        0.818949019908905,
+        0.4764316320419312,
+        0.33950248658657073,
+        0.2593530505895615,
+        0.2103360891342163,
+        0.17686849236488342,
+        0.15318011939525605,
+        0.13564598113298415,
+        0.12213925123214722
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_hutch",
+    "seed": 3,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 71.358,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_hutch",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.6516666666666666,
+      "mean_steps": 3.77842753748099,
+      "depth_spearman": 0.008763222999682088,
+      "eval_ms_per_example": 0.5336702083392689,
+      "by_depth": {
+        "1": {
+          "count": 153.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.0418955531774783
+        },
+        "2": {
+          "count": 150.0,
+          "accuracy": 0.9866666666666667,
+          "mean_steps": 4.607841372489929
+        },
+        "3": {
+          "count": 143.0,
+          "accuracy": 0.3076923076923077,
+          "mean_steps": 4.386775421929526
+        },
+        "4": {
+          "count": 154.0,
+          "accuracy": 0.2987012987012987,
+          "mean_steps": 3.1374117639157677
+        }
+      },
+      "trajectory_delta": [
+        2.2627392530441286,
+        0.9415805816650391,
+        0.5454035818576812,
+        0.38735913634300234,
+        0.28420200645923616,
+        0.21849010437726973
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.31666666666666665,
+      "mean_steps": 4.24860533118248,
+      "depth_spearman": -0.06708200697587732,
+      "eval_ms_per_example": 0.8898650701545799,
+      "by_depth": {
+        "5": {
+          "count": 156.0,
+          "accuracy": 0.27564102564102566,
+          "mean_steps": 4.944751412440569
+        },
+        "6": {
+          "count": 154.0,
+          "accuracy": 0.35714285714285715,
+          "mean_steps": 3.3021184840759674
+        },
+        "7": {
+          "count": 144.0,
+          "accuracy": 0.3541666666666667,
+          "mean_steps": 4.33365613884396
+        },
+        "8": {
+          "count": 146.0,
+          "accuracy": 0.2808219178082192,
+          "mean_steps": 4.419241423476232
+        }
+      },
+      "trajectory_delta": [
+        2.2493261098861694,
+        0.939465594291687,
+        0.5469137132167816,
+        0.38748154044151306,
+        0.2860703945159912,
+        0.22101449221372604,
+        0.1793268010020256,
+        0.1508758023381233,
+        0.1303962603211403,
+        0.11494897305965424
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_hutch",
+    "seed": 4,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 71.451,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_hutch",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.515,
+      "mean_steps": 3.580477783679962,
+      "depth_spearman": -0.3714198198510035,
+      "eval_ms_per_example": 0.5388352765779322,
+      "by_depth": {
+        "1": {
+          "count": 126.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.3125062007752675
+        },
+        "2": {
+          "count": 174.0,
+          "accuracy": 0.5229885057471264,
+          "mean_steps": 4.663415260698604
+        },
+        "3": {
+          "count": 138.0,
+          "accuracy": 0.2826086956521739,
+          "mean_steps": 2.9985829764518184
+        },
+        "4": {
+          "count": 162.0,
+          "accuracy": 0.3271604938271605,
+          "mean_steps": 3.1214332271505287
+        }
+      },
+      "trajectory_delta": [
+        3.7645237922668455,
+        0.6361876547336578,
+        0.44840167462825775,
+        0.3316733747720718,
+        0.2662122920155525,
+        0.21881007105112077
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ood": {
+      "accuracy": 0.275,
+      "mean_steps": 4.016160541772843,
+      "depth_spearman": -0.27042543039759154,
+      "eval_ms_per_example": 0.8999273617519066,
+      "by_depth": {
+        "5": {
+          "count": 161.0,
+          "accuracy": 0.2422360248447205,
+          "mean_steps": 4.105124943004632
+        },
+        "6": {
+          "count": 155.0,
+          "accuracy": 0.2903225806451613,
+          "mean_steps": 4.373860471479355
+        },
+        "7": {
+          "count": 158.0,
+          "accuracy": 0.22151898734177214,
+          "mean_steps": 3.8295774505108215
+        },
+        "8": {
+          "count": 126.0,
+          "accuracy": 0.36507936507936506,
+          "mean_steps": 3.6964253887297613
+        }
+      },
+      "trajectory_delta": [
+        3.7810187339782715,
+        0.6354299545288086,
+        0.4413860201835632,
+        0.32783361673355105,
+        0.261398521065712,
+        0.21519909501075746,
+        0.18134972155094148,
+        0.1565225288271904,
+        0.13770846873521805,
+        0.12281669750809669
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_full",
+    "seed": 0,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 114.784,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_full",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.6366666666666667,
+      "mean_steps": 3.5797927363713584,
+      "depth_spearman": -0.2594097316977645,
+      "eval_ms_per_example": 0.9562765267522385,
+      "by_depth": {
+        "1": {
+          "count": 152.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.2354757064267208
+        },
+        "2": {
+          "count": 147.0,
+          "accuracy": 0.8639455782312925,
+          "mean_steps": 4.9391499863189905
+        },
+        "3": {
+          "count": 152.0,
+          "accuracy": 0.3026315789473684,
+          "mean_steps": 2.9589885300711583
+        },
+        "4": {
+          "count": 149.0,
+          "accuracy": 0.3825503355704698,
+          "mean_steps": 3.2232350999076895
+        }
+      },
+      "trajectory_delta": [
+        3.054738187789917,
+        0.6453671336174012,
+        0.4335968315601349,
+        0.303784441947937,
+        0.23395341634750366,
+        0.18893226683139802
+      ],
+      "trajectory_kappa": [
+        1.3340594530105592,
+        1.2347984075546266,
+        1.0386623859405517,
+        0.9925290048122406,
+        0.9805211007595063,
+        0.978612071275711
+      ]
+    },
+    "ood": {
+      "accuracy": 0.375,
+      "mean_steps": 3.8319890157381695,
+      "depth_spearman": 0.4108079115784152,
+      "eval_ms_per_example": 1.5871776399823527,
+      "by_depth": {
+        "5": {
+          "count": 144.0,
+          "accuracy": 0.3055555555555556,
+          "mean_steps": 3.4544435706403522
+        },
+        "6": {
+          "count": 167.0,
+          "accuracy": 0.3712574850299401,
+          "mean_steps": 3.7598344908503
+        },
+        "7": {
+          "count": 139.0,
+          "accuracy": 0.4172661870503597,
+          "mean_steps": 3.6480975871463475
+        },
+        "8": {
+          "count": 150.0,
+          "accuracy": 0.4066666666666667,
+          "mean_steps": 4.445170737902323
+        }
+      },
+      "trajectory_delta": [
+        2.976646661758423,
+        0.6348169028759003,
+        0.43443081974983216,
+        0.3107719898223877,
+        0.24298477321863174,
+        0.19788415879011154,
+        0.1658324658870697,
+        0.14250151067972183,
+        0.124844541400671,
+        0.11108818650245667
+      ],
+      "trajectory_kappa": [
+        1.4199857473373414,
+        1.2383055090904236,
+        1.0776825547218323,
+        1.021645373106003,
+        1.0001777768135072,
+        0.9880720853805542,
+        0.9858765602111816,
+        0.9863713502883911,
+        0.9877731740474701,
+        0.9894026815891266
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_full",
+    "seed": 1,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 114.701,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_full",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.6483333333333333,
+      "mean_steps": 3.645817606051763,
+      "depth_spearman": -0.24983998567722376,
+      "eval_ms_per_example": 0.9607672233444949,
+      "by_depth": {
+        "1": {
+          "count": 155.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.0714735615637996
+        },
+        "2": {
+          "count": 160.0,
+          "accuracy": 0.93125,
+          "mean_steps": 5.225045725703239
+        },
+        "3": {
+          "count": 141.0,
+          "accuracy": 0.23404255319148937,
+          "mean_steps": 3.088778698698003
+        },
+        "4": {
+          "count": 144.0,
+          "accuracy": 0.3611111111111111,
+          "mean_steps": 3.0547711733314724
+        }
+      },
+      "trajectory_delta": [
+        2.4053345680236817,
+        0.6742638647556305,
+        0.42924258708953855,
+        0.3390789210796356,
+        0.28955866396427155,
+        0.24569060653448105
+      ],
+      "trajectory_kappa": [
+        1.318805706501007,
+        1.2120755910873413,
+        1.2266108751296998,
+        1.147345781326294,
+        1.0894882202148437,
+        1.046433186531067
+      ]
+    },
+    "ood": {
+      "accuracy": 0.33,
+      "mean_steps": 3.74020153482755,
+      "depth_spearman": -0.23496078507398424,
+      "eval_ms_per_example": 1.5925414584732305,
+      "by_depth": {
+        "5": {
+          "count": 160.0,
+          "accuracy": 0.2625,
+          "mean_steps": 4.055516567826271
+        },
+        "6": {
+          "count": 136.0,
+          "accuracy": 0.3602941176470588,
+          "mean_steps": 3.4323661870816173
+        },
+        "7": {
+          "count": 134.0,
+          "accuracy": 0.291044776119403,
+          "mean_steps": 4.013110787121217
+        },
+        "8": {
+          "count": 170.0,
+          "accuracy": 0.4,
+          "mean_steps": 3.4745860183940214
+        }
+      },
+      "trajectory_delta": [
+        2.4159881353378294,
+        0.6355849027633667,
+        0.43268434703350067,
+        0.35047148168087006,
+        0.3006074786186218,
+        0.2551353245973587,
+        0.21715095192193984,
+        0.1867905929684639,
+        0.1627732291817665,
+        0.14367751628160477
+      ],
+      "trajectory_kappa": [
+        1.3332831263542175,
+        1.1853309631347657,
+        1.268271267414093,
+        1.1653462052345276,
+        1.096189022064209,
+        1.0520209550857544,
+        1.0294134497642518,
+        1.0174432754516602,
+        1.0116135120391845,
+        1.0079501628875733
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_full",
+    "seed": 2,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 114.741,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_full",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.6366666666666667,
+      "mean_steps": 3.621982061266899,
+      "depth_spearman": -0.17591762962723115,
+      "eval_ms_per_example": 0.9521202083366612,
+      "by_depth": {
+        "1": {
+          "count": 146.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.189114134605617
+        },
+        "2": {
+          "count": 157.0,
+          "accuracy": 0.9808917197452229,
+          "mean_steps": 4.806360562136219
+        },
+        "3": {
+          "count": 145.0,
+          "accuracy": 0.19310344827586207,
+          "mean_steps": 3.3938274227339646
+        },
+        "4": {
+          "count": 152.0,
+          "accuracy": 0.35526315789473684,
+          "mean_steps": 3.032072293130975
+        }
+      },
+      "trajectory_delta": [
+        2.5365774631500244,
+        0.8316182613372802,
+        0.4762206196784973,
+        0.3555461287498474,
+        0.2646514594554901,
+        0.20800938010215758
+      ],
+      "trajectory_kappa": [
+        1.7584904551506042,
+        1.353540802001953,
+        1.1906882286071778,
+        1.0240121841430665,
+        0.9799862265586853,
+        0.9765710234642029
+      ]
+    },
+    "ood": {
+      "accuracy": 0.31666666666666665,
+      "mean_steps": 3.6405655896663665,
+      "depth_spearman": 0.010966426569771063,
+      "eval_ms_per_example": 1.600754930016895,
+      "by_depth": {
+        "5": {
+          "count": 149.0,
+          "accuracy": 0.30201342281879195,
+          "mean_steps": 3.691389722312057
+        },
+        "6": {
+          "count": 156.0,
+          "accuracy": 0.40384615384615385,
+          "mean_steps": 3.4866865284931965
+        },
+        "7": {
+          "count": 156.0,
+          "accuracy": 0.28205128205128205,
+          "mean_steps": 3.72761486356075
+        },
+        "8": {
+          "count": 139.0,
+          "accuracy": 0.2733812949640288,
+          "mean_steps": 3.6610882591000564
+        }
+      },
+      "trajectory_delta": [
+        2.4936962366104125,
+        0.8343303143978119,
+        0.4724254786968231,
+        0.3506870478391647,
+        0.26277972757816315,
+        0.20786781162023543,
+        0.1723378226161003,
+        0.14737509042024613,
+        0.12881231307983398,
+        0.11447693705558777
+      ],
+      "trajectory_kappa": [
+        1.6832539081573485,
+        1.4115303993225097,
+        1.207215130329132,
+        1.0200124979019165,
+        0.9856254696846009,
+        0.9793563663959504,
+        0.9811202108860015,
+        0.9827509164810181,
+        0.9851415693759918,
+        0.9872389316558838
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_full",
+    "seed": 3,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 114.813,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_full",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.6566666666666666,
+      "mean_steps": 3.835295262336731,
+      "depth_spearman": 0.09268479830702316,
+      "eval_ms_per_example": 0.9547156248784935,
+      "by_depth": {
+        "1": {
+          "count": 153.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.036278307048324
+        },
+        "2": {
+          "count": 150.0,
+          "accuracy": 0.9666666666666667,
+          "mean_steps": 4.635704716046651
+        },
+        "3": {
+          "count": 143.0,
+          "accuracy": 0.3006993006993007,
+          "mean_steps": 4.467099219769031
+        },
+        "4": {
+          "count": 154.0,
+          "accuracy": 0.34415584415584416,
+          "mean_steps": 3.262829094738155
+        }
+      },
+      "trajectory_delta": [
+        2.3285948514938353,
+        0.8846040725708008,
+        0.48500095307826996,
+        0.3595659494400024,
+        0.27145189344882964,
+        0.21414583772420884
+      ],
+      "trajectory_kappa": [
+        1.3599183201789855,
+        1.315739929676056,
+        1.1727925419807435,
+        1.0389448165893556,
+        0.9875698626041413,
+        0.9734910607337952
+      ]
+    },
+    "ood": {
+      "accuracy": 0.33,
+      "mean_steps": 4.091702944040298,
+      "depth_spearman": 0.003287772772450157,
+      "eval_ms_per_example": 1.577263749980678,
+      "by_depth": {
+        "5": {
+          "count": 156.0,
+          "accuracy": 0.2564102564102564,
+          "mean_steps": 4.4576934667734
+        },
+        "6": {
+          "count": 154.0,
+          "accuracy": 0.35714285714285715,
+          "mean_steps": 3.560353728083821
+        },
+        "7": {
+          "count": 144.0,
+          "accuracy": 0.3680555555555556,
+          "mean_steps": 4.048820581701067
+        },
+        "8": {
+          "count": 146.0,
+          "accuracy": 0.3424657534246575,
+          "mean_steps": 4.303403751490867
+        }
+      },
+      "trajectory_delta": [
+        2.347271990776062,
+        0.8571315228939056,
+        0.492592853307724,
+        0.35951198935508727,
+        0.26962550580501554,
+        0.2128981500864029,
+        0.1753936842083931,
+        0.1491350993514061,
+        0.1298551455140114,
+        0.11510786563158035
+      ],
+      "trajectory_kappa": [
+        1.4040511012077332,
+        1.3122193694114686,
+        1.1710073471069335,
+        1.020009446144104,
+        0.9859309613704681,
+        0.9764405488967896,
+        0.9767896473407746,
+        0.9806207120418549,
+        0.9843483924865722,
+        0.9873809099197388
+      ]
+    }
+  },
+  {
+    "task": "pointer_chase",
+    "mode": "jgar_full",
+    "seed": 4,
+    "device": "cpu",
+    "params": 42537,
+    "train_seconds": 114.938,
+    "config": {
+      "vocab_size": 18,
+      "num_classes": 8,
+      "d_model": 64,
+      "n_heads": 4,
+      "d_ff": 128,
+      "max_seq_len": 11,
+      "max_steps": 6,
+      "mode": "jgar_full",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "halting_threshold": 0.5,
+      "prior_lambda": 0.35,
+      "kl_beta": 0.05,
+      "jac_gamma": 0.0,
+      "jac_max_nu": 1.5,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "pool": "last"
+    },
+    "id": {
+      "accuracy": 0.475,
+      "mean_steps": 3.320828337272008,
+      "depth_spearman": -0.0978875709734805,
+      "eval_ms_per_example": 0.9521359717473388,
+      "by_depth": {
+        "1": {
+          "count": 126.0,
+          "accuracy": 1.0,
+          "mean_steps": 3.3101892925444103
+        },
+        "2": {
+          "count": 174.0,
+          "accuracy": 0.40229885057471265,
+          "mean_steps": 3.3690588159122687
+        },
+        "3": {
+          "count": 138.0,
+          "accuracy": 0.2753623188405797,
+          "mean_steps": 3.3656451391137163
+        },
+        "4": {
+          "count": 162.0,
+          "accuracy": 0.3148148148148148,
+          "mean_steps": 3.239122767507294
+        }
+      },
+      "trajectory_delta": [
+        4.3579028129577635,
+        0.7749949395656586,
+        0.4693799465894699,
+        0.3208228021860123,
+        0.24339712411165237,
+        0.19650740027427674
+      ],
+      "trajectory_kappa": [
+        2.2626124382019044,
+        1.2659942865371705,
+        1.019451129436493,
+        0.9939724802970886,
+        0.9941045463085174,
+        0.9951826930046082
+      ]
+    },
+    "ood": {
+      "accuracy": 0.28,
+      "mean_steps": 3.5609995913505554,
+      "depth_spearman": -0.05320445105885937,
+      "eval_ms_per_example": 1.591238541683803,
+      "by_depth": {
+        "5": {
+          "count": 161.0,
+          "accuracy": 0.2857142857142857,
+          "mean_steps": 3.657481414190731
+        },
+        "6": {
+          "count": 155.0,
+          "accuracy": 0.2903225806451613,
+          "mean_steps": 3.546668687943489
+        },
+        "7": {
+          "count": 158.0,
+          "accuracy": 0.22151898734177214,
+          "mean_steps": 3.5165991843501225
+        },
+        "8": {
+          "count": 126.0,
+          "accuracy": 0.3333333333333333,
+          "mean_steps": 3.5110232489449635
+        }
+      },
+      "trajectory_delta": [
+        4.34940619468689,
+        0.7842188894748687,
+        0.454051548242569,
+        0.306789493560791,
+        0.23163919895887375,
+        0.18650936037302018,
+        0.15633732825517654,
+        0.13465970009565353,
+        0.11829760447144508,
+        0.1055026814341545
+      ],
+      "trajectory_kappa": [
+        2.335456299781799,
+        1.1754586100578308,
+        0.9924323618412018,
+        0.9760977268218994,
+        0.9799039363861084,
+        0.9839340627193451,
+        0.9869017779827118,
+        0.9893428087234497,
+        0.991237211227417,
+        0.992449426651001
+      ]
+    }
+  }
+]
