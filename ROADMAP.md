@@ -20,7 +20,7 @@ Want to claim an unchecked item? Open an issue or comment on an existing one so 
 
 *Goal: Test Hypotheses H1 (diagnostic informativeness), H2 (unsupervised difficulty rank correlation), and H3 (OOD depth extrapolation) with exact ground-truth $d^*(x)$.*
 
-- [ ] Add a clean, reproducible PyTorch training script (`code/scripts/train_tier1.py`) logging steps, FLOPs, wall-clock time, Spearman $\rho(\mathbb{E}[T|x], d^*(x))$, and OOD accuracy.
+- [x] Add a clean, reproducible PyTorch training script (`code/scripts/train_tier1.py`) & 1-click Google Colab notebook (`notebooks/jgar_tier1_quickstart.ipynb`) logging steps, FLOPs/latency, Spearman $\rho(\mathbb{E}[T|x], d^*(x))$, and OOD accuracy.
 - [ ] **Benchmark 1A — Variable-Density Binary Parity**: Run all 8 modes (`fixed`, `pondernet`, `residual_only`, `random_probe`, `jgar_dir`, `jgar_hutch`, `jgar_full`, `jgar_fd`) across $\ge 5$ seeds.
 - [ ] **Benchmark 1B — Multi-Digit Carry-Chain Addition**: Stratify accuracy and halting depth by exact carry-chain length $c \in \{0, \dots, L\}$; evaluate OOD extrapolation to longer carry chains.
 - [ ] **Benchmark 1C — Iterative $k$-Hop Pointer Chasing**: Train on $k \in \{1..6\}$, test OOD extrapolation on $k \in \{7..12\}$.

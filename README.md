@@ -2,9 +2,11 @@
 
 > **Working Paper · Open Research Proposal (v0.1)** — *Jacobian-Guided Adaptive Recurrence (JGAR)* is a working name for a proposed experimental architecture, **not** an established or empirically validated research method. Positive results, negative results, ablations, and mathematical critiques are all explicitly welcome.
 
+[![Build Paper & Run Tests](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/actions/workflows/build-paper.yml/badge.svg)](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/actions/workflows/build-paper.yml)
+[![Project Page & Simulator](https://img.shields.io/badge/Live%20Site-Simulator%20%26%20Slides-0f766e.svg)](https://sdefendre.github.io/jacobian-guided-adaptive-recurrence/)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sdefendre/jacobian-guided-adaptive-recurrence/blob/main/notebooks/jgar_tier1_quickstart.ipynb)
 [![Paper PDF](https://img.shields.io/badge/Paper-arXiv--Style%20PDF-b31b1b.svg)](paper/jgar_paper.pdf)
 [![Slides PDF](https://img.shields.io/badge/Slides-16%3A9%20PDF-1e3a8a.svg)](slides/jgar_slides.pdf)
-[![Interactive Slides](https://img.shields.io/badge/Slides-Interactive%20HTML-0f766e.svg)](slides/index.html)
 [![Code License: MIT](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](LICENSE)
 [![Paper License: CC BY 4.0](https://img.shields.io/badge/Paper%20%26%20Slides-CC--BY--4.0-green.svg)](LICENSE)
 [![Contributions Welcome](https://img.shields.io/badge/Contributions-Welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -33,10 +35,11 @@ Because materializing full state-to-state Jacobians scales as $\mathcal{O}(D^2)$
 
 | Artifact | Location | Description |
 |---|---|---|
+| **Live Project Page & Simulator** | [sdefendre.github.io/jacobian-guided-adaptive-recurrence](https://sdefendre.github.io/jacobian-guided-adaptive-recurrence/) ([`site/index.html`](site/index.html)) | Interactive 2D dynamical phase-space simulator (live exact JVP saddle escape vs. residual-only trap), inline links to slides & PDF |
 | **arXiv-Style Research Paper (PDF)** | [`paper/jgar_paper.pdf`](paper/jgar_paper.pdf) | 13-page preprint with 26 verified academic references, mathematical formulation, complexity break-even bounds, failure modes, and falsifiable experimental protocol |
-| **LaTeX Source & BibTeX** | [`paper/main.tex`](paper/main.tex), [`paper/references.bib`](paper/references.bib) | Full reproducible LaTeX + TikZ figures + `arxiv.sty` (`make pdf` with Tectonic or `latexmk`/`pdflatex`) |
-| **Accompanying Slides (PDF)** | [`slides/jgar_slides.pdf`](slides/jgar_slides.pdf) | 14-slide 16:9 presentation deck ready for talks, reading groups, and workshops |
-| **Interactive Slides (HTML)** | [`slides/index.html`](slides/index.html) | Offline, zero-dependency browser deck with keyboard navigation (`←`/`→`, `G` for grid overview, `P` for PDF) |
+| **LaTeX Source & arXiv Bundle** | [`paper/main.tex`](paper/main.tex), [`paper/references.bib`](paper/references.bib) | Full reproducible LaTeX + TikZ figures + `arxiv.sty` (`make pdf` and `make arxiv-tar` for direct arXiv upload) |
+| **Accompanying Slides (PDF & Web)** | [`slides/jgar_slides.pdf`](slides/jgar_slides.pdf) · [Live Web Deck](https://sdefendre.github.io/jacobian-guided-adaptive-recurrence/slides/index.html) | 14-slide 16:9 presentation deck ready for talks, reading groups, and offline browser presenting |
+| **Tier 1 Benchmark Harness & Colab** | [`code/scripts/train_tier1.py`](code/scripts/train_tier1.py) · [`notebooks/jgar_tier1_quickstart.ipynb`](notebooks/jgar_tier1_quickstart.ipynb) | Multi-seed training/ablation CLI & 1-click Google Colab notebook logging ID/OOD accuracy, mean steps, wall-clock ms, and Spearman depth correlation |
 | **Minimal PyTorch Reference Code** | [`code/jgar/`](code/jgar/) | JVP sensitivity probes (`probes.py`), `JGARTransformer` with all 8 ablation modes (`model.py`), Tier 1 exact-depth task generators (`tasks.py`), and unit tests |
 | **Open Research Roadmap** | [`ROADMAP.md`](ROADMAP.md) | Phased experimental milestones (Tier 1–3) & falsification checklist |
 
@@ -65,14 +68,15 @@ Start by reading [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`ROADMAP.md`](ROADMAP
 
 ## Quick Start
 
-### 1. Build the Paper Locally
+### 1. Build the Paper or arXiv Submission Tarball Locally
 
 ```bash
 cd paper
-make pdf   # Uses tectonic if installed, otherwise latexmk or pdflatex + bibtex
+make pdf        # Compiles paper/jgar_paper.pdf (tectonic, latexmk, or pdflatex)
+make arxiv-tar  # Packages main.tex + arxiv.sty + main.bbl + references.bib for arXiv upload
 ```
 
-### 2. Run Reference Unit Tests
+### 2. Run Reference Unit Tests & Tier 1 Benchmarks
 
 Pure-Python Tier 1 task & mathematical identity tests require zero external packages:
 
@@ -80,12 +84,18 @@ Pure-Python Tier 1 task & mathematical identity tests require zero external pack
 PYTHONPATH=code python3 -m unittest discover -s code/tests -v
 ```
 
-Full PyTorch JVP & model tests across all 8 controller/ablation modes:
+Run the full PyTorch JVP tests and Tier 1 multi-seed ablation harness:
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r code/requirements.txt
 PYTHONPATH=code pytest code/tests -v
+
+PYTHONPATH=code python3 code/scripts/train_tier1.py \
+  --task carry_add \
+  --modes fixed,pondernet,residual_only,random_probe,jgar_dir,jgar_fd \
+  --seeds 0,1,2 \
+  --epochs 15
 ```
 
 ### 3. Present the Slides Locally

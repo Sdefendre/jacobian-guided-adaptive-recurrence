@@ -14,7 +14,21 @@ This directory provides a minimal, modular PyTorch reference implementation of *
   - Variable-Density Binary Parity
   - Multi-Digit Addition stratified by carry-chain length
   - Iterative $k$-Hop Pointer Chasing
-- [`tests/test_jgar.py`](./tests/test_jgar.py) — Unit tests verifying task generators, mathematical JVP identities, and end-to-end forward/backward passes across all modes.
+- [`scripts/train_tier1.py`](./scripts/train_tier1.py) — Reproducible multi-seed Tier 1 training & ablation CLI logging ID/OOD accuracy, mean steps, wall-clock latency, Spearman difficulty correlation $\rho(\mathbb{E}[T|x], d^*(x))$, and JSON trajectory traces.
+- [`tests/test_jgar.py`](./tests/test_jgar.py) — Unit tests verifying task generators, mathematical JVP identities, the Tier 1 harness, and end-to-end forward/backward passes across all modes.
+
+## Running a Tier 1 Experiment
+
+```bash
+PYTHONPATH=code python3 code/scripts/train_tier1.py \
+  --task carry_add \
+  --modes fixed,pondernet,residual_only,random_probe,jgar_dir,jgar_fd \
+  --seeds 0,1,2 \
+  --epochs 15 \
+  --output-json results_carry_add.json
+```
+
+Or launch directly in Google Colab via [`notebooks/jgar_tier1_quickstart.ipynb`](../notebooks/jgar_tier1_quickstart.ipynb).
 
 ## Running Tests
 

@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jacobian-Guided Adaptive Recurrence (JGAR) — Open Research Proposal</title>
+  <meta name="description" content="An open arXiv-style research proposal, 16:9 slide deck, interactive phase-space simulator, and PyTorch JVP reference implementation for Jacobian-Guided Adaptive Recurrence (JGAR)." />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --blue: #1e3a8a;
+      --blue-soft: #eff6ff;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --crimson: #991b1b;
+      --crimson-soft: #fef2f2;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, Cambria, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top accent bar */
+    .top-stripe {
+      height: 5px;
+      background: linear-gradient(90deg, var(--blue) 0%, var(--teal) 60%, var(--amber) 100%);
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--ink);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--teal);
+      background: var(--teal-soft);
+      border: 1px solid #99f6e4;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+
+    .nav-links a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover { color: var(--blue); }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Hero */
+    header.hero {
+      background: linear-gradient(165deg, #ffffff 0%, #f8fafc 65%, #eff6ff 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 58px 0 52px;
+    }
+
+    .kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(32px, 4.4vw, 48px);
+      line-height: 1.14;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      max-width: 880px;
+      margin-bottom: 16px;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: var(--ink-muted);
+      max-width: 780px;
+      margin-bottom: 18px;
+    }
+
+    .author-line {
+      font-size: 14.5px;
+      color: var(--ink-subtle);
+      margin-bottom: 24px;
+    }
+
+    .author-line strong { color: var(--ink); }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 11px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink);
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); border-color: var(--blue); }
+    .btn.primary { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+    .btn.primary:hover { background: #1e40af; }
+    .btn.teal { background: var(--teal); color: #ffffff; border-color: var(--teal); }
+    .btn.teal:hover { background: #115e59; }
+
+    .epistemic-banner {
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      border-left: 4px solid var(--amber);
+      border-radius: 8px;
+      padding: 13px 18px;
+      font-size: 14px;
+      color: #78350f;
+      max-width: 900px;
+    }
+
+    section.block {
+      padding: 54px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: 29px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-size: 16.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .section-lead {
+      font-size: 16px;
+      color: var(--ink-muted);
+      max-width: 820px;
+      margin-bottom: 24px;
+    }
+
+    /* Hypothesis quote */
+    .hypothesis-card {
+      background: linear-gradient(135deg, var(--blue-soft) 0%, var(--teal-soft) 100%);
+      border: 1.5px solid var(--blue);
+      border-radius: 12px;
+      padding: 28px 32px;
+      margin-bottom: 28px;
+    }
+
+    .hypothesis-card blockquote {
+      font-family: var(--font-serif);
+      font-size: clamp(20px, 2.4vw, 26px);
+      line-height: 1.35;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Interactive Simulator */
+    .sim-shell {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preset-group, .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .action-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .action-btn.run { background: var(--teal); color: #ffffff; border-color: var(--teal); }
+    .action-btn:hover { opacity: 0.92; }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .canvas-card {
+      background: #fcfdff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .canvas-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .canvas-sub {
+      font-size: 12px;
+      color: var(--ink-subtle);
+      margin-bottom: 10px;
+    }
+
+    canvas.sim-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      cursor: crosshair;
+    }
+
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+      font-weight: 700;
+    }
+
+    .stat-label .sym {
+      text-transform: none;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 12.5px;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .stat-box.bad { background: var(--crimson-soft); border-color: #fecaca; }
+    .stat-box.bad .stat-val { color: var(--crimson); }
+    .stat-box.good { background: var(--teal-soft); border-color: #99f6e4; }
+    .stat-box.good .stat-val { color: var(--teal); }
+
+    .sliders-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .sliders-row label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+
+    /* Cards & Grids */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .card.accent-blue { border-top: 3.5px solid var(--blue); }
+    .card.accent-teal { border-top: 3.5px solid var(--teal); }
+    .card.accent-amber { border-top: 3.5px solid var(--amber); }
+
+    .card p { font-size: 14.5px; color: var(--ink-muted); }
+
+    .arch-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .arch-frame img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    pre.bibtex {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 18px 20px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+
+    footer {
+      padding: 36px 0;
+      font-size: 13.5px;
+      color: var(--ink-subtle);
+      text-align: center;
+    }
+
+    footer a { color: var(--blue); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 860px) {
+      .sim-grid, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .telemetry { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-stripe"></div>
+
+  <nav>
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <span>JGAR</span>
+        <span class="brand-tag">v0.1 Proposal</span>
+      </a>
+      <div class="nav-links">
+        <a href="#simulator">Interactive Simulator</a>
+        <a href="#architecture">Architecture</a>
+        <a href="slides/index.html">Live Slides</a>
+        <a href="paper/jgar_paper.pdf">Paper PDF</a>
+        <a href="#contribute">Contribute</a>
+        <a href="https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence">GitHub ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="kicker">Working Paper · Open Research Proposal &amp; Experimental Blueprint</div>
+      <h1>Jacobian-Guided Adaptive Recurrence: Learning to Allocate Internal Computation via Local Sensitivity Diagnostics</h1>
+      <p class="subtitle">
+        Synthesizing perceptrons, backpropagation, Transformers, depth-recurrence, and matrix-free Jacobian–vector products (JVPs) to test whether neural networks can measure their own reasoning stability.
+      </p>
+      <p class="author-line">
+        <strong>Steve Defendre</strong> &nbsp;·&nbsp; Independent Research · Boston, MA &nbsp;·&nbsp; November 30, 2026
+      </p>
+
+      <div class="btn-row">
+        <a class="btn primary" href="paper/jgar_paper.pdf">Read Paper (PDF, 13 pp.)</a>
+        <a class="btn teal" href="slides/index.html">Launch Interactive Slides (14)</a>
+        <a class="btn" href="slides/jgar_slides.pdf">Slides PDF</a>
+        <a class="btn" href="https://colab.research.google.com/github/Sdefendre/jacobian-guided-adaptive-recurrence/blob/main/notebooks/jgar_tier1_quickstart.ipynb">Open Tier 1 in Colab ↗</a>
+        <a class="btn" href="https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence">GitHub Repository ↗</a>
+      </div>
+
+      <div class="epistemic-banner">
+        <strong>Epistemic Status:</strong> <em>Jacobian-Guided Adaptive Recurrence (JGAR)</em> is a working name for a proposed experimental concept—not an established or validated method. No benchmark numbers are claimed in v0.1. Positive results, negative results, and counterexamples are equally welcome.
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HYPOTHESIS & SIMULATOR -->
+    <section class="block" id="simulator">
+      <div class="container">
+        <div class="hypothesis-card">
+          <div class="kicker" style="margin-bottom:8px;">Central Falsifiable Hypothesis</div>
+          <blockquote>
+            “Can a neural network learn to allocate its own computational resources by measuring the sensitivity and progress of its internal computations?”
+          </blockquote>
+        </div>
+
+        <h2>Interactive 2D Dynamical Phase-Space Simulator</h2>
+        <p class="section-lead">
+          Explore the core intuition behind Proposition 1, Definitions 1–2, and Figure 2 on real differentiable 2D maps <em>h</em><sup>(t+1)</sup> = <em>F</em>(<em>h</em><sup>(t)</sup>). At every step, the simulator computes normalized progress <strong>&delta;<sup>(t)</sup></strong>, directional contraction <strong>&kappa;<sup>(t)</sup> = ‖J<sub>F</sub> u&#770;‖<sub>2</sub></strong>, and isotropic Frobenius sensitivity <strong>&nu;<sub>F</sub><sup>(t)</sup> = ‖J<sub>F</sub>‖<sub>F</sub>/&radic;2</strong>. <strong>Click anywhere in the left panel</strong> to launch a custom <em>h</em><sup>(0)</sup>.
+        </p>
+
+        <div class="sim-shell">
+          <div class="sim-toolbar">
+            <div class="preset-group" role="group" aria-label="Dynamical system presets">
+              <button class="pill-btn active" data-preset="saddle">1. Saddle Plateau (Residual-Only Trap)</button>
+              <button class="pill-btn" data-preset="attractor">2. Contractive Attractor (Easy Input)</button>
+              <button class="pill-btn" data-preset="cycle">3. Limit Cycle (Honest Failure Mode)</button>
+            </div>
+            <div class="ctrl-group">
+              <button class="action-btn run" id="btn-play">Pause</button>
+              <button class="action-btn" id="btn-step">Step +1</button>
+              <button class="action-btn" id="btn-reset">Reset</button>
+            </div>
+          </div>
+
+          <div class="sim-grid">
+            <div class="canvas-card">
+              <div class="canvas-title">
+                <span>State Space <em>h</em><sup>(t)</sup> &isin; &Ropf;<sup>2</sup></span>
+                <span style="font-size:11.5px; color:var(--ink-subtle); font-weight:500;">Click canvas to set <em>h</em><sup>(0)</sup></span>
+              </div>
+              <div class="canvas-sub" id="preset-desc">
+                Double-well saddle at (0, 0) with true contractive attractors at (&pm;1, 0). Watch Residual-Only halt prematurely near the saddle!
+              </div>
+              <canvas id="canvas-state" class="sim-canvas" width="500" height="360"></canvas>
+            </div>
+
+            <div class="canvas-card">
+              <div class="canvas-title">
+                <span>JGAR Diagnostic Phase Space (&delta;<sup>(t)</sup> vs. Sensitivity)</span>
+                <span style="font-size:11.5px; color:var(--teal); font-weight:600;">max(&kappa;<sup>(t)</sup>, &nu;<sub>F</sub><sup>(t)</sup>)</span>
+              </div>
+              <div class="canvas-sub">
+                Halting is safe only in the bottom-left <strong>Contractive Fixed Point</strong> quadrant (&delta; &lt; &tau;<sub>&delta;</sub> and sensitivity &lt; &tau;<sub>&kappa;</sub>).
+              </div>
+              <canvas id="canvas-phase" class="sim-canvas" width="500" height="360"></canvas>
+            </div>
+          </div>
+
+          <div class="telemetry">
+            <div class="stat-box">
+              <div class="stat-label">Iteration <span class="sym">t</span></div>
+              <div class="stat-val" id="val-t">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Progress <span class="sym">&delta;<sup>(t)</sup></span></div>
+              <div class="stat-val" id="val-delta">—</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Sensitivity <span class="sym">max(&kappa;, &nu;<sub>F</sub>)</span></div>
+              <div class="stat-val" id="val-kappa">—</div>
+            </div>
+            <div class="stat-box" id="box-res">
+              <div class="stat-label">Residual-Only</div>
+              <div class="stat-val" id="val-res">Running</div>
+            </div>
+            <div class="stat-box" id="box-jgar">
+              <div class="stat-label">JGAR-Full (<span class="sym">&delta;, &kappa;, &nu;<sub>F</sub></span>)</div>
+              <div class="stat-val" id="val-jgar">Running</div>
+            </div>
+          </div>
+
+          <div class="sliders-row">
+            <label>
+              Residual Tolerance &tau;<sub>&delta;</sub>:
+              <input type="range" id="slider-tau" min="0.02" max="0.16" step="0.01" value="0.08" />
+              <span id="lbl-tau" style="font-family:var(--font-mono);">0.08</span>
+            </label>
+            <label>
+              Contraction Gate &tau;<sub>&kappa;</sub>:
+              <input type="range" id="slider-kappa" min="0.70" max="1.05" step="0.02" value="0.92" />
+              <span id="lbl-kappa" style="font-family:var(--font-mono);">0.92</span>
+            </label>
+            <label>
+              Step Size &alpha;:
+              <input type="range" id="slider-alpha" min="0.12" max="0.40" step="0.02" value="0.24" />
+              <span id="lbl-alpha" style="font-family:var(--font-mono);">0.24</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE & ESTIMATORS -->
+    <section class="block" id="architecture">
+      <div class="container">
+        <h2>Architecture &amp; Matrix-Free JVP Diagnostics</h2>
+        <p class="section-lead">
+          Full state-to-state Jacobians require <em>O</em>(<em>D</em><sup>2</sup>) memory (&gt;10<sup>9</sup> entries even at <em>L</em>=128, <em>d</em>=256). JGAR replaces full Jacobians with forward-mode Jacobian–vector products (JVPs) costing a single forward pass.
+        </p>
+
+        <div class="arch-frame" style="margin-bottom:24px;">
+          <img src="assets/jgar-architecture.svg" alt="Jacobian-Guided Adaptive Recurrence architecture diagram" />
+        </div>
+
+        <div class="grid-3">
+          <div class="card accent-blue">
+            <h3>1. Trajectory-Aligned 1-JVP (&kappa;<sup>(t)</sup>)</h3>
+            <p>Deterministic, zero-variance probe along the actual refinement step &Delta;<em>h</em><sup>(t)</sup>. Directly predicts next-step contraction ratio via first-order linearization.</p>
+          </div>
+          <div class="card accent-teal">
+            <h3>2. Hutchinson Frobenius (&nu;&#770;<sub>F</sub><sup>(t)</sup>)</h3>
+            <p>Unbiased <em>K</em>-probe Rademacher estimator normalized by &radic;<em>D</em> to capture isotropic off-trajectory instability across all dimensions.</p>
+          </div>
+          <div class="card accent-amber">
+            <h3>3. Detached Halting Policy (sg)</h3>
+            <p>PonderNet geometric halting distribution trained with stop-gradient diagnostics <code>sg(s)</code> to avoid second-order overhead and block “Jacobian gaming.”</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTRIBUTE & CITATION -->
+    <section class="block" id="contribute">
+      <div class="container">
+        <h2>Open Collaboration &amp; Citation</h2>
+        <p class="section-lead">
+          This project is built to be tested, sharpened, or cleanly falsified in the open. Contributors who submit reproducible Tier 1–3 empirical runs (positive <strong>or negative</strong>) or substantive theoretical analyses will be invited as co-authors on the v1.0 empirical revision.
+        </p>
+
+        <div class="grid-2" style="margin-bottom:28px;">
+          <div class="card accent-teal">
+            <h3>Run Tier 1 Benchmarks in 5 Minutes</h3>
+            <p style="margin-bottom:12px;">
+              Compare <code>jgar_dir</code> and <code>jgar_fd</code> against the mandatory controls (<code>residual_only</code> and <code>random_probe</code>) on Parity, Carry-Chain Addition, and <em>k</em>-Hop Pointer Chasing.
+            </p>
+            <a class="btn teal" href="https://colab.research.google.com/github/Sdefendre/jacobian-guided-adaptive-recurrence/blob/main/notebooks/jgar_tier1_quickstart.ipynb">Launch Google Colab Notebook ↗</a>
+          </div>
+          <div class="card accent-blue">
+            <h3>Submit an Experiment Report or Critique</h3>
+            <p style="margin-bottom:12px;">
+              Use our structured GitHub issue templates to report seed-averaged accuracy, probe-inclusive FLOPs, Spearman depth correlation, or theoretical counterexamples.
+            </p>
+            <a class="btn primary" href="https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/new/choose">Open an Issue on GitHub ↗</a>
+          </div>
+        </div>
+
+        <h3 style="margin-bottom:10px;">BibTeX Citation</h3>
+        <pre class="bibtex">@misc{defendre2026jgar,
+  title        = {Jacobian-Guided Adaptive Recurrence: Learning to Allocate Internal Computation via Local Sensitivity Diagnostics},
+  author       = {Defendre, Steve},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Working Paper (v0.1), GitHub},
+  url          = {https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence}
+}</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <strong>Jacobian-Guided Adaptive Recurrence (JGAR)</strong> · Steve Defendre ·
+      Code: MIT License · Paper &amp; Slides: CC-BY-4.0 ·
+      <a href="https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence">GitHub</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const stateCanvas = document.getElementById('canvas-state');
+      const phaseCanvas = document.getElementById('canvas-phase');
+      const sctx = stateCanvas.getContext('2d');
+      const pctx = phaseCanvas.getContext('2d');
+
+      const ui = {
+        t: document.getElementById('val-t'),
+        delta: document.getElementById('val-delta'),
+        kappa: document.getElementById('val-kappa'),
+        res: document.getElementById('val-res'),
+        jgar: document.getElementById('val-jgar'),
+        boxRes: document.getElementById('box-res'),
+        boxJgar: document.getElementById('box-jgar'),
+        desc: document.getElementById('preset-desc'),
+        play: document.getElementById('btn-play'),
+        tau: document.getElementById('slider-tau'),
+        kappaGate: document.getElementById('slider-kappa'),
+        alpha: document.getElementById('slider-alpha'),
+        lblTau: document.getElementById('lbl-tau'),
+        lblKappa: document.getElementById('lbl-kappa'),
+        lblAlpha: document.getElementById('lbl-alpha'),
+      };
+
+      const PRESETS = {
+        saddle: {
+          name: 'Saddle Plateau Escape',
+          desc: 'Double-well saddle at (0, 0) with true contractive attractors at (±1, 0). Watch Residual-Only halt prematurely on the saddle while Jacobian sensitivity (> 1) warns JGAR to keep iterating!',
+          init: [0.014, 0.90],
+          bounds: { xmin: -1.45, xmax: 1.45, ymin: -1.15, ymax: 1.15 },
+          // F(x, y) = (x + a*1.15*(x - x^3), y - 1.05*a*y)
+          stepAndJac(x, y, a) {
+            const gx = 1.15 * (x - x * x * x);
+            const gy = -1.05 * y;
+            const nx = x + a * gx;
+            const ny = y + a * gy;
+            // Exact analytic Jacobian J_F(x, y)
+            const j00 = 1 + a * 1.15 * (1 - 3 * x * x);
+            const j01 = 0;
+            const j10 = 0;
+            const j11 = 1 - 1.05 * a;
+            return { nx, ny, dx: a * gx, dy: a * gy, j: [[j00, j01], [j10, j11]] };
+          },
+          landmarks: [
+            { x: 0, y: 0, label: 'Saddle (unstable)', color: '#991b1b' },
+            { x: 1, y: 0, label: 'Attractor (+1, 0)', color: '#0f766e' },
+            { x: -1, y: 0, label: 'Attractor (−1, 0)', color: '#0f766e' },
+          ],
+        },
+        attractor: {
+          name: 'Contractive Attractor',
+          desc: 'Strongly contractive spiral basin centered at (0.85, 0) with κ < 1 everywhere. Easy input: both methods converge cleanly and halt in just a few steps.',
+          init: [-0.95, 0.72],
+          bounds: { xmin: -1.45, xmax: 1.45, ymin: -1.15, ymax: 1.15 },
+          stepAndJac(x, y, a) {
+            const tx = x - 0.85;
+            const gx = -1.15 * tx - 0.45 * y;
+            const gy = 0.45 * tx - 1.15 * y;
+            const nx = x + a * gx;
+            const ny = y + a * gy;
+            const j00 = 1 - 1.15 * a;
+            const j01 = -0.45 * a;
+            const j10 = 0.45 * a;
+            const j11 = 1 - 1.15 * a;
+            return { nx, ny, dx: a * gx, dy: a * gy, j: [[j00, j01], [j10, j11]] };
+          },
+          landmarks: [
+            { x: 0.85, y: 0, label: 'Contractive Fixed Point', color: '#0f766e' },
+          ],
+        },
+        cycle: {
+          name: 'Limit Cycle (Failure Mode)',
+          desc: 'Hopf oscillator orbiting radius R = 0.78 with κ > 1 along the cycle. Illustrates Section 5: non-contractive orbits never satisfy κ < 1, motivating a learned controller g_φ(h, s).',
+          init: [0.35, 0.20],
+          bounds: { xmin: -1.45, xmax: 1.45, ymin: -1.15, ymax: 1.15 },
+          stepAndJac(x, y, a) {
+            const R2 = 0.78 * 0.78;
+            const w = 1.15;
+            const r2 = x * x + y * y;
+            const gx = (R2 - r2) * x - w * y;
+            const gy = (R2 - r2) * y + w * x;
+            const nx = x + a * gx;
+            const ny = y + a * gy;
+            const j00 = 1 + a * (R2 - 3 * x * x - y * y);
+            const j01 = a * (-2 * x * y - w);
+            const j10 = a * (-2 * x * y + w);
+            const j11 = 1 + a * (R2 - x * x - 3 * y * y);
+            return { nx, ny, dx: a * gx, dy: a * gy, j: [[j00, j01], [j10, j11]] };
+          },
+          landmarks: [
+            { x: 0, y: 0, label: 'Unstable Origin', color: '#991b1b' },
+          ],
+        },
+      };
+
+      const MAX_STEPS = 42;
+      let presetKey = 'saddle';
+      let initState = [...PRESETS.saddle.init];
+      let history = [];
+      let resHaltIdx = null;
+      let jgarHaltIdx = null;
+      let playing = true;
+      let lastTick = 0;
+
+      function getParams() {
+        return {
+          tauDelta: parseFloat(ui.tau.value),
+          tauKappa: parseFloat(ui.kappaGate.value),
+          alpha: parseFloat(ui.alpha.value),
+        };
+      }
+
+      function computeStep(h) {
+        const preset = PRESETS[presetKey];
+        const { alpha } = getParams();
+        const eps = 1e-6;
+        const { nx, ny, dx, dy, j } = preset.stepAndJac(h[0], h[1], alpha);
+        const normH = Math.hypot(h[0], h[1]);
+        const normD = Math.hypot(dx, dy);
+        const delta = normD / (normH + 0.35); // smoothly normalized state progress
+        const ux = dx / (normD + eps);
+        const uy = dy / (normD + eps);
+        // Exact matrix-free 1-JVP along refinement direction u_hat (Estimator 1)
+        const jvx = j[0][0] * ux + j[0][1] * uy;
+        const jvy = j[1][0] * ux + j[1][1] * uy;
+        const kappaDir = Math.hypot(jvx, jvy);
+        // Exact dimension-normalized Frobenius RMS singular value (Estimator 2 limit)
+        const frobSq = j[0][0] ** 2 + j[0][1] ** 2 + j[1][0] ** 2 + j[1][1] ** 2;
+        const nuF = Math.sqrt(frobSq / 2.0);
+        // JGAR-Full sensitivity combines directional + isotropic sensitivity
+        const kappa = Math.max(kappaDir, nuF);
+        return { x: h[0], y: h[1], nx, ny, delta, kappa, kappaDir, nuF };
+      }
+
+      function resetSim(customInit) {
+        if (customInit) initState = customInit;
+        history = [];
+        resHaltIdx = null;
+        jgarHaltIdx = null;
+        // Take first step immediately so plots are populated right away
+        advanceOne();
+        renderAll();
+      }
+
+      function advanceOne() {
+        if (history.length >= MAX_STEPS) return false;
+        const { tauDelta, tauKappa } = getParams();
+        const cur = history.length === 0
+          ? initState
+          : [history[history.length - 1].nx, history[history.length - 1].ny];
+        const rec = computeStep(cur);
+        const t = history.length + 1;
+        rec.t = t;
+        history.push(rec);
+
+        if (resHaltIdx === null && rec.delta < tauDelta) {
+          resHaltIdx = t - 1;
+        }
+        if (jgarHaltIdx === null && rec.delta < tauDelta && rec.kappa < tauKappa) {
+          jgarHaltIdx = t - 1;
+        }
+        return true;
+      }
+
+      function drawStateCanvas() {
+        const W = stateCanvas.width;
+        const H = stateCanvas.height;
+        const preset = PRESETS[presetKey];
+        const { xmin, xmax, ymin, ymax } = preset.bounds;
+        const { alpha } = getParams();
+        const toX = (x) => ((x - xmin) / (xmax - xmin)) * W;
+        const toY = (y) => H - ((y - ymin) / (ymax - ymin)) * H;
+
+        sctx.clearRect(0, 0, W, H);
+
+        // Subtle axes
+        sctx.strokeStyle = '#e2e8f0';
+        sctx.lineWidth = 1;
+        sctx.beginPath();
+        sctx.moveTo(0, toY(0)); sctx.lineTo(W, toY(0));
+        sctx.moveTo(toX(0), 0); sctx.lineTo(toX(0), H);
+        sctx.stroke();
+
+        // Vector field arrows
+        const cols = 15, rows = 11;
+        for (let i = 0; i <= cols; i++) {
+          for (let j = 0; j <= rows; j++) {
+            const x = xmin + (i / cols) * (xmax - xmin);
+            const y = ymin + (j / rows) * (ymax - ymin);
+            const { dx, dy } = preset.stepAndJac(x, y, alpha);
+            const mag = Math.hypot(dx, dy);
+            if (mag < 1e-4) continue;
+            const len = Math.min(16, 4 + mag * 34);
+            const vx = (dx / mag) * len;
+            const vy = -(dy / mag) * len;
+            const px = toX(x), py = toY(y);
+            sctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+            sctx.lineWidth = 1;
+            sctx.beginPath();
+            sctx.moveTo(px, py);
+            sctx.lineTo(px + vx, py + vy);
+            sctx.stroke();
+          }
+        }
+
+        // Landmarks
+        preset.landmarks.forEach((lm) => {
+          const lx = toX(lm.x), ly = toY(lm.y);
+          sctx.fillStyle = lm.color;
+          sctx.beginPath();
+          sctx.arc(lx, ly, 5.5, 0, Math.PI * 2);
+          sctx.fill();
+          sctx.font = '600 11px -apple-system, sans-serif';
+          sctx.textAlign = 'center';
+          sctx.fillText(lm.label, lx, ly + 18);
+        });
+
+        if (history.length === 0) return;
+
+        // Trajectory path
+        sctx.strokeStyle = '#1e3a8a';
+        sctx.lineWidth = 2.6;
+        sctx.beginPath();
+        sctx.moveTo(toX(history[0].x), toY(history[0].y));
+        history.forEach((p) => sctx.lineTo(toX(p.nx), toY(p.ny)));
+        sctx.stroke();
+
+        // Step dots
+        history.forEach((p, idx) => {
+          sctx.fillStyle = p.kappa >= 1.0 ? '#b45309' : '#1e3a8a';
+          sctx.beginPath();
+          sctx.arc(toX(p.nx), toY(p.ny), idx === history.length - 1 ? 5 : 2.8, 0, Math.PI * 2);
+          sctx.fill();
+        });
+
+        // Start h^(0)
+        const sx = toX(history[0].x), sy = toY(history[0].y);
+        sctx.fillStyle = '#0f172a';
+        sctx.beginPath();
+        sctx.arc(sx, sy, 5.5, 0, Math.PI * 2);
+        sctx.fill();
+        sctx.font = '700 12px Georgia, serif';
+        sctx.textAlign = 'left';
+        sctx.fillText('h(0)', sx + 8, sy - 6);
+
+        // Residual-Only halt marker (Red X)
+        if (resHaltIdx !== null) {
+          const rp = history[resHaltIdx];
+          const rx = toX(rp.nx), ry = toY(rp.ny);
+          sctx.strokeStyle = '#991b1b';
+          sctx.lineWidth = 2.8;
+          sctx.beginPath();
+          sctx.moveTo(rx - 7, ry - 7); sctx.lineTo(rx + 7, ry + 7);
+          sctx.moveTo(rx + 7, ry - 7); sctx.lineTo(rx - 7, ry + 7);
+          sctx.stroke();
+          sctx.fillStyle = '#991b1b';
+          sctx.font = '700 11.5px -apple-system, sans-serif';
+          const alignRight = rx > W * 0.62;
+          sctx.textAlign = alignRight ? 'right' : 'left';
+          sctx.fillText(`Res-Only halts (t=${rp.t})`, alignRight ? rx - 10 : rx + 10, ry - 22);
+        }
+
+        // JGAR halt marker (Teal ring)
+        if (jgarHaltIdx !== null) {
+          const jp = history[jgarHaltIdx];
+          const jx = toX(jp.nx), jy = toY(jp.ny);
+          sctx.strokeStyle = '#0f766e';
+          sctx.lineWidth = 3;
+          sctx.beginPath();
+          sctx.arc(jx, jy, 10, 0, Math.PI * 2);
+          sctx.stroke();
+          sctx.fillStyle = '#0f766e';
+          sctx.font = '700 11.5px -apple-system, sans-serif';
+          const alignRight = jx > W * 0.62;
+          sctx.textAlign = alignRight ? 'right' : 'left';
+          sctx.fillText(`JGAR halts (t=${jp.t})`, alignRight ? jx - 10 : jx + 13, jy - 12);
+        }
+      }
+
+      function drawPhaseCanvas() {
+        const W = phaseCanvas.width;
+        const H = phaseCanvas.height;
+        const { tauDelta, tauKappa } = getParams();
+        const pad = { l: 54, r: 18, t: 18, b: 42 };
+        const pw = W - pad.l - pad.r;
+        const ph = H - pad.t - pad.b;
+
+        const dMax = 0.36;
+        const kMin = 0.35;
+        const kMax = 1.45;
+        const toX = (d) => pad.l + Math.min(1, Math.max(0, d / dMax)) * pw;
+        const toY = (k) => pad.t + (1 - Math.min(1, Math.max(0, (k - kMin) / (kMax - kMin)))) * ph;
+
+        pctx.clearRect(0, 0, W, H);
+
+        const xCut = toX(tauDelta);
+        const yCut = toY(tauKappa);
+
+        // 4 quadrant fills matching Figure 2
+        pctx.fillStyle = '#fef2f2'; // Saddle / unstable plateau
+        pctx.fillRect(pad.l, pad.t, xCut - pad.l, yCut - pad.t);
+
+        pctx.fillStyle = '#fffbeb'; // Active reasoning
+        pctx.fillRect(xCut, pad.t, pad.l + pw - xCut, yCut - pad.t);
+
+        pctx.fillStyle = '#f0fdfa'; // Contractive fixed point
+        pctx.fillRect(pad.l, yCut, xCut - pad.l, pad.t + ph - yCut);
+
+        pctx.fillStyle = '#eff6ff'; // Converging descent
+        pctx.fillRect(xCut, yCut, pad.l + pw - xCut, pad.t + ph - yCut);
+
+        // Dashed threshold lines
+        pctx.strokeStyle = '#64748b';
+        pctx.setLineDash([5, 4]);
+        pctx.lineWidth = 1.3;
+        pctx.beginPath();
+        pctx.moveTo(xCut, pad.t); pctx.lineTo(xCut, pad.t + ph);
+        pctx.moveTo(pad.l, yCut); pctx.lineTo(pad.l + pw, yCut);
+        pctx.stroke();
+        pctx.setLineDash([]);
+
+        // Subtle k = 1 reference line if distinct from tauKappa
+        const yOne = toY(1.0);
+        pctx.strokeStyle = 'rgba(153, 27, 27, 0.32)';
+        pctx.lineWidth = 1;
+        pctx.beginPath();
+        pctx.moveTo(pad.l, yOne); pctx.lineTo(pad.l + pw, yOne);
+        pctx.stroke();
+
+        // Quadrant labels
+        pctx.font = '700 11px -apple-system, sans-serif';
+        pctx.textAlign = 'left';
+        pctx.fillStyle = '#991b1b';
+        pctx.fillText('Saddle / Fragile', pad.l + 6, pad.t + 16);
+        pctx.fillStyle = '#0f766e';
+        pctx.fillText('Safe to Halt', pad.l + 6, pad.t + ph - 8);
+        pctx.textAlign = 'right';
+        pctx.fillStyle = '#b45309';
+        pctx.fillText('Active Reasoning', pad.l + pw - 6, pad.t + 16);
+        pctx.fillStyle = '#1e3a8a';
+        pctx.fillText('Converging Descent', pad.l + pw - 6, pad.t + ph - 8);
+
+        // Axes
+        pctx.strokeStyle = '#334155';
+        pctx.lineWidth = 1.6;
+        pctx.beginPath();
+        pctx.moveTo(pad.l, pad.t);
+        pctx.lineTo(pad.l, pad.t + ph);
+        pctx.lineTo(pad.l + pw, pad.t + ph);
+        pctx.stroke();
+
+        // Axis titles
+        pctx.fillStyle = '#0f172a';
+        pctx.font = '600 12px -apple-system, sans-serif';
+        pctx.textAlign = 'center';
+        pctx.fillText('State-Space Progress δ(t)', pad.l + pw / 2, H - 10);
+
+        pctx.save();
+        pctx.translate(15, pad.t + ph / 2);
+        pctx.rotate(-Math.PI / 2);
+        pctx.fillText('Jacobian Sensitivity max(κ, ν_F)', 0, 0);
+        pctx.restore();
+
+        // Axis ticks
+        pctx.fillStyle = '#64748b';
+        pctx.font = '11px SF Mono, monospace';
+        pctx.textAlign = 'right';
+        [0.5, 0.8, 1.0, 1.2, 1.4].forEach((k) => {
+          pctx.fillText(k.toFixed(1), pad.l - 6, toY(k) + 4);
+        });
+        pctx.textAlign = 'center';
+        [0.0, 0.08, 0.16, 0.24, 0.32].forEach((d) => {
+          pctx.fillText(d.toFixed(2), toX(d), pad.t + ph + 15);
+        });
+
+        if (history.length === 0) return;
+
+        // Phase trajectory
+        pctx.strokeStyle = '#1e3a8a';
+        pctx.lineWidth = 2.4;
+        pctx.beginPath();
+        history.forEach((p, idx) => {
+          const px = toX(p.delta), py = toY(p.kappa);
+          if (idx === 0) pctx.moveTo(px, py);
+          else pctx.lineTo(px, py);
+        });
+        pctx.stroke();
+
+        history.forEach((p, idx) => {
+          const px = toX(p.delta), py = toY(p.kappa);
+          pctx.fillStyle = idx === history.length - 1 ? '#0f766e' : '#1e3a8a';
+          pctx.beginPath();
+          pctx.arc(px, py, idx === history.length - 1 ? 5 : 2.7, 0, Math.PI * 2);
+          pctx.fill();
+        });
+
+        // Mark Residual-Only halt in phase space
+        if (resHaltIdx !== null) {
+          const rp = history[resHaltIdx];
+          const rx = toX(rp.delta), ry = toY(rp.kappa);
+          pctx.strokeStyle = '#991b1b';
+          pctx.lineWidth = 2.6;
+          pctx.beginPath();
+          pctx.moveTo(rx - 6, ry - 6); pctx.lineTo(rx + 6, ry + 6);
+          pctx.moveTo(rx + 6, ry - 6); pctx.lineTo(rx - 6, ry + 6);
+          pctx.stroke();
+        }
+
+        // Mark JGAR halt in phase space
+        if (jgarHaltIdx !== null) {
+          const jp = history[jgarHaltIdx];
+          const jx = toX(jp.delta), jy = toY(jp.kappa);
+          pctx.strokeStyle = '#0f766e';
+          pctx.lineWidth = 2.8;
+          pctx.beginPath();
+          pctx.arc(jx, jy, 9, 0, Math.PI * 2);
+          pctx.stroke();
+        }
+      }
+
+      function updateTelemetry() {
+        const last = history[history.length - 1];
+        if (!last) return;
+        ui.t.textContent = String(last.t);
+        ui.delta.textContent = last.delta.toFixed(3);
+        ui.kappa.textContent = last.kappa.toFixed(3);
+
+        ui.boxRes.classList.remove('bad', 'good');
+        ui.boxJgar.classList.remove('bad', 'good');
+
+        if (resHaltIdx !== null) {
+          const rp = history[resHaltIdx];
+          const premature = rp.kappa >= 1.0;
+          ui.res.textContent = premature ? `Trap @ t=${rp.t}` : `Halt @ t=${rp.t}`;
+          ui.boxRes.classList.add(premature ? 'bad' : 'good');
+        } else {
+          ui.res.textContent = last.t >= MAX_STEPS ? 'Max Steps' : 'Running';
+        }
+
+        if (jgarHaltIdx !== null) {
+          const jp = history[jgarHaltIdx];
+          ui.jgar.textContent = `Halt @ t=${jp.t}`;
+          ui.boxJgar.classList.add('good');
+        } else {
+          ui.jgar.textContent = last.t >= MAX_STEPS ? 'No Contraction' : 'Computing';
+          if (last.t >= MAX_STEPS && presetKey === 'cycle') {
+            ui.boxJgar.classList.add('bad');
+          }
+        }
+      }
+
+      function renderAll() {
+        drawStateCanvas();
+        drawPhaseCanvas();
+        updateTelemetry();
+      }
+
+      function loop(ts) {
+        if (playing && ts - lastTick > 140) {
+          lastTick = ts;
+          const progressed = advanceOne();
+          renderAll();
+          if (!progressed) {
+            playing = false;
+            ui.play.textContent = 'Replay';
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+
+      // Preset buttons
+      document.querySelectorAll('.pill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.pill-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          presetKey = btn.dataset.preset;
+          ui.desc.textContent = PRESETS[presetKey].desc;
+          playing = true;
+          ui.play.textContent = 'Pause';
+          resetSim([...PRESETS[presetKey].init]);
+        });
+      });
+
+      // Play / Step / Reset
+      ui.play.addEventListener('click', () => {
+        if (history.length >= MAX_STEPS) {
+          playing = true;
+          ui.play.textContent = 'Pause';
+          resetSim();
+          return;
+        }
+        playing = !playing;
+        ui.play.textContent = playing ? 'Pause' : 'Play';
+      });
+
+      document.getElementById('btn-step').addEventListener('click', () => {
+        playing = false;
+        ui.play.textContent = 'Play';
+        advanceOne();
+        renderAll();
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        playing = true;
+        ui.play.textContent = 'Pause';
+        resetSim([...PRESETS[presetKey].init]);
+      });
+
+      // Click canvas to launch custom h^(0)
+      stateCanvas.addEventListener('click', (e) => {
+        const rect = stateCanvas.getBoundingClientRect();
+        const fx = (e.clientX - rect.left) / rect.width;
+        const fy = (e.clientY - rect.top) / rect.height;
+        const b = PRESETS[presetKey].bounds;
+        const x = b.xmin + fx * (b.xmax - b.xmin);
+        const y = b.ymax - fy * (b.ymax - b.ymin);
+        playing = true;
+        ui.play.textContent = 'Pause';
+        resetSim([x, y]);
+      });
+
+      // Sliders recompute trajectory live
+      [ui.tau, ui.kappaGate, ui.alpha].forEach((slider) => {
+        slider.addEventListener('input', () => {
+          ui.lblTau.textContent = parseFloat(ui.tau.value).toFixed(2);
+          ui.lblKappa.textContent = parseFloat(ui.kappaGate.value).toFixed(2);
+          ui.lblAlpha.textContent = parseFloat(ui.alpha.value).toFixed(2);
+          const targetLen = Math.max(1, history.length);
+          history = [];
+          resHaltIdx = null;
+          jgarHaltIdx = null;
+          for (let i = 0; i < targetLen; i++) advanceOne();
+          renderAll();
+        });
+      });
+
+      // Pre-step 30 steps on initial load so visitors immediately see the saddle trap & JGAR recovery
+      resetSim([...PRESETS.saddle.init]);
+      for (let i = 0; i < 30; i++) advanceOne();
+      renderAll();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

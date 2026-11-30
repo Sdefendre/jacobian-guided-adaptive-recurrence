@@ -11,6 +11,12 @@ from jgar.tasks import (
     generate_parity_dataset,
     generate_pointer_chasing_dataset,
 )
+from scripts.train_tier1 import (
+    build_task_splits,
+    format_markdown_table,
+    run_single_experiment,
+    spearman_rank_corr,
+)
 
 try:
     import torch
@@ -100,6 +106,19 @@ class TestPurePythonMathIdentities(unittest.TestCase):
         kappa = math.sqrt(sum(x * x for x in jvp_vec))
         self.assertAlmostEqual(kappa, alpha, places=6)
 
+    def test_spearman_rank_corr_and_splits(self):
+        self.assertAlmostEqual(spearman_rank_corr([1, 2, 3, 4], [10, 20, 30, 40]), 1.0, places=6)
+        self.assertAlmostEqual(spearman_rank_corr([1, 2, 3, 4], [40, 30, 20, 10]), -1.0, places=6)
+        self.assertEqual(spearman_rank_corr([1, 1, 1], [1, 2, 3]), 0.0)
+        for task in ("parity", "carry_add", "pointer_chase"):
+            tr, idev, oodev, vocab, ncls, seq_len = build_task_splits(task, 20, 10, seed=0)
+            self.assertEqual(len(tr), 20)
+            self.assertEqual(len(idev), 10)
+            self.assertEqual(len(oodev), 10)
+            self.assertGreater(vocab, 0)
+            self.assertGreater(ncls, 1)
+            self.assertEqual(len(tr[0]["tokens"]), seq_len)
+
 
 @unittest.skipUnless(HAS_TORCH, "PyTorch not installed in this environment")
 class TestPyTorchJGAR(unittest.TestCase):
@@ -166,6 +185,37 @@ class TestPyTorchJGAR(unittest.TestCase):
             losses["loss"].backward()
             self.assertTrue(torch.isfinite(losses["loss"]).item(), f"Non-finite loss for {mode}")
             self.assertEqual(out.final_logits.shape, (2, 2))
+
+    def test_tier1_training_harness_smoke(self):
+        rows = []
+        for mode in ("residual_only", "jgar_dir"):
+            res = run_single_experiment(
+                task="carry_add",
+                mode=mode,
+                seed=0,
+                epochs=1,
+                train_size=16,
+                eval_size=8,
+                batch_size=8,
+                lr=1e-3,
+                d_model=16,
+                n_heads=2,
+                max_steps=3,
+                ood_max_steps=4,
+                probe_cadence=2,
+                hutchinson_probes=1,
+                detach_diagnostics=True,
+                kl_beta=0.01,
+                prior_lambda=0.3,
+                device_str="cpu",
+            )
+            rows.append(res)
+            self.assertGreaterEqual(res["id"]["accuracy"], 0.0)
+            self.assertLessEqual(res["id"]["accuracy"], 1.0)
+            self.assertEqual(len(res["id"]["trajectory_kappa"]), 3)
+        md = format_markdown_table(rows)
+        self.assertIn("`jgar_dir`", md)
+        self.assertIn("`residual_only`", md)
 
 
 if __name__ == "__main__":

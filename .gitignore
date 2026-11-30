@@ -9,6 +9,8 @@ paper/*.out
 paper/*.synctex.gz
 paper/*.toc
 paper/main.pdf
+paper/*.tar.gz
+_site/
 
 # Python
 __pycache__/
