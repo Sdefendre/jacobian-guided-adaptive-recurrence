@@ -32,11 +32,66 @@ MODE_ORDER = (
     "jgar_hutch",
     "jgar_full",
 )
-# Two-sided 95% Student-t critical values by degrees of freedom (n - 1).
-T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262}
 ARM_COLORS = ("#8a8984", "#2a78d6", "#eb6834", "#1baf7a", "#eda100")
 
 Rows = Dict[str, Dict[int, dict]]  # mode -> seed -> row
+
+
+def _betacf(a: float, b: float, x: float) -> float:
+    """Continued fraction for the regularized incomplete beta (Numerical Recipes, Lentz)."""
+    tiny = 1e-300
+    qab, qap, qam = a + b, a + 1.0, a - 1.0
+    c, d = 1.0, 1.0 - qab * x / qap
+    d = 1.0 / (d if abs(d) > tiny else tiny)
+    h = d
+    for m in range(1, 300):
+        m2 = 2 * m
+        aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+        d = 1.0 + aa * d
+        d = 1.0 / (d if abs(d) > tiny else tiny)
+        c = 1.0 + aa / c if abs(1.0 + aa / c) > tiny else tiny
+        h *= d * c
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+        d = 1.0 + aa * d
+        d = 1.0 / (d if abs(d) > tiny else tiny)
+        c = 1.0 + aa / c if abs(1.0 + aa / c) > tiny else tiny
+        delta = d * c
+        h *= delta
+        if abs(delta - 1.0) < 1e-14:
+            break
+    return h
+
+
+def _reg_inc_beta(a: float, b: float, x: float) -> float:
+    if x <= 0.0:
+        return 0.0
+    if x >= 1.0:
+        return 1.0
+    ln_front = math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log1p(-x)
+    if x < (a + 1.0) / (a + b + 2.0):
+        return math.exp(ln_front) * _betacf(a, b, x) / a
+    return 1.0 - math.exp(ln_front) * _betacf(b, a, 1.0 - x) / b
+
+
+def t_critical(df: int, confidence: float = 0.95) -> float:
+    """Two-sided Student-t critical value t_{(1+conf)/2, df} (pure Python, no scipy)."""
+    if df < 1:
+        return float("nan")
+    tail = (1.0 - confidence) / 2.0  # upper-tail probability
+
+    def upper_tail(t: float) -> float:  # P(T > t) for t >= 0
+        return 0.5 * _reg_inc_beta(df / 2.0, 0.5, df / (df + t * t))
+
+    lo, hi = 0.0, 1.0
+    while upper_tail(hi) > tail:
+        hi *= 2.0
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        if upper_tail(mid) > tail:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
 
 
 def load_arm(path: Path) -> Rows:
@@ -60,8 +115,22 @@ def metric(arm: Rows, mode: str, split: str, key: str) -> List[float]:
     return [float(r[split][key]) for _, r in sorted(arm.get(mode, {}).items())]
 
 
+def depth_by_seed(arm: Rows, mode: str, k: str, key: str) -> Dict[int, float]:
+    """Seed -> per-depth metric, only for seeds whose ID eval split contains depth k."""
+    return {
+        s: float(r["id"]["by_depth"][k][key])
+        for s, r in sorted(arm.get(mode, {}).items())
+        if k in r["id"]["by_depth"]
+    }
+
+
 def depth_metric(arm: Rows, mode: str, k: str, key: str) -> List[float]:
-    return [float(r["id"]["by_depth"][k][key]) for _, r in sorted(arm.get(mode, {}).items())]
+    return list(depth_by_seed(arm, mode, k, key).values())
+
+
+def all_depths(arms: Dict[str, Rows]) -> List[str]:
+    ks = {k for arm in arms.values() for rows in arm.values() for r in rows.values() for k in r["id"]["by_depth"]}
+    return sorted(ks, key=int)
 
 
 def modes_of(arms: Dict[str, Rows]) -> List[str]:
@@ -88,9 +157,7 @@ def summary_table(arms: Dict[str, Rows]) -> str:
 
 
 def depth_table(arms: Dict[str, Rows]) -> str:
-    any_arm = next(iter(arms.values()))
-    any_row = next(iter(next(iter(any_arm.values())).values()))
-    ks = sorted(any_row["id"]["by_depth"].keys(), key=int)
+    ks = all_depths(arms)
     lines = [
         "| Mode | Arm | " + " | ".join(f"k={k}" for k in ks) + " |",
         "|---|---|" + "---|" * len(ks),
@@ -101,7 +168,11 @@ def depth_table(arms: Dict[str, Rows]) -> str:
                 continue
             cells = []
             for k in ks:
-                acc = statistics.mean(depth_metric(arm, mode, k, "accuracy")) * 100
+                accs = depth_metric(arm, mode, k, "accuracy")
+                if not accs:
+                    cells.append("—")
+                    continue
+                acc = statistics.mean(accs) * 100
                 st = statistics.mean(depth_metric(arm, mode, k, "mean_steps"))
                 cells.append(f"{acc:.1f}% ({st:.2f})")
             lines.append(f"| `{mode}` | {label} | " + " | ".join(cells) + " |")
@@ -113,7 +184,7 @@ def paired_delta(a: List[float], b: List[float]) -> Tuple[float, float, int, int
     d = [y - x for x, y in zip(a, b)]
     n = len(d)
     mean = statistics.mean(d)
-    hw = T95.get(n - 1, 1.96) * statistics.stdev(d) / math.sqrt(n) if n > 1 else float("nan")
+    hw = t_critical(n - 1) * statistics.stdev(d) / math.sqrt(n) if n > 1 else float("nan")
     return mean, hw, sum(1 for x in d if x > 0), n
 
 
@@ -128,8 +199,16 @@ def paired_table(arms: Dict[str, Rows], ref: str, new: str) -> str:
     ]
 
     def cell(x: List[float], y: List[float], scale: float, dec: int) -> str:
+        if len(x) < 2:
+            return "—"
         m, hw, wins, n = paired_delta([v * scale for v in x], [v * scale for v in y])
         return f"{m:+.{dec}f} ± {hw:.{dec}f} ({wins}/{n})"
+
+    def depth_cell(mode: str, k: str) -> str:
+        da = depth_by_seed(a, mode, k, "accuracy")
+        db = depth_by_seed(b, mode, k, "accuracy")
+        common = sorted(set(da) & set(db))  # only seeds where both arms evaluated depth k
+        return cell([da[s] for s in common], [db[s] for s in common], 100, 1)
 
     for mode in modes_of(arms):
         if mode not in a or mode not in b:
@@ -142,8 +221,7 @@ def paired_table(arms: Dict[str, Rows], ref: str, new: str) -> str:
             f"{cell(metric(sub_a, mode, 'ood', 'accuracy'), metric(sub_b, mode, 'ood', 'accuracy'), 100, 1)} | "
             f"{cell(metric(sub_a, mode, 'id', 'mean_steps'), metric(sub_b, mode, 'id', 'mean_steps'), 1, 2)} | "
             f"{cell(metric(sub_a, mode, 'id', 'depth_spearman'), metric(sub_b, mode, 'id', 'depth_spearman'), 1, 3)} | "
-            f"{cell(depth_metric(sub_a, mode, '3', 'accuracy'), depth_metric(sub_b, mode, '3', 'accuracy'), 100, 1)} | "
-            f"{cell(depth_metric(sub_a, mode, '4', 'accuracy'), depth_metric(sub_b, mode, '4', 'accuracy'), 100, 1)} |"
+            f"{depth_cell(mode, '3')} | {depth_cell(mode, '4')} |"
         )
     return "\n".join(lines)
 
@@ -209,26 +287,37 @@ def plot(arms: Dict[str, Rows], out_png: Path, title: str) -> None:
     axes[0, 1].axhline(0, color=muted, linewidth=0.8)
 
     adaptive = [m for m in modes if m != "fixed"]
-    any_row = next(iter(next(iter(arms[labels[0]].values())).values()))
-    ks = sorted(any_row["id"]["by_depth"].keys(), key=int)
+    ks = all_depths(arms)
     for ax, key, scale, ylabel, ttl in (
         (axes[1, 0], "accuracy", 100, "ID accuracy (%)", "(c) Accuracy by hop depth k — adaptive modes pooled"),
         (axes[1, 1], "mean_steps", 1, "E[T | k]", "(d) Expected halting step by hop depth k — adaptive modes pooled"),
     ):
         for lab in labels:
-            pooled = [[v * scale for m in adaptive for v in depth_metric(arms[lab], m, k, key)] for k in ks]
-            if not all(pooled):
+            # Average the adaptive modes within each seed first (modes sharing a seed share data),
+            # then take mean ± SEM across seeds.
+            xs, mean, sem = [], [], []
+            for k in ks:
+                per_seed: Dict[int, List[float]] = {}
+                for m in adaptive:
+                    for s, v in depth_by_seed(arms[lab], m, k, key).items():
+                        per_seed.setdefault(s, []).append(v * scale)
+                seed_means = [statistics.mean(v) for v in per_seed.values()]
+                if not seed_means:
+                    continue
+                xs.append(int(k))
+                mean.append(statistics.mean(seed_means))
+                sem.append(statistics.stdev(seed_means) / math.sqrt(len(seed_means)) if len(seed_means) > 1 else 0.0)
+            if not xs:
                 continue
-            mean = [statistics.mean(p) for p in pooled]
-            sem = [statistics.stdev(p) / math.sqrt(len(p)) if len(p) > 1 else 0.0 for p in pooled]
-            ax.errorbar([int(k) for k in ks], mean, yerr=sem, color=colors[lab], marker="o", markersize=6,
+            ax.errorbar(xs, mean, yerr=sem, color=colors[lab], marker="o", markersize=6,
                         linewidth=2, capsize=3, label=lab)
         if key == "accuracy":
             for lab in labels:
                 if "fixed" in arms[lab]:
-                    fixed = [statistics.mean(depth_metric(arms[lab], "fixed", k, key)) * 100 for k in ks]
-                    ax.plot([int(k) for k in ks], fixed, color=colors[lab], linestyle=":", linewidth=1.4)
-            ax.text(0.99, 0.02, "dotted = fixed T=6 of same arm; bars = ±1 SEM (7 modes × seeds)",
+                    fk = [k for k in ks if depth_metric(arms[lab], "fixed", k, key)]
+                    fixed = [statistics.mean(depth_metric(arms[lab], "fixed", k, key)) * 100 for k in fk]
+                    ax.plot([int(k) for k in fk], fixed, color=colors[lab], linestyle=":", linewidth=1.4)
+            ax.text(0.99, 0.02, "dotted = fixed T=6 of same arm; bars = ±1 SEM across seeds (modes averaged within seed)",
                     transform=ax.transAxes, ha="right", va="bottom", fontsize=7.5, color=muted)
             ax.set_ylim(0, 105)
         ax.set_xticks([int(k) for k in ks])

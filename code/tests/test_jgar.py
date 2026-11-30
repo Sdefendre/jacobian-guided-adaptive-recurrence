@@ -263,5 +263,32 @@ class TestKLWarmupSchedule(unittest.TestCase):
         self.assertAlmostEqual(kl_beta_schedule(100, spe, 0.05, warmup_epochs=0, delay_epochs=10), 0.05)
 
 
+
+class TestCompareTier1Arms(unittest.TestCase):
+    def test_t_critical_matches_tables(self):
+        from scripts.compare_tier1_arms import t_critical
+
+        for df, ref in ((1, 12.706), (4, 2.776), (10, 2.228), (30, 2.042)):
+            self.assertAlmostEqual(t_critical(df), ref, places=3)
+
+    def test_missing_depths_do_not_crash(self):
+        from scripts.compare_tier1_arms import depth_table, paired_table
+
+        def row(mode, seed, depths, acc):
+            by_depth = {str(k): {"count": 1.0, "accuracy": acc, "mean_steps": 2.0} for k in depths}
+            split = {"accuracy": acc, "mean_steps": 2.0, "depth_spearman": 0.0, "by_depth": by_depth}
+            return {"mode": mode, "seed": seed, "train_seconds": 1.0, "id": split, "ood": dict(split)}
+
+        arm_a = {"jgar_fd": {0: row("jgar_fd", 0, (1, 3, 4), 0.5), 1: row("jgar_fd", 1, (1, 2, 4), 0.6)}}
+        arm_b = {"jgar_fd": {0: row("jgar_fd", 0, (1, 3, 4), 0.7), 1: row("jgar_fd", 1, (1, 2, 4), 0.8)}}
+        arms = {"a": arm_a, "b": arm_b}
+        table = depth_table(arms)
+        self.assertIn("k=2", table)
+        self.assertIn("k=3", table)
+        paired = paired_table(arms, "a", "b")
+        # k=3 present in only one seed -> no interval; k=4 present in both seeds -> interval.
+        self.assertIn("| — |", paired)
+        self.assertIn("+20.0 ± 0.0 (2/2) |", paired)
+
 if __name__ == "__main__":
     unittest.main()
