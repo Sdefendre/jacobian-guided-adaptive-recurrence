@@ -14,6 +14,7 @@ from jgar.tasks import (
 from scripts.train_tier1 import (
     build_task_splits,
     format_markdown_table,
+    kl_beta_schedule,
     run_single_experiment,
     spearman_rank_corr,
 )
@@ -216,6 +217,50 @@ class TestPyTorchJGAR(unittest.TestCase):
         md = format_markdown_table(rows)
         self.assertIn("`jgar_dir`", md)
         self.assertIn("`residual_only`", md)
+
+    def test_kl_weight_override_matches_default(self):
+        torch.manual_seed(0)
+        cfg = JGARConfig(vocab_size=6, num_classes=3, d_model=16, n_heads=2, d_ff=32, max_seq_len=5, max_steps=3, mode="jgar_dir", kl_beta=0.05)
+        model = JGARTransformer(cfg)
+        out = model(torch.randint(0, 6, (4, 5)))
+        targets = torch.randint(0, 3, (4,))
+        base = compute_jgar_loss(out, targets, cfg)
+        same = compute_jgar_loss(out, targets, cfg, kl_weight_override=0.05)
+        zero = compute_jgar_loss(out, targets, cfg, kl_weight_override=0.0)
+        self.assertTrue(torch.allclose(base["loss"], same["loss"]))
+        self.assertTrue(torch.allclose(zero["loss"], zero["task_loss"]))
+
+    def test_tier1_kl_warmup_harness_smoke(self):
+        res = run_single_experiment(
+            task="pointer_chase", mode="jgar_fd", seed=0, epochs=2, train_size=16, eval_size=8, batch_size=8,
+            lr=1e-3, d_model=16, n_heads=2, max_steps=3, ood_max_steps=4, probe_cadence=1, hutchinson_probes=1,
+            detach_diagnostics=True, kl_beta=0.05, prior_lambda=0.35, device_str="cpu", kl_warmup_epochs=2.0,
+        )
+        log = res["train_log"]
+        self.assertEqual(len(log), 2)
+        self.assertEqual(log[0]["kl_beta_start"], 0.0)
+        self.assertAlmostEqual(log[1]["kl_beta_end"], 0.05 * 3.0 / 4.0)
+        self.assertTrue(res["kl_schedule"]["enabled"])
+
+
+class TestKLWarmupSchedule(unittest.TestCase):
+    def test_default_is_constant(self):
+        for step in (0, 5, 1000):
+            self.assertEqual(kl_beta_schedule(step, 55, 0.05), 0.05)
+
+    def test_linear_ramp_then_hold(self):
+        spe = 55
+        self.assertEqual(kl_beta_schedule(0, spe, 0.05, warmup_epochs=10), 0.0)
+        self.assertAlmostEqual(kl_beta_schedule(5 * spe, spe, 0.05, warmup_epochs=10), 0.025)
+        self.assertAlmostEqual(kl_beta_schedule(10 * spe, spe, 0.05, warmup_epochs=10), 0.05)
+        self.assertAlmostEqual(kl_beta_schedule(29 * spe, spe, 0.05, warmup_epochs=10), 0.05)
+
+    def test_delay_then_ramp(self):
+        spe = 10
+        self.assertEqual(kl_beta_schedule(99, spe, 0.05, warmup_epochs=5, delay_epochs=10), 0.0)
+        self.assertAlmostEqual(kl_beta_schedule(100, spe, 0.05, warmup_epochs=5, delay_epochs=10), 0.0)
+        self.assertAlmostEqual(kl_beta_schedule(125, spe, 0.05, warmup_epochs=5, delay_epochs=10), 0.025)
+        self.assertAlmostEqual(kl_beta_schedule(100, spe, 0.05, warmup_epochs=0, delay_epochs=10), 0.05)
 
 
 if __name__ == "__main__":

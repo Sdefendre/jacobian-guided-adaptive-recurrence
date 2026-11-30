@@ -30,6 +30,24 @@ PYTHONPATH=code python3 code/scripts/train_tier1.py \
   --output-json results_carry_add.json
 ```
 
+### KL / compute-penalty warmup (Tier 1)
+
+By default the KL-to-geometric-prior penalty is applied at full `--kl-beta` from step 0 (the Issue #1 setting). Two opt-in flags delay it so the backbone can learn deep compositions before compute pressure kicks in:
+
+- `--kl-warmup-epochs W` — ramp the penalty linearly (per optimizer step) from 0 to `--kl-beta` over `W` epochs, then hold.
+- `--kl-warmup-delay-epochs D` — hold it at exactly 0 for the first `D` epochs first ("pretrain-then-halt").
+
+With both at 0 (the default), training is bit-for-bit identical to the code before these flags existed. When `--output-json out.json` is given, a reproducibility sidecar `out.meta.json` (CLI args, git commit, torch/python versions, device, wall time) is also written, and every result row carries a per-epoch `train_log` (effective `kl_beta`, task/KL loss, mean training steps).
+
+Compare several runs of the same configuration (summary, per-depth table, paired per-seed deltas, and a 2×2 figure):
+
+```bash
+python3 code/scripts/compare_tier1_arms.py \
+  --arm "no warmup=experiments/tier1_pointer_chase_nowarmup_macmini_5seed.json" \
+  --arm "warmup 10=experiments/tier1_pointer_chase_klwarmup10_5seed.json" \
+  --paired "no warmup" "warmup 10" --out-md report.md --out-png compare.png
+```
+
 Or launch directly in Google Colab via [`notebooks/jgar_tier1_quickstart.ipynb`](../notebooks/jgar_tier1_quickstart.ipynb).
 
 ## Running Tests
