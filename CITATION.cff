@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "Jacobian-Guided Adaptive Recurrence: Learning to Allocate Internal Computation via Local Sensitivity Diagnostics"
+message: "If you reference this working paper, slides, or starter code, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: Defendre
+    given-names: Steve
+    alias: Sdefendre
+repository-code: "https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence"
+url: "https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence"
+version: "0.1.0"
+date-released: "2026-11-30"
+license: MIT
+keywords:
+  - adaptive computation
+  - recurrent transformers
+  - jacobian-vector products
+  - dynamical systems
+  - latent reasoning
+  - machine learning
+abstract: >-
+  An open arXiv-style research proposal, slide deck, and minimal PyTorch
+  reference blueprint investigating Jacobian-Guided Adaptive Recurrence (JGAR):
+  whether a neural network can learn to allocate its own internal computational
+  resources by measuring local Jacobian sensitivity (via matrix-free JVPs)
+  alongside state-space refinement progress.

@@ -1,0 +1,164 @@
+"""Matrix-free Jacobian--vector product (JVP) sensitivity probes for JGAR.
+
+Implements the three estimators and finite-difference surrogate described in
+Section 3.3 of the JGAR working paper:
+  1. Trajectory-aligned directional contraction ratio (1-JVP, deterministic).
+  2. Dimension-normalized Hutchinson Frobenius norm estimator (K-JVP, unbiased).
+  3. Amortized power-iteration spectral norm estimator (1-JVP + 1-VJP).
+  4. Forward finite-difference directional surrogate (for kernels lacking JVP).
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Callable, Tuple
+
+import torch
+from torch import Tensor
+
+
+def _batch_norm(x: Tensor, eps: float = 1e-6) -> Tensor:
+    """Compute per-example L2 norm across all non-batch dimensions."""
+    return x.flatten(1).norm(dim=1).clamp_min(eps)
+
+
+def _normalize_batch(x: Tensor, eps: float = 1e-6) -> Tensor:
+    """Normalize each example in a batch to unit L2 norm."""
+    norms = _batch_norm(x, eps=eps)
+    view_shape = (-1,) + (1,) * (x.ndim - 1)
+    return x / norms.view(view_shape)
+
+
+def directional_contraction_jvp(
+    step_fn: Callable[[Tensor], Tensor],
+    h: Tensor,
+    delta_h: Tensor,
+    detach_inputs: bool = True,
+    per_token: bool = False,
+    eps: float = 1e-6,
+) -> Tensor:
+    """Estimator 1: Deterministic 1-JVP trajectory-aligned contraction ratio.
+
+    Evaluates kappa^(t) = || J_h^(t) u_hat^(t) ||_2 where u_hat^(t) is the unit
+    tangent vector aligned with the actual refinement step delta_h = F(h) - h.
+
+    Args:
+        step_fn: Differentiable single-step transition h -> F_theta(h, u).
+        h: Current hidden state of shape (B, L, d) or (B, D).
+        delta_h: Refinement update F_theta(h, u) - h with same shape as h.
+        detach_inputs: If True (default), detaches primal/tangent inputs so
+            gradients do not flow through the JVP graph (prevents Jacobian
+            gaming and avoids second-order backprop).
+        per_token: If True and h is 3D (B, L, d), returns per-token norms
+            of shape (B, L) scaled by sqrt(L) so magnitudes remain comparable.
+        eps: Numerical stability constant.
+
+    Returns:
+        Tensor of shape (B,) if per_token=False else (B, L).
+    """
+    primal = h.detach() if detach_inputs else h
+    tangent = _normalize_batch(delta_h.detach() if detach_inputs else delta_h, eps=eps)
+
+    _, jvp_out = torch.func.jvp(step_fn, (primal,), (tangent,))
+
+    if per_token and jvp_out.ndim == 3:
+        seq_len = jvp_out.shape[1]
+        return jvp_out.norm(dim=-1) * math.sqrt(seq_len)
+    return jvp_out.flatten(1).norm(dim=1)
+
+
+def hutchinson_frobenius_jvp(
+    step_fn: Callable[[Tensor], Tensor],
+    h: Tensor,
+    num_probes: int = 1,
+    detach_inputs: bool = True,
+    per_token: bool = False,
+    eps: float = 1e-6,
+) -> Tensor:
+    """Estimator 2: Dimension-normalized Hutchinson Frobenius sensitivity.
+
+    Draws K i.i.d. Rademacher probe vectors v_k in {-1, +1}^D and computes
+      nu_F^(t) = sqrt( (1 / (K * D)) * sum_k || J_h^(t) v_k ||_2^2 ).
+
+    Args:
+        step_fn: Differentiable single-step transition h -> F_theta(h, u).
+        h: Current hidden state of shape (B, L, d) or (B, D).
+        num_probes: Number of Monte Carlo Rademacher probes K >= 1.
+        detach_inputs: If True, detaches primal input h.
+        per_token: If True and h is 3D (B, L, d), returns per-token RMS
+            sensitivity of shape (B, L).
+        eps: Numerical stability constant.
+
+    Returns:
+        Tensor of shape (B,) if per_token=False else (B, L).
+    """
+    if num_probes < 1:
+        raise ValueError(f"num_probes must be >= 1, got {num_probes}")
+
+    primal = h.detach() if detach_inputs else h
+    state_dim = primal[0].numel()
+    accum = None
+
+    for _ in range(num_probes):
+        v = torch.empty_like(primal).bernoulli_(0.5).mul_(2.0).sub_(1.0)
+        _, jvp_out = torch.func.jvp(step_fn, (primal,), (v,))
+        if per_token and jvp_out.ndim == 3:
+            sq = jvp_out.pow(2).mean(dim=-1)
+        else:
+            sq = jvp_out.flatten(1).pow(2).sum(dim=1) / float(state_dim)
+        accum = sq if accum is None else accum + sq
+
+    return (accum / float(num_probes)).clamp_min(eps).sqrt()
+
+
+def amortized_power_iteration_step(
+    step_fn: Callable[[Tensor], Tensor],
+    h: Tensor,
+    q: Tensor,
+    eps: float = 1e-6,
+) -> Tuple[Tensor, Tensor]:
+    """Estimator 3: One amortized power-iteration step for top singular value.
+
+    Computes w = J_h q via one forward-mode JVP, estimates sigma_max ~ ||w||_2,
+    and updates q_next = normalize(J_h^T w) via one reverse-mode VJP.
+
+    Args:
+        step_fn: Differentiable single-step transition h -> F_theta(h, u).
+        h: Current hidden state of shape (B, ...).
+        q: Current unit right singular vector estimate of shape (B, ...).
+        eps: Numerical stability constant.
+
+    Returns:
+        (sigma_hat, q_next) with shapes ((B,), h.shape).
+    """
+    primal = h.detach()
+    q_unit = _normalize_batch(q.detach(), eps=eps)
+
+    _, w = torch.func.jvp(step_fn, (primal,), (q_unit,))
+    sigma_hat = w.flatten(1).norm(dim=1)
+
+    _, vjp_fn = torch.func.vjp(step_fn, primal)
+    (jt_w,) = vjp_fn(w.detach())
+    q_next = _normalize_batch(jt_w.detach(), eps=eps)
+    return sigma_hat, q_next
+
+
+def finite_difference_jvp(
+    step_fn: Callable[[Tensor], Tensor],
+    h: Tensor,
+    h_next: Tensor,
+    tangent: Tensor,
+    step_size: float = 1e-3,
+    eps: float = 1e-6,
+) -> Tensor:
+    """Hardware-friendly forward finite-difference directional derivative proxy.
+
+    Approximates || J_h u_hat ||_2 via || (F(h + eta * u_hat) - h_next) / eta ||_2,
+    reusing the already-computed h_next = F(h) at exactly 1x forward cost.
+    Useful when fused attention kernels lack native forward-mode JVP rules.
+    """
+    with torch.no_grad():
+        u_hat = _normalize_batch(tangent.detach(), eps=eps)
+        h_pert = step_fn(h.detach() + step_size * u_hat)
+        approx_jvp = (h_pert - h_next.detach()) / step_size
+        return approx_jvp.flatten(1).norm(dim=1)

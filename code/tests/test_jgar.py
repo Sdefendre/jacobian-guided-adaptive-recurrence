@@ -1,0 +1,172 @@
+"""Unit tests for JGAR Tier 1 benchmarks and mathematical JVP identities."""
+
+from __future__ import annotations
+
+import math
+import random
+import unittest
+
+from jgar.tasks import (
+    generate_carry_addition_dataset,
+    generate_parity_dataset,
+    generate_pointer_chasing_dataset,
+)
+
+try:
+    import torch
+    from jgar.model import JGARConfig, JGARTransformer, compute_jgar_loss
+    from jgar.probes import (
+        amortized_power_iteration_step,
+        directional_contraction_jvp,
+        finite_difference_jvp,
+        hutchinson_frobenius_jvp,
+    )
+
+    HAS_TORCH = True
+except ImportError:
+    HAS_TORCH = False
+
+
+class TestSyntheticTasks(unittest.TestCase):
+    def test_parity_exactness_and_depth(self):
+        ds = generate_parity_dataset(num_samples=50, seq_len=16, min_active_bits=2, max_active_bits=12, seed=7)
+        self.assertEqual(len(ds), 50)
+        for ex in ds:
+            self.assertEqual(len(ex["tokens"]), 16)
+            active = [t for t in ex["tokens"] if t != 0]
+            self.assertEqual(len(active), ex["depth"])
+            expected_parity = sum(t - 1 for t in active) % 2
+            self.assertEqual(ex["label"], expected_parity)
+
+    def test_carry_addition_stratification(self):
+        ds = generate_carry_addition_dataset(num_samples=60, num_digits=6, target_carry_min=0, target_carry_max=6, seed=11)
+        self.assertEqual(len(ds), 60)
+        seen_depths = set()
+        for ex in ds:
+            toks = ex["tokens"]
+            self.assertEqual(len(toks), 13)
+            self.assertEqual(toks[6], 10)
+            a_val = int("".join(str(d) for d in toks[:6]))
+            b_val = int("".join(str(d) for d in toks[7:]))
+            self.assertEqual(ex["label"], int(a_val + b_val >= 10**6))
+            self.assertGreaterEqual(ex["depth"], 0)
+            self.assertLessEqual(ex["depth"], 6)
+            seen_depths.add(ex["depth"])
+        self.assertGreaterEqual(len(seen_depths), 4)
+
+    def test_pointer_chasing_exactness(self):
+        ds = generate_pointer_chasing_dataset(num_samples=40, num_nodes=12, min_hops=1, max_hops=6, seed=13)
+        for ex in ds:
+            perm = ex["tokens"][:12]
+            sep = ex["tokens"][12]
+            start = ex["tokens"][13]
+            hops = ex["tokens"][14] - 12
+            self.assertEqual(sep, 12)
+            self.assertEqual(hops, ex["depth"])
+            cur = start
+            for _ in range(hops):
+                cur = perm[cur]
+            self.assertEqual(ex["label"], cur)
+
+
+class TestPurePythonMathIdentities(unittest.TestCase):
+    """Verify Proposition 1 & Hutchinson Frobenius identity without external libraries."""
+
+    def test_hutchinson_unbiasedness_on_known_matrix(self):
+        # J = diag(0.5, 1.2, 0.8, 0.3) -> ||J||_F^2 = 0.25 + 1.44 + 0.64 + 0.09 = 2.42
+        diag = [0.5, 1.2, 0.8, 0.3]
+        true_frob_sq = sum(x * x for x in diag)
+        rng = random.Random(1234)
+        k_samples = 4000
+        est = 0.0
+        for _ in range(k_samples):
+            v = [1.0 if rng.random() < 0.5 else -1.0 for _ in diag]
+            jv = [d * vi for d, vi in zip(diag, v)]
+            est += sum(x * x for x in jv)
+        est /= k_samples
+        # For a diagonal matrix, Rademacher Hutchinson is actually EXACT!
+        self.assertAlmostEqual(est, true_frob_sq, places=6)
+
+    def test_directional_contraction_on_linear_contraction(self):
+        # Linear map F(h) = A h + b with A = diag(0.6, 0.6, 0.6) -> kappa == 0.6
+        alpha = 0.6
+        h = [2.0, -1.0, 0.5]
+        h_next = [alpha * x + 1.0 for x in h]
+        delta_h = [hn - hi for hn, hi in zip(h_next, h)]
+        norm_dh = math.sqrt(sum(d * d for d in delta_h))
+        u_hat = [d / norm_dh for d in delta_h]
+        # Exact JVP = A * u_hat
+        jvp_vec = [alpha * u for u in u_hat]
+        kappa = math.sqrt(sum(x * x for x in jvp_vec))
+        self.assertAlmostEqual(kappa, alpha, places=6)
+
+
+@unittest.skipUnless(HAS_TORCH, "PyTorch not installed in this environment")
+class TestPyTorchJGAR(unittest.TestCase):
+    def test_jvp_matches_analytic_jacobian(self):
+        torch.manual_seed(0)
+        mat = torch.randn(8, 8)
+        bias = torch.randn(8)
+        step_fn = lambda h: h @ mat.T + bias
+
+        h = torch.randn(3, 8)
+        delta_h = step_fn(h) - h
+        kappa = directional_contraction_jvp(step_fn, h, delta_h)
+
+        # Analytic check: || mat @ u_hat ||_2
+        u_hat = delta_h / delta_h.norm(dim=1, keepdim=True)
+        expected = (u_hat @ mat.T).norm(dim=1)
+        self.assertTrue(torch.allclose(kappa, expected, atol=1e-5))
+
+        # Finite-difference proxy check
+        kappa_fd = finite_difference_jvp(step_fn, h, step_fn(h), delta_h, step_size=1e-3)
+        self.assertTrue(torch.allclose(kappa_fd, expected, atol=1e-2))
+
+        # Hutchinson RMS singular value check (high K)
+        nu_est = hutchinson_frobenius_jvp(step_fn, h, num_probes=64)
+        true_rms = math.sqrt((mat.pow(2).sum().item()) / 8.0)
+        self.assertAlmostEqual(nu_est.mean().item(), true_rms, delta=0.2)
+
+        # Amortized power iteration check
+        q = torch.randn_like(h)
+        for _ in range(15):
+            sigma, q = amortized_power_iteration_step(step_fn, h, q)
+        true_smax = torch.linalg.matrix_norm(mat, ord=2).item()
+        self.assertAlmostEqual(sigma.mean().item(), true_smax, delta=0.05)
+
+    def test_all_controller_modes_forward_and_backward(self):
+        torch.manual_seed(42)
+        modes = [
+            "jgar_dir",
+            "jgar_hutch",
+            "jgar_full",
+            "jgar_fd",
+            "residual_only",
+            "random_probe",
+            "pondernet",
+            "fixed",
+        ]
+        tokens = torch.randint(0, 16, (2, 10))
+        targets = torch.randint(0, 2, (2,))
+        for mode in modes:
+            cfg = JGARConfig(
+                vocab_size=16,
+                num_classes=2,
+                d_model=32,
+                n_heads=4,
+                d_ff=64,
+                max_seq_len=16,
+                max_steps=4,
+                mode=mode,
+                probe_cadence=2,
+            )
+            model = JGARTransformer(cfg)
+            out = model(tokens)
+            losses = compute_jgar_loss(out, targets, cfg)
+            losses["loss"].backward()
+            self.assertTrue(torch.isfinite(losses["loss"]).item(), f"Non-finite loss for {mode}")
+            self.assertEqual(out.final_logits.shape, (2, 2))
+
+
+if __name__ == "__main__":
+    unittest.main()

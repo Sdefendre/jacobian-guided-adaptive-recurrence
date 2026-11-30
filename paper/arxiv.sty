@@ -1,0 +1,146 @@
+% arxiv.sty -- Clean arXiv-style preprint formatting for JGAR working paper
+% Inspired by classic NeurIPS / arXiv preprint typography.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{arxiv}[2026/11/30 Clean arXiv-style preprint package]
+
+\RequirePackage{iftex}
+\ifPDFTeX
+  \RequirePackage[utf8]{inputenc}
+  \RequirePackage[T1]{fontenc}
+  \RequirePackage{lmodern}
+  \renewcommand{\rmdefault}{lmr}
+  \renewcommand{\sfdefault}{lmss}
+  \renewcommand{\ttdefault}{lmtt}
+\else
+  \RequirePackage{fontspec}
+  \RequirePackage{lmodern}
+\fi
+\RequirePackage{microtype}
+\RequirePackage[verbose=true,letterpaper]{geometry}
+\AtBeginDocument{
+  \newgeometry{
+    textheight=9in,
+    textwidth=6.2in,
+    top=1in,
+    headheight=14pt,
+    headsep=22pt,
+    footskip=30pt
+  }
+}
+
+\widowpenalty=10000
+\clubpenalty=10000
+\flushbottom
+\sloppy
+
+% Header & Footer
+\RequirePackage{fancyhdr}
+\fancyhf{}
+\pagestyle{fancy}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyheadoffset{0pt}
+\newcommand{\shorttitle}[1]{\gdef\@shorttitle{#1}}
+\gdef\@shorttitle{Jacobian-Guided Adaptive Recurrence (JGAR)}
+\newcommand{\headeright}[1]{\gdef\@headeright{#1}}
+\gdef\@headeright{Open Research Proposal}
+\newcommand{\undertitle}[1]{\gdef\@undertitle{#1}}
+\gdef\@undertitle{Working Paper --- Open Research Proposal}
+
+\lhead{\footnotesize\scshape \@shorttitle}
+\rhead{\footnotesize\scshape \@headeright}
+\cfoot{\footnotesize\thepage}
+
+% Fonts and spacing
+\renewcommand{\normalsize}{%
+  \@setfontsize\normalsize\@xpt\@xipt
+  \abovedisplayskip      7\p@ \@plus 2\p@ \@minus 5\p@
+  \abovedisplayshortskip \z@ \@plus 3\p@
+  \belowdisplayskip      \abovedisplayskip
+  \belowdisplayshortskip 4\p@ \@plus 3\p@ \@minus 3\p@
+}
+\normalsize
+
+% Section styling
+\RequirePackage{titlesec}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalsize\itshape\bfseries}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt plus 4pt minus 2pt}{6pt plus 2pt minus 2pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 3pt minus 2pt}{4pt plus 1pt minus 1pt}
+
+% Title block
+\providecommand{\maketitle}{}
+\renewcommand{\maketitle}{%
+  \par
+  \begingroup
+    \renewcommand{\thefootnote}{\fnsymbol{footnote}}
+    \renewcommand{\@makefnmark}{\hbox to \z@{$^{\@thefnmark}$\hss}}
+    \long\def\@makefntext##1{%
+      \parindent 1em\noindent
+      \hbox to 1.8em{\hss $\m@th ^{\@thefnmark}$}##1
+    }
+    \thispagestyle{plain}
+    \@maketitle
+    \@thanks
+  \endgroup
+  \let\maketitle\relax
+  \let\thanks\relax
+}
+
+\newcommand{\@toptitlebar}{%
+  \hrule height 2\p@
+  \vskip 0.22in
+  \vskip -\parskip%
+}
+\newcommand{\@bottomtitlebar}{%
+  \vskip 0.26in
+  \vskip -\parskip
+  \hrule height 0.8\p@
+  \vskip 0.09in%
+}
+
+\providecommand{\@maketitle}{}
+\renewcommand{\@maketitle}{%
+  \vbox{%
+    \hsize\textwidth
+    \linewidth\hsize
+    \vskip 0.05in
+    \@toptitlebar
+    \centering
+    {\LARGE\bfseries \@title\par}
+    \@bottomtitlebar
+    {\small\scshape \@undertitle \par}
+    \vskip 0.14in
+    \def\And{%
+      \end{tabular}\hfil\linebreak[0]\hfil%
+      \begin{tabular}[t]{c}\bf\rule{\z@}{20\p@}\ignorespaces%
+    }
+    \def\AND{%
+      \end{tabular}\hfil\linebreak[4]\hfil%
+      \begin{tabular}[t]{c}\bf\rule{\z@}{20\p@}\ignorespaces%
+    }
+    \begin{tabular}[t]{c}\rule{\z@}{20\p@}\@author\end{tabular}%
+    \vskip 0.14in
+    {\small \@date\par}
+    \vskip 0.22in
+  }
+}
+
+% Abstract styling
+\renewenvironment{abstract}{%
+  \centerline{\large\bfseries Abstract}%
+  \vspace{0.4em}%
+  \begin{quote}\small
+}{%
+  \end{quote}%
+  \vspace{0.6em}%
+}
+
+% Keywords macro
+\def\keywordname{{\bfseries\emph{Keywords:}}}
+\def\keywords#1{\par\noindent\small\keywordname\ #1\par\vspace{0.8em}}
+
+% Caption styling
+\RequirePackage[font=small,labelfont=bf]{caption}
+
+\endinput

@@ -1,0 +1,53 @@
+name: Build Paper & Run Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-paper:
+    name: Compile arXiv LaTeX Paper
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Tectonic
+        uses: wtfjoke/setup-tectonic@v3
+
+      - name: Compile paper/main.tex
+        working-directory: paper
+        run: |
+          tectonic -X compile main.tex
+          mv main.pdf jgar_paper.pdf
+
+      - name: Upload compiled PDF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jgar-paper-pdf
+          path: paper/jgar_paper.pdf
+
+  test-code:
+    name: Reference Code & JVP Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run pure-Python tests (Tier 1 tasks & math identities)
+        run: PYTHONPATH=code python -m unittest discover -s code/tests -v
+
+      - name: Install CPU PyTorch & pytest
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch pytest
+
+      - name: Run full PyTorch JVP & 8-mode ablation tests
+        run: PYTHONPATH=code pytest code/tests -v

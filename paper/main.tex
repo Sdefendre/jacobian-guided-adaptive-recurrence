@@ -1,0 +1,731 @@
+\documentclass[10pt]{article}
+
+\usepackage{arxiv}
+
+% Math & Theorems
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{bm}
+
+% Tables, Lists, Algorithms
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% Colors, Callouts, Graphics
+\usepackage[dvipsnames,svgnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
+
+% Citations & Hyperlinks
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[
+  colorlinks=true,
+  linkcolor=MidnightBlue,
+  citecolor=MidnightBlue,
+  urlcolor=MidnightBlue,
+  pdftitle={Jacobian-Guided Adaptive Recurrence: Learning to Allocate Internal Computation via Local Sensitivity Diagnostics},
+  pdfauthor={Steve Defendre}
+]{hyperref}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{hypothesis}{Hypothesis}
+
+% Custom colors
+\definecolor{jgarBlue}{HTML}{1E3A8A}
+\definecolor{jgarTeal}{HTML}{0F766E}
+\definecolor{jgarAmber}{HTML}{B45309}
+\definecolor{jgarCrimson}{HTML}{991B1B}
+\definecolor{jgarSlate}{HTML}{334155}
+\definecolor{jgarBg}{HTML}{F8FAFC}
+\definecolor{jgarBorder}{HTML}{CBD5E1}
+
+% Math shortcuts
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\newcommand{\sg}{\operatorname{sg}}
+\newcommand{\jvp}{\operatorname{JVP}}
+\newcommand{\vjp}{\operatorname{VJP}}
+\newcommand{\tr}{\operatorname{tr}}
+
+% Running headers
+\shorttitle{Jacobian-Guided Adaptive Recurrence (JGAR)}
+\headeright{Open Research Proposal --- v0.1}
+\undertitle{Working Paper --- Conceptual Proposal \& Experimental Blueprint}
+
+\title{Jacobian-Guided Adaptive Recurrence:\\Learning to Allocate Internal Computation via\\Local Sensitivity Diagnostics}
+
+\author{%
+  \textbf{Steve Defendre}\\[0.35em]
+  {\normalfont\small Independent Research \quad$\cdot$\quad Boston, MA}\\[0.2em]
+  {\normalfont\small\url{https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence}}
+}
+
+\date{November 30, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Modern neural architectures combine a remarkable lineage of computational ideas: perceptrons as local nonlinear units, backpropagation as end-to-end credit assignment, Transformers as global information integrators, weight-tied recurrence as iterative internal refinement, and Jacobians as analytical probes of local sensitivity. Yet most neural networks still allocate a fixed number of computational steps to every input regardless of problem difficulty. Existing adaptive-computation approaches relax this constraint by learning halting probabilities directly from hidden activations, output-layer confidence, or residual step norms, leaving the local dynamical stability of the internal transition operator unmeasured.
+
+In this working paper, we propose \textbf{Jacobian-Guided Adaptive Recurrence (JGAR)}---a working name for an experimental research concept rather than an established method---built around a single falsifiable hypothesis: \emph{Can a neural network learn to allocate its own computational resources by measuring the sensitivity and progress of its internal computations?} Because materializing full state-to-state Jacobians scales quadratically in hidden dimension and is intractable for realistic sequence models, we formulate matrix-free sensitivity diagnostics using Jacobian--vector products (JVPs), centered on (i) a deterministic, single-JVP \emph{trajectory-aligned directional contraction ratio} $\kappa^{(t)}$, (ii) an unbiased $K$-probe Hutchinson Frobenius estimator, and (iii) an amortized power-iteration spectral estimator. Paired with state-space progress $\delta^{(t)}$, these diagnostics feed a detached probabilistic halting controller trained end-to-end. This paper presents no empirical claims; instead, it offers a unified mathematical formulation, an analytical complexity and break-even analysis, a candid treatment of failure modes including representation collapse (``Jacobian gaming''), and a falsifiable experimental protocol with open reference code designed to invite community replication, critique, and collaborative empirical testing.
+\end{abstract}
+
+\keywords{Adaptive Computation, Recurrent Transformers, Jacobian--Vector Products, Dynamical Systems, Latent Reasoning, Open Research Proposal}
+
+\noindent\fcolorbox{jgarBorder}{jgarBg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+    \small\textbf{Epistemic Status \& Call for Contributions.}
+    \emph{Jacobian-Guided Adaptive Recurrence (JGAR)} is an experimental working concept proposed for open empirical investigation, not an established or validated method. No benchmark numbers are claimed in this v0.1 preprint. Source \LaTeX{}, accompanying slides, and minimal PyTorch reference code are publicly hosted at \url{https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence}. Positive results, negative results, ablations, and mathematical critiques are equally welcome; see Section~\ref{sec:contributions}.%
+  }%
+}
+\vspace{0.8em}
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+%======================================================================
+
+Across nearly seven decades of neural computation, five core ideas have repeatedly shaped how artificial systems represent, integrate, and refine information:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Perceptrons as computational units} \citep{rosenblatt1958perceptron}: parameterized linear projections followed by nonlinearities that form the atomic decision and feature-extraction primitives of neural networks.
+  \item \textbf{Backpropagation as a learning mechanism} \citep{rumelhart1986learning}: reverse-mode automatic differentiation that propagates exact credit assignment through deep computational graphs.
+  \item \textbf{Transformers as information integrators} \citep{vaswani2017attention}: content-addressed multi-head self-attention mechanisms that aggregate distributed contextual information across an entire sequence in constant path length.
+  \item \textbf{Recurrence as internal refinement} \citep{hochreiter1997lstm,graves2016adaptive,dehghani2019universal,bai2019deep,geiping2025scaling}: reusing a shared transition operator across iterative steps so that effective computational depth decouples from parameter count.
+  \item \textbf{Jacobians as sensitivity instruments} \citep{pascanu2013difficulty,novak2018sensitivity,hoffman2019robust,bai2021stabilizing}: first-order derivative operators that measure how strongly a computation amplifies, contracts, or destabilizes perturbations to its internal states and inputs.
+\end{enumerate}
+
+Despite the maturity of each individual pillar, the standard Transformer remains computationally rigid: a trivial token or single-hop lookup traverses the exact same number of layers as a multi-step deduction or long-range carry propagation. Recent work on test-time scaling has demonstrated that decoupling reasoning effort from parameter count---either via explicit Chain-of-Thought tokens or via \emph{latent recurrent depth} \citep{geiping2025scaling,bae2025mixture}---unlocks substantial capability gains. However, deciding \emph{when to stop refining} an internal latent state remains a surprisingly under-instrumented problem.
+
+\subsection{The Missing Signal in Adaptive Computation}
+\label{sec:missing-signal}
+
+Existing adaptive-depth architectures fall broadly into three halting paradigms:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{State-only learned halting:} Adaptive Computation Time (ACT) \citep{graves2016adaptive}, Universal Transformers \citep{dehghani2019universal}, PonderNet \citep{banino2021pondernet}, and token routers such as Mixture-of-Depths \citep{raposo2024mixture} and Mixture-of-Recursions \citep{bae2025mixture} predict halting probabilities solely from the current hidden state $h^{(t)}$ (via a learned linear or MLP gate). The halting unit has no direct measurement of how the transition operator behaves in a neighborhood of $h^{(t)}$.
+  \item \textbf{Output-confidence early exiting:} Depth-Adaptive Transformers \citep{elbayad2020depth} and Confident Adaptive Language Modeling (CALM) \citep{schuster2022confident} monitor intermediate output-head softmax margins or layer-to-layer hidden-state similarity. While effective for token decoding, softmax confidence is notoriously miscalibrated under distribution shift and requires intermediate unembedding projections.
+  \item \textbf{Fixed-point residual thresholds:} Deep Equilibrium Models (DEQs) \citep{bai2019deep} and zero-shot recurrent-depth stopping heuristics \citep{geiping2025scaling} halt when the state change $\norm{h^{(t+1)} - h^{(t)}}$ falls below a tolerance $\tau$. Yet a small step norm alone cannot distinguish a genuinely settled, locally contractive attractor from a slow plateau, saddle region, or high-sensitivity bifurcation where a minor perturbation causes large downstream divergence.
+\end{itemize}
+
+In dynamical systems theory, convergence is governed not only by the magnitude of the current displacement $\Delta h^{(t)} = h^{(t+1)} - h^{(t)}$, but also by the local \emph{contraction rate} determined by the state-to-state Jacobian $J_h^{(t)} = \partial F_\theta(h^{(t)}, x) / \partial h^{(t)}$ \citep{banach1922operations,pascanu2013difficulty,bai2021stabilizing}. Measuring both \emph{progress} (how much the state moved) and \emph{sensitivity} (how strongly the transition operator reacts to local perturbations) provides a richer internal diagnostic than either quantity alone.
+
+\subsection{Central Hypothesis and Paper Scope}
+\label{sec:hypothesis}
+
+We formulate this intuition as an explicit experimental concept---working name \textbf{Jacobian-Guided Adaptive Recurrence (JGAR)}---anchored by a single testable research question:
+
+\begin{hypothesis}[Central JGAR Hypothesis]
+\label{hyp:central}
+Can a neural network learn to allocate its own computational resources by measuring the sensitivity and progress of its internal computations?
+\end{hypothesis}
+
+Materializing full Jacobians of a Transformer block is computationally prohibitive, requiring $\mathcal{O}(D)$ automatic differentiation passes and $\mathcal{O}(D^2)$ memory for state dimension $D = L \cdot d$. However, modern automatic differentiation exposes matrix-free \textbf{Jacobian--vector products (JVPs)} \citep{pearlmutter1994fast,griewank2008evaluating,baydin2018automatic} that evaluate directional derivatives $J_h^{(t)} v$ at a small constant multiple of a single forward pass. This makes controlled experiments practical on modest academic or personal hardware.
+
+\paragraph{Contributions of This Working Paper.}
+Because this work is presented as an open research proposal prior to large-scale empirical execution, our contributions are strictly conceptual, analytical, and methodological:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Unified Synthesis (Section~\ref{sec:foundations}):} We connect perceptrons, backpropagation, Transformers, recurrence, and Jacobian sensitivity into a coherent dynamical-systems lens on adaptive latent reasoning.
+  \item \textbf{JGAR Architecture \& Matrix-Free Diagnostics (Section~\ref{sec:jgar}):} We formalize a recurrent Transformer architecture paired with three tractable JVP-based sensitivity estimators---most notably a deterministic 1-JVP \emph{trajectory-aligned directional contraction ratio} $\kappa^{(t)}$---and a detached PonderNet-style halting controller.
+  \item \textbf{Complexity Bounds \& Failure-Mode Analysis (Sections~\ref{sec:complexity}--\ref{sec:risks}):} We derive analytical FLOP/memory break-even conditions and candidly analyze failure modes including ``Jacobian gaming,'' non-contractive limit cycles, probe variance, and GPU kernel compatibility.
+  \item \textbf{Falsifiable Experimental Blueprint \& Open Code (Sections~\ref{sec:protocol}--\ref{sec:contributions}):} We specify four decomposed sub-hypotheses, accessible synthetic-to-structured benchmarks, mandatory ablations (especially residual-norm-only halting), explicit falsification criteria, and an open GitHub repository inviting community experiments.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  node distance=0.55cm and 0.6cm,
+  block/.style={draw=jgarBlue, fill=blue!5, rounded corners=3pt, minimum height=0.88cm, minimum width=1.85cm, align=center, line width=0.8pt},
+  recblock/.style={draw=jgarBlue, fill=blue!10, rounded corners=4pt, minimum height=1.22cm, minimum width=3.15cm, align=center, line width=1.1pt},
+  probeblock/.style={draw=jgarTeal, fill=teal!7, rounded corners=3pt, minimum height=0.95cm, minimum width=3.15cm, align=center, line width=0.9pt},
+  ctrlblock/.style={draw=jgarAmber, fill=orange!8, rounded corners=3pt, minimum height=0.95cm, minimum width=2.85cm, align=center, line width=0.9pt},
+  gate/.style={draw=jgarCrimson, fill=red!6, diamond, aspect=2.1, inner sep=2pt, align=center, line width=0.85pt},
+  arrow/.style={-{Stealth[length=2.2mm]}, line width=0.8pt, draw=jgarSlate},
+  dasharrow/.style={-{Stealth[length=2.2mm]}, line width=0.75pt, dashed, draw=jgarTeal}
+]
+
+% Main horizontal flow with generous spacing for arrow labels
+\node[block] (input) {Input $x$\\{\scriptsize Prelude $E_\psi(x)$}};
+\node[recblock, right=1.1cm of input] (core) {\textbf{Recurrent Block} $F_\theta$\\{\scriptsize Self-Attn + MLP (Perceptrons)}\\{\scriptsize $h^{(t+1)} = F_\theta(h^{(t)}, u)$}};
+\node[gate, right=2.15cm of core] (halt) {Halt?\\{\scriptsize $p_t \sim \lambda^{(t)}$}};
+\node[block, right=1.05cm of halt] (coda) {Output $\hat{y}$\\{\scriptsize Coda $D_\omega(h^{(T)})$}};
+
+% Diagnostic & Controller branch below (vertically aligned horizontally)
+\node[probeblock, below=1.05cm of core] (probe) {\textbf{Matrix-Free JVP Probe}\\{\scriptsize $\kappa^{(t)} = \norm{J_h^{(t)} \hat{u}^{(t)}}_2$, $\hat{\nu}_F^{(t)}$}\\{\scriptsize Progress $\delta^{(t)} = \norm{\Delta h^{(t)}} / \norm{h^{(t)}}$}};
+\node[ctrlblock] (ctrl) at (halt |- probe) {\textbf{Halting Controller} $g_\phi$\\{\scriptsize $\lambda^{(t)} = \sigma(g_\phi(h^{(t)}, \sg(s^{(t)})))$}};
+
+% Arrows
+\draw[arrow] (input) -- node[above, font=\scriptsize] {$h^{(0)}, u$} (core);
+\draw[arrow] (core) -- node[above, font=\scriptsize] {$h^{(t+1)}$} (halt);
+\draw[arrow] (halt) -- node[above, font=\scriptsize] {stop} (coda);
+
+% Recurrence loop back
+\draw[arrow] (halt.north) -- ++(0,0.68) -| node[pos=0.25, above, font=\scriptsize] {continue ($t \leftarrow t+1 \le T_{\max}$)} ($(core.north)+(0.55,0)$);
+
+% Input injection anchor
+\draw[arrow, draw=jgarBlue!75] (input.north) -- ++(0,0.68) -| node[pos=0.25, above, font=\scriptsize, text=jgarBlue] {anchor $u$} ($(core.north)+(-0.75,0)$);
+
+% Probe connections
+\draw[dasharrow] (core.south) -- node[right, font=\scriptsize, text=jgarTeal] {$h^{(t)}, \Delta h^{(t)}$} (probe.north);
+\draw[dasharrow] (probe.east) -- node[below, yshift=-2pt, font=\scriptsize, text=jgarTeal] {$\sg(s^{(t)})$} (ctrl.west);
+\draw[arrow, draw=jgarAmber] (ctrl.north) -- node[right, font=\scriptsize, text=jgarAmber] {$\lambda^{(t)}$} (halt.south);
+\draw[arrow, draw=jgarSlate!75] ($(core.east)+(0.72,0)$) |- ($(ctrl.west)+(0,0.32)$) node[pos=0.25, right, font=\scriptsize, text=jgarSlate] {$h^{(t+1)}$};
+
+% Background frame
+\begin{scope}[on background layer]
+  \node[draw=jgarBorder, dashed, rounded corners=5pt, fill=jgarBg, inner sep=10pt, fit=(core)(probe)(ctrl)(halt)] {};
+\end{scope}
+
+\end{tikzpicture}%
+}
+\caption{\textbf{Conceptual Architecture of Jacobian-Guided Adaptive Recurrence (JGAR).} An input $x$ is mapped by a prelude encoder $E_\psi$ to an initial state $h^{(0)}$ and input-injection anchor $u$. A weight-tied Transformer block $F_\theta$ iteratively refines the latent representation. At each step (or every $m$ steps), a matrix-free JVP probe computes local sensitivity diagnostics ($\kappa^{(t)}, \hat{\nu}_F^{(t)}$) alongside state-space progress $\delta^{(t)}$, passing stop-gradient features $\sg(s^{(t)})$ and hidden state $h^{(t)}$ to a learned halting controller $g_\phi$ that allocates compute dynamically before decoding via $D_\omega$.}
+\label{fig:architecture}
+\end{figure}
+
+%======================================================================
+\section{Historical and Theoretical Foundations}
+\label{sec:foundations}
+%======================================================================
+
+JGAR does not invent its building blocks in isolation; rather, it synthesizes five well-studied pillars of neural computation into a closed-loop adaptive system. We review each pillar and situate JGAR relative to contemporary adaptive-depth models.
+
+\subsection{The Five Pillars}
+
+\paragraph{1. Perceptrons as Atomic Computational Units.}
+\citet{rosenblatt1958perceptron} introduced the perceptron as a trainable threshold unit computing $f(x) = \phi(w^\top x + b)$, establishing the foundational paradigm of learning distributed representations through weighted linear integration followed by nonlinearity. While single-layer perceptrons are fundamentally restricted to linearly separable predicates \citep{minsky1969perceptrons}, composing perceptrons into multi-layer feed-forward blocks supplies the nonlinear representational capacity embedded inside every modern neural architecture---including the position-wise MLPs inside Transformers.
+
+\paragraph{2. Backpropagation as End-to-End Credit Assignment.}
+\citet{rumelhart1986learning} popularized error backpropagation for multi-layer networks, making deep composition trainable via gradient descent. Viewed through the broader lens of algorithmic differentiation \citep{griewank2008evaluating,baydin2018automatic}, backpropagation is \emph{reverse-mode} automatic differentiation, built from vector--Jacobian products ($\vjp$: $v^\top J$). Its mathematical dual, \emph{forward-mode} automatic differentiation, propagates directional derivatives via Jacobian--vector products ($\jvp$: $J v$), a primitive famously exploited by \citet{pearlmutter1994fast} for fast exact Hessian--vector multiplication. Crucially, both training (credit assignment) and sensitivity probing (JVP estimation) arise from the exact same differentiable computational graph.
+
+\paragraph{3. Transformers as Global Information Integrators.}
+\citet{vaswani2017attention} replaced sequential hidden-state chains with multi-head self-attention, enabling every token representation in $h \in \R^{L \times d}$ to dynamically query and integrate information from all other positions in $\mathcal{O}(1)$ graph hops, followed by position-wise perceptron (MLP) transformations and residual connections \citep{he2016deep}. Whereas MLPs perform local feature transformations per token, self-attention performs global, content-dependent routing across the representation workspace.
+
+\paragraph{4. Recurrence as Internal Refinement.}
+Classical recurrent networks such as LSTMs \citep{hochreiter1997lstm} iterate over external sequence time. A parallel line of work applies recurrence across \emph{internal computational depth}: iterating a weight-tied block $h^{(t+1)} = F_\theta(h^{(t)}, u)$ on the same input to perform multi-step refinement. \citet{dehghani2019universal} introduced Universal Transformers, combining self-attention with depth recurrence and ACT halting \citep{graves2016adaptive}. \citet{bai2019deep} pushed weight-tied depth to the infinite-iteration limit with Deep Equilibrium Models (DEQs), solving directly for fixed points $h^\star = F_\theta(h^\star, u)$ via root-finding and implicit differentiation, analogous in discrete time to the continuous adaptive dynamics of Neural ODEs \citep{chen2018neural}. \citet{giannou2023looped} proved constructively that shallow looped Transformers can emulate programmable general-purpose computers. More recently, \citet{geiping2025scaling} demonstrated at billion-parameter scale that depth-recurrent Transformers scale test-time reasoning in continuous latent space without generating verbose Chain-of-Thought tokens, while \citet{bae2025mixture} combined recursive parameter sharing with dynamic token-level routing in Mixture-of-Recursions (MoR).
+
+\paragraph{5. Jacobians as Instruments for Measuring Sensitivity.}
+The Jacobian matrix $J_F(h) = \partial F_\theta(h, u) / \partial h$ captures the complete first-order local geometry of a layer transition. In recurrent networks, the spectral properties of state-to-state Jacobians govern vanishing and exploding gradient dynamics \citep{pascanu2013difficulty}. In feed-forward generalization, \citet{novak2018sensitivity} showed empirically that smaller input--output Jacobian norms near the data manifold correlate strongly with generalization, and \citet{hoffman2019robust} used Hutchinson-estimated Jacobian regularization \citep{hutchinson1989stochastic} to improve robustness margins. Most closely related to recurrent refinement, \citet{bai2021stabilizing} demonstrated that estimating and regularizing the Frobenius norm of the DEQ transition Jacobian via Hutchinson probes dramatically stabilizes both forward convergence and backward implicit gradients.
+
+\subsection{Positioning Relative to Prior Adaptive Architectures}
+\label{sec:related}
+
+Table~\ref{tab:positioning} contrasts JGAR against established adaptive-computation and recurrent-depth methods. Whereas \citet{bai2021stabilizing} use stochastic Jacobian probes solely as a \emph{training-time regularizer} to keep equilibrium solvers well-conditioned, JGAR repurposes matrix-free Jacobian probes as \emph{online internal sensors} that inform a learned compute-allocation policy alongside state progress. Conversely, whereas ACT \citep{graves2016adaptive}, PonderNet \citep{banino2021pondernet}, CALM \citep{schuster2022confident}, Mixture-of-Depths \citep{raposo2024mixture}, and Mixture-of-Recursions \citep{bae2025mixture} route or halt based solely on hidden activations or output logits, JGAR explicitly tests whether local derivative structure adds actionable meta-computational information.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Conceptual Positioning of JGAR Relative to Prior Architectures.} JGAR combines weight-tied recurrent refinement with explicit, matrix-free local sensitivity sensing to inform adaptive compute allocation.}
+\label{tab:positioning}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{}l c c >{\raggedright\arraybackslash}X c@{}}
+\toprule
+\textbf{Architecture} & \textbf{Weight-Tied} & \textbf{Adaptive $T$} & \textbf{Primary Halting / Routing Signal} & \textbf{Jacobian Probe} \\
+\midrule
+Standard Transformer \citep{vaswani2017attention} & No & No & Fixed stack of $N$ layers & None \\
+ACT / Universal Transf. \citep{graves2016adaptive,dehghani2019universal} & Yes & Yes & Learned scalar gate on $h^{(t)}$ & None \\
+PonderNet \citep{banino2021pondernet} & Yes & Yes & Probabilistic geometric gate on $h^{(t)}$ & None \\
+Depth-Adaptive / CALM \citep{elbayad2020depth,schuster2022confident} & No & Yes & Softmax margin / early-exit confidence & None \\
+DEQ + JacReg \citep{bai2019deep,bai2021stabilizing} & Yes & Solver & Fixed-point residual $\norm{F(h)-h} < \tau$ & Train reg.\ only \\
+Mixture-of-Depths \citep{raposo2024mixture} & No & Top-$k$ & Per-layer learned token router on $h^{(\ell)}$ & None \\
+Recurrent Depth (Huginn) \citep{geiping2025scaling} & Yes & Test-time & User budget or KL/residual stopping & None \\
+Mixture-of-Recursions \citep{bae2025mixture} & Yes & Yes & Learned token router across recursion blocks & None \\
+\midrule
+\textbf{JGAR (Proposed)} & \textbf{Yes} & \textbf{Yes} & \textbf{Learned gate on $(h^{(t)}, \delta^{(t)}, \kappa^{(t)}, \hat{\nu}_F^{(t)})$} & \textbf{Online JVP} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%======================================================================
+\section{Jacobian-Guided Adaptive Recurrence (JGAR)}
+\label{sec:jgar}
+%======================================================================
+
+We now formalize the JGAR architecture, motivate why state-space progress alone can be misleading, derive three tractable matrix-free sensitivity estimators, and specify the halting controller and training objective.
+
+\subsection{Recurrent Transformer Backbone}
+\label{sec:backbone}
+
+Given an input sequence $x$ of length $L$, a lightweight \textbf{prelude} encoder $E_\psi$ produces both an initial latent state $h^{(0)} \in \R^{L \times d}$ and a persistent input-injection representation $u = U_\psi(x) \in \R^{L \times d}$. Following best practices in Deep Equilibrium Models \citep{bai2019deep} and Recurrent Depth Transformers \citep{geiping2025scaling}, injecting $u$ at every step prevents the recurrence from forgetting the original input as depth grows.
+
+For iteration step $t = 0, 1, \dots, T_{\max}-1$, a shared Transformer transition block $F_\theta : \R^{L \times d} \times \R^{L \times d} \to \R^{L \times d}$ updates the latent state:
+\begin{equation}
+  h^{(t+1)} = F_\theta\!\left(h^{(t)},\, u\right) = h^{(t)} + G_\theta\!\left(h^{(t)},\, u\right),
+  \label{eq:recurrence}
+\end{equation}
+where $G_\theta$ denotes a pre-normalized multi-head self-attention and gated MLP residual block (combining Transformer global integration with perceptron-based local transformations). We define the step update (residual refinement) and normalized \textbf{state-space progress} as:
+\begin{equation}
+  \Delta h^{(t)} \coloneqq h^{(t+1)} - h^{(t)} = G_\theta\!\left(h^{(t)},\, u\right),
+  \qquad
+  \delta^{(t)} \coloneqq \frac{\norm{\Delta h^{(t)}}_2}{\norm{h^{(t)}}_2 + \varepsilon},
+  \label{eq:progress}
+\end{equation}
+with $\varepsilon = 10^{-6}$ for numerical stability. When computation terminates at step $T \in \{1, \dots, T_{\max}\}$, a \textbf{coda} readout $D_\omega$ maps $h^{(T)}$ to task predictions $\hat{y} = D_\omega(h^{(T)})$.
+
+\subsection{Why Progress Alone Is Insufficient: Linearized Refinement Dynamics}
+\label{sec:linearized}
+
+Let $D = L \cdot d$ and view $h^{(t)}, \Delta h^{(t)} \in \R^D$ as flattened vectors (or per-token slices in $\R^d$; Section~\ref{sec:token-level}). Let $J_h^{(t)} \coloneqq \left.\frac{\partial F_\theta(h, u)}{\partial h}\right|_{h = h^{(t)}} \in \R^{D \times D}$ denote the local state-to-state Jacobian of the transition operator.
+
+\begin{proposition}[First-Order Refinement Propagation]
+\label{prop:linearization}
+Assume $F_\theta(\cdot, u)$ is continuously differentiable in a neighborhood of $h^{(t)}$. Then the subsequent refinement step satisfies
+\begin{equation}
+  \Delta h^{(t+1)} = F_\theta\!\left(h^{(t)} + \Delta h^{(t)},\, u\right) - F_\theta\!\left(h^{(t)},\, u\right) = J_h^{(t)} \Delta h^{(t)} + \mathcal{O}\!\left(\norm{\Delta h^{(t)}}_2^2\right).
+  \label{eq:taylor}
+\end{equation}
+Consequently, the local ratio of consecutive update magnitudes obeys
+\begin{equation}
+  \frac{\norm{\Delta h^{(t+1)}}_2}{\norm{\Delta h^{(t)}}_2} = \norm{J_h^{(t)} \hat{u}^{(t)}}_2 + \mathcal{O}\!\left(\norm{\Delta h^{(t)}}_2\right),
+  \qquad \text{where } \hat{u}^{(t)} \coloneqq \frac{\Delta h^{(t)}}{\norm{\Delta h^{(t)}}_2 + \varepsilon}.
+  \label{eq:contraction-ratio}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The identity \eqref{eq:taylor} follows immediately from Taylor's theorem applied to $h \mapsto F_\theta(h, u)$ around $h^{(t)}$ with displacement $\Delta h^{(t)}$. Taking Euclidean norms and dividing both sides by $\norm{\Delta h^{(t)}}_2 > 0$ yields \eqref{eq:contraction-ratio}.
+\end{proof}
+
+Proposition~\ref{prop:linearization} exposes a fundamental asymmetry between measuring $\delta^{(t)}$ alone versus jointly measuring $(\delta^{(t)}, J_h^{(t)})$. By the Banach fixed-point theorem \citep{banach1922operations}, convergence to a unique, stable fixed point requires local contraction ($\norm{J_h^{(t)}} < 1$). A small residual $\delta^{(t)} \ll 1$ can arise in two qualitatively opposite regimes (Figure~\ref{fig:phase}):
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Locally Contractive Fixed Point ($\delta^{(t)}$ small, $\kappa^{(t)} < 1$):} Future iterations will shrink $\Delta h$ geometrically and local perturbations damp out. Halting is safe.
+  \item \textbf{Saddle / Unstable Plateau ($\delta^{(t)}$ small, $\kappa^{(t)} \ge 1$ or $\hat{\nu}_F^{(t)}$ high):} The state momentarily moves slowly (e.g., traversing a saddle point or decision boundary in multi-step reasoning), yet the transition operator remains locally amplifying or fragile. A residual-norm-only criterion halts prematurely; a sensitivity-aware controller detects latent instability and allocates additional steps.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+  % Wide clean axes: x in [0, 10.6], y in [0, 5.2]
+  \fill[teal!8]   (0,0)     rectangle (5.3,2.6);
+  \fill[red!7]    (0,2.6)   rectangle (5.3,5.2);
+  \fill[blue!6]   (5.3,0)   rectangle (10.6,2.6);
+  \fill[orange!8] (5.3,2.6) rectangle (10.6,5.2);
+
+  % Quadrant dividers
+  \draw[dashed, thick, jgarSlate!70] (5.3,0) -- (5.3,5.2);
+  \draw[dashed, thick, jgarSlate!70] (0,2.6) -- (10.6,2.6);
+
+  % Axes
+  \draw[-{Stealth[length=2.4mm]}, thick, jgarSlate] (0,0) -- (11.0,0)
+    node[below, pos=0.49, yshift=-15pt] {\textbf{State-Space Progress} $\delta^{(t)} = \norm{\Delta h^{(t)}}_2 / (\norm{h^{(t)}}_2 + \varepsilon)$};
+  \draw[-{Stealth[length=2.4mm]}, thick, jgarSlate] (0,0) -- (0,5.55)
+    node[above, align=center] {\textbf{Local Sensitivity}\\$\kappa^{(t)}$ or $\hat{\nu}_F^{(t)}$};
+
+  % Tick labels
+  \node[below, font=\scriptsize, jgarSlate] at (2.65, -0.08) {Low progress ($\delta^{(t)} \ll \tau_\delta$)};
+  \node[below, font=\scriptsize, jgarSlate] at (7.95, -0.08) {High progress ($\delta^{(t)} \gtrsim \tau_\delta$)};
+  \node[left, font=\scriptsize, jgarSlate] at (-0.1, 2.6) {$\kappa \approx 1$};
+  \node[left, font=\scriptsize, jgarSlate] at (-0.1, 1.3) {$< 1$};
+  \node[left, font=\scriptsize, jgarSlate] at (-0.1, 3.9) {$> 1$};
+
+  % Quadrant annotations positioned cleanly away from the trajectory path
+  \node[align=center, text=jgarTeal] at (2.15, 1.72) {%
+    \textbf{Contractive Fixed Point}\\[2pt]
+    {\scriptsize Settled \& locally stable}\\
+    {\scriptsize $\Rightarrow$ \textbf{Safe to Halt}}%
+  };
+  \node[align=center, text=jgarCrimson] at (2.55, 4.25) {%
+    \textbf{Saddle / Fragile Plateau}\\[2pt]
+    {\scriptsize Small step hides instability}\\
+    {\scriptsize $\Rightarrow$ \textbf{Continue (Residual-only fails!)}}%
+  };
+  \node[align=center, text=jgarBlue] at (8.05, 1.35) {%
+    \textbf{Converging Descent}\\[2pt]
+    {\scriptsize Contracting toward attractor}\\
+    {\scriptsize $\Rightarrow$ \textbf{Continue briefly}}%
+  };
+  \node[align=center, text=jgarAmber] at (7.95, 4.25) {%
+    \textbf{Active Nonlinear Reasoning}\\[2pt]
+    {\scriptsize High motion \& high sensitivity}\\
+    {\scriptsize $\Rightarrow$ \textbf{Allocate more depth}}%
+  };
+
+  % Illustrative trajectory curve routed cleanly through open lower corridors
+  \draw[-{Stealth[length=2.1mm]}, very thick, jgarBlue!85!black]
+    (9.7, 3.25) .. controls (7.8, 2.95) and (6.0, 3.05) .. (4.72, 2.95)
+    .. controls (4.25, 2.86) and (5.05, 1.35) .. (4.15, 0.72)
+    .. controls (3.3, 0.35) and (2.1, 0.45) .. (1.25, 0.62);
+  \fill[jgarBlue!85!black] (9.7, 3.25) circle (2.3pt) node[below, yshift=-2pt, font=\scriptsize] {$t=0$};
+  \fill[jgarCrimson] (4.72, 2.95) circle (2.3pt) node[left, xshift=-2pt, font=\scriptsize, text=jgarCrimson] {$t_1$ (saddle)};
+  \fill[jgarTeal!90!black] (1.2, 0.63) circle (2.6pt) node[left, xshift=-2pt, font=\scriptsize, text=jgarTeal!90!black] {halt $T$};
+\end{tikzpicture}
+\caption{\textbf{Conceptual Phase Space of Internal Computation in JGAR.} Plotting normalized state progress $\delta^{(t)}$ against local Jacobian sensitivity ($\kappa^{(t)}$ or $\hat{\nu}_F^{(t)}$) separates four regimes. A schematic trajectory passing near a saddle point ($t_1$) illustrates why residual-only stopping can halt prematurely while a Jacobian-guided controller continues until reaching the locally contractive region ($\kappa^{(t)} < 1$).}
+\label{fig:phase}
+\end{figure}
+
+\subsection{Tractable Matrix-Free Sensitivity Estimators via JVPs}
+\label{sec:estimators}
+
+Forming $J_h^{(t)} \in \R^{D \times D}$ explicitly requires $D$ forward- or reverse-mode passes and $\mathcal{O}(D^2)$ storage. Even for a modest sequence length $L = 128$ and hidden width $d = 256$, $D = 32{,}768$ and $D^2 > 10^9$ entries per layer step---completely impractical inside a training or inference loop.
+
+Instead, forward-mode automatic differentiation computes any directional derivative $J_h^{(t)} v = \jvp(F_\theta(\cdot, u), h^{(t)}, v)$ in a single tangent pass without ever forming $J_h^{(t)}$ \citep{griewank2008evaluating,baydin2018automatic}. We propose three complementary matrix-free estimators, trading off variance, directional coverage, and cost.
+
+\begin{definition}[Estimator 1: Trajectory-Aligned Directional Contraction (1-JVP)]
+\label{def:dir-contraction}
+Using the normalized refinement direction $\hat{u}^{(t)} = \Delta h^{(t)} / (\norm{\Delta h^{(t)}}_2 + \varepsilon)$, define the deterministic scalar sensitivity
+\begin{equation}
+  \kappa^{(t)} \coloneqq \norm{\jvp\!\left(F_\theta(\cdot, u),\, h^{(t)},\, \hat{u}^{(t)}\right)}_2 = \norm{J_h^{(t)} \hat{u}^{(t)}}_2.
+  \label{eq:kappa}
+\end{equation}
+\end{definition}
+
+Estimator~1 requires only \textbf{one JVP}, introduces \textbf{zero Monte Carlo variance}, and by Proposition~\ref{prop:linearization} directly predicts the next-step contraction ratio along the model's actual trajectory. Its sole limitation is blind spots orthogonal to $\Delta h^{(t)}$: a state could contract along $\hat{u}^{(t)}$ while remaining unstable in an orthogonal direction.
+
+\begin{definition}[Estimator 2: Dimension-Normalized Hutchinson Frobenius Estimator ($K$-JVP)]
+\label{def:hutchinson}
+Draw $K$ i.i.d.\ Rademacher probe vectors $v_1, \dots, v_K \in \{-1, +1\}^D$ with $\E[v_k] = 0$ and $\E[v_k v_k^\top] = I_D$ \citep{hutchinson1989stochastic,hoffman2019robust,bai2021stabilizing}. The unbiased squared Frobenius estimator and dimension-normalized root-mean-square singular value are:
+\begin{equation}
+  \widehat{\norm{J_h^{(t)}}_F^2} \coloneqq \frac{1}{K} \sum_{k=1}^{K} \norm{\jvp\!\left(F_\theta(\cdot, u),\, h^{(t)},\, v_k\right)}_2^2,
+  \qquad
+  \hat{\nu}_F^{(t)} \coloneqq \sqrt{\frac{\widehat{\norm{J_h^{(t)}}_F^2}}{D}}.
+  \label{eq:hutchinson}
+\end{equation}
+\end{definition}
+
+Because $\E[\norm{J v}_2^2] = \E[v^\top J^\top J v] = \tr(J^\top J) = \norm{J}_F^2 = \sum_{i=1}^D \sigma_i^2(J)$, dividing by $D$ before taking the square root yields a scale-invariant estimate of the RMS singular value $\sqrt{\frac{1}{D} \sum_i \sigma_i^2(J_h^{(t)})}$ that remains comparable across sequence lengths and model widths. Unlike Estimator~1, $\hat{\nu}_F^{(t)}$ captures isotropic sensitivity across all directions, including directions orthogonal to $\Delta h^{(t)}$.
+
+\begin{definition}[Estimator 3: Amortized Power-Iteration Spectral Estimate (1-JVP + 1-VJP)]
+\label{def:spectral}
+To track the dominant singular value $\sigma_{\max}(J_h^{(t)})$---which governs worst-case stability---maintain a running unit vector $q^{(t)} \in \R^D$ (initialized randomly at $t=0$ or to $\hat{u}^{(0)}$) and perform one amortized power step per recurrence iteration:
+\begin{equation}
+  w^{(t)} = \jvp\!\left(F_\theta(\cdot, u),\, h^{(t)},\, q^{(t)}\right),
+  \qquad
+  \hat{\sigma}^{(t)} = \norm{w^{(t)}}_2,
+  \qquad
+  q^{(t+1)} = \frac{\vjp\!\left(F_\theta(\cdot, u),\, h^{(t)},\, w^{(t)}\right)}{\norm{\vjp\!\left(F_\theta(\cdot, u),\, h^{(t)},\, w^{(t)}\right)}_2 + \varepsilon}.
+  \label{eq:spectral}
+\end{equation}
+\end{definition}
+
+When $h^{(t)}$ varies smoothly across iterations, amortizing one power iteration per step tracks the top right singular direction without nested inner loops.
+
+\paragraph{Hardware-Friendly Finite-Difference Surrogate.}
+In runtimes where fused attention kernels (e.g., FlashAttention) lack native forward-mode JVP rules, any directional derivative $J_h^{(t)} v$ can be approximated via a forward finite difference:
+\begin{equation}
+  \widetilde{\jvp}(F_\theta, h^{(t)}, v) = \frac{F_\theta\!\left(h^{(t)} + \eta v,\, u\right) - h^{(t+1)}}{\eta},
+  \label{eq:fd-proxy}
+\end{equation}
+reusing the already-computed $h^{(t+1)} = F_\theta(h^{(t)}, u)$ at the cost of one standard forward pass (with step $\eta \approx 10^{-3}$ in \texttt{fp32} / \texttt{bf16}-careful scaling). Testing exact JVP vs.\ finite-difference proxies is an explicit part of our experimental protocol (Section~\ref{sec:protocol}).
+
+\paragraph{Per-Token vs.\ Sequence-Level Granularity.}
+\label{sec:token-level}
+A key practical advantage of computing $w = \jvp(F_\theta(\cdot, u), h^{(t)}, v) \in \R^{L \times d}$ is that $w$ preserves the sequence layout. Taking row-wise norms yields per-token sensitivity diagnostics $\kappa_i^{(t)} = \norm{w_i}_2$ and per-token progress $\delta_i^{(t)} = \norm{\Delta h_i^{(t)}}_2 / (\norm{h_i^{(t)}}_2 + \varepsilon)$ for every position $i \in \{1, \dots, L\}$ simultaneously at \emph{zero additional JVP calls}, enabling both sequence-level halting and token-level adaptive depth.
+
+\subsection{Sensitivity-Guided Halting Controller and Training Objective}
+\label{sec:controller}
+
+At step $t$, we assemble a compact, log-scaled diagnostic vector (either globally pooled or per-token):
+\begin{equation}
+  s^{(t)} = \left[
+    \log(\delta^{(t)} + \varepsilon),\;
+    \log(\kappa^{(t)} + \varepsilon),\;
+    \log(\hat{\nu}_F^{(t)} + \varepsilon),\;
+    \log(\delta^{(t)} + \varepsilon) - \log(\delta^{(t-1)} + \varepsilon),\;
+    \frac{t + 1}{T_{\max}}
+  \right] \in \R^5,
+  \label{eq:diagnostics}
+\end{equation}
+where the fourth component measures the \emph{acceleration of progress} (contraction velocity) and $\hat{\nu}_F^{(t)}$ may be omitted in the minimal 1-JVP variant (JGAR-Dir).
+
+A lightweight halting controller $g_\phi$ (e.g., a two-layer perceptron) maps the current hidden representation together with the \textbf{stop-gradient} diagnostics to a conditional halting probability:
+\begin{equation}
+  \lambda^{(t)} = \sigma\!\left(g_\phi\!\left(\operatorname{Pool}(h^{(t)}),\; \sg\!\left(s^{(t)}\right)\right)\right) \in (0, 1).
+  \label{eq:halting-prob}
+\end{equation}
+
+\begin{remark}[Why $\sg(s^{(t)})$ Matters]
+\label{rem:sg}
+Applying stop-gradient $\sg(\cdot)$ to the JVP diagnostics serves two critical purposes: (1) it eliminates second-order backpropagation through forward-mode JVP graphs during training, keeping memory and implementation complexity tractable; and (2) it mitigates \emph{Jacobian gaming}, wherein gradients from the halting objective might otherwise incentivize the backbone $F_\theta$ to artificially collapse its Jacobian toward zero merely to satisfy the compute budget (Section~\ref{sec:risks}). Comparing $\sg(s^{(t)})$ against full second-order coupling is designated as an explicit ablation.
+\end{remark}
+
+Following PonderNet \citep{banino2021pondernet}, the conditional halting probabilities $\lambda^{(t)}$ induce a normalized halting distribution $p = (p_1, \dots, p_{T_{\max}})$ over exit steps:
+\begin{equation}
+  p_t = \lambda^{(t)} \prod_{j=1}^{t-1} \left(1 - \lambda^{(j)}\right) \quad (1 \le t < T_{\max}),
+  \qquad
+  p_{T_{\max}} = 1 - \sum_{t=1}^{T_{\max}-1} p_t.
+  \label{eq:ponder-dist}
+\end{equation}
+The full training objective combines expected task risk over halting steps, a Kullback--Leibler divergence regularizer toward a geometric prior $p_{\mathrm{geo}}(\lambda_p)$ controlling the target expected depth $\E[T] \approx 1/\lambda_p$, and an optional Jacobian stability regularizer \citep{bai2021stabilizing}:
+\begin{equation}
+  \mathcal{L}(\theta, \psi, \omega, \phi)
+  = \sum_{t=1}^{T_{\max}} p_t \, \mathcal{L}_{\text{task}}\!\left(D_\omega(h^{(t)}),\, y\right)
+  + \beta \, D_{\mathrm{KL}}\!\left(p \,\|\, p_{\mathrm{geo}}(\lambda_p)\right)
+  + \gamma \, \frac{1}{T_{\max}} \sum_{t=0}^{T_{\max}-1} \max\!\left(0,\, \hat{\nu}_F^{(t)} - \nu_{\max}\right)^2.
+  \label{eq:loss}
+\end{equation}
+At inference time, computation halts dynamically as soon as either a Bernoulli sample from $\lambda^{(t)}$ fires, cumulative halting mass exceeds $1 - \epsilon_h$, or $t$ reaches $T_{\max}$ (which may exceed the training horizon $T_{\max}^{\text{train}}$ to test depth extrapolation). Algorithm~\ref{alg:jgar} summarizes the full forward pass.
+
+\begin{algorithm}[t]
+\caption{Jacobian-Guided Adaptive Recurrence (JGAR) Forward Pass (Sparse-Cadence Variant)}
+\label{alg:jgar}
+\small
+\begin{algorithmic}[1]
+\Require Input $x$, max steps $T_{\max}$, probe cadence $m \ge 1$, Hutchinson probes $K \ge 0$, mode $\in \{\text{train}, \text{eval}\}$
+\State $h^{(0)} \gets E_\psi(x)$, \quad $u \gets U_\psi(x)$, \quad $c_{\text{rem}} \gets 1.0$, \quad $\delta^{(-1)} \gets 1.0$
+\State Initialize cached sensitivity diagnostics $(\kappa, \hat{\nu}_F) \gets (1.0, 1.0)$
+\For{$t = 0, \dots, T_{\max}-1$}
+  \State $h^{(t+1)} \gets F_\theta(h^{(t)}, u)$ \Comment{Single recurrent Transformer step}
+  \State $\Delta h^{(t)} \gets h^{(t+1)} - h^{(t)}$, \quad $\delta^{(t)} \gets \norm{\Delta h^{(t)}}_2 / (\norm{h^{(t)}}_2 + \varepsilon)$
+  \If{$t \bmod m = 0$} \Comment{Amortize JVP cost via probe cadence $m$}
+    \State $\hat{u}^{(t)} \gets \sg(\Delta h^{(t)}) / (\norm{\sg(\Delta h^{(t)})}_2 + \varepsilon)$
+    \State $\kappa \gets \norm{\jvp(F_\theta(\cdot, u),\, h^{(t)},\, \hat{u}^{(t)})}_2$ \Comment{1-JVP directional contraction}
+    \If{$K > 0$}
+      \State Sample Rademacher $v_1, \dots, v_K \in \{-1, +1\}^D$
+      \State $\hat{\nu}_F \gets \sqrt{\frac{1}{K D} \sum_{k=1}^K \norm{\jvp(F_\theta(\cdot, u),\, h^{(t)},\, v_k)}_2^2}$
+    \EndIf
+  \EndIf
+  \State $s^{(t)} \gets [\log(\delta^{(t)}+\varepsilon),\ \log(\kappa+\varepsilon),\ \log(\hat{\nu}_F+\varepsilon),\ \log\frac{\delta^{(t)}+\varepsilon}{\delta^{(t-1)}+\varepsilon},\ \frac{t+1}{T_{\max}}]$
+  \State $\lambda^{(t+1)} \gets \sigma(g_\phi(\operatorname{Pool}(h^{(t+1)}),\, \sg(s^{(t)})))$
+  \State $p_{t+1} \gets c_{\text{rem}} \cdot \lambda^{(t+1)}$ \textbf{ if } $t < T_{\max}-1$ \textbf{ else } $c_{\text{rem}}$; \quad $c_{\text{rem}} \gets c_{\text{rem}} (1 - \lambda^{(t+1)})$
+  \State $\hat{y}^{(t+1)} \gets D_\omega(h^{(t+1)})$
+  \If{$\text{mode} = \text{eval}$ \textbf{and} halting criterion triggers ($\lambda^{(t+1)} > \tau_h$ or $1 - c_{\text{rem}} \ge 1 - \epsilon_h$)}
+    \State \Return $\hat{y}^{(t+1)}$, steps $t+1$, diagnostics $\{s^{(0)}, \dots, s^{(t)}\}$
+  \EndIf
+\EndFor
+\State \Return $\{(\hat{y}^{(t)}, p_t)\}_{t=1}^{T_{\max}}$ (train) or $\hat{y}^{(T_{\max})}$ (eval)
+\end{algorithmic}
+\end{algorithm}
+
+%======================================================================
+\section{Computational Complexity and Practical Tractability}
+\label{sec:complexity}
+%======================================================================
+
+A central practical question for JGAR is whether measuring sensitivity costs more compute than adaptive halting saves. We analyze asymptotic complexity, multiplicative per-step overhead, and the exact break-even frontier.
+
+\subsection{Asymptotic and Per-Step Overhead Comparison}
+
+Let $C_{\text{fwd}}$ denote the FLOPs of a single forward application of the recurrent Transformer block $F_\theta$, and let $M_{\text{act}}$ denote its activation memory. Under standard algorithmic differentiation bounds \citep{griewank2008evaluating}, one forward-mode JVP costs approximately $c_{\text{jvp}} C_{\text{fwd}}$ where $c_{\text{jvp}} \in [1.0, 2.0]$ (roughly $1.5\times$ on typical linear/attention workloads when primal and tangent evaluations share memory fetches, or $\approx 1.0\times$ for the finite-difference surrogate in \eqref{eq:fd-proxy} since $h^{(t+1)}$ is already computed). Table~\ref{tab:complexity} compares JGAR variants against full Jacobians and standard adaptive baselines.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Analytical Per-Step Computational Cost of Sensitivity Estimation Variants.} Here $D = L \cdot d$ is state dimension, $C_{\text{fwd}}$ is one block forward pass, $c_{\text{jvp}} \in [1, 2]$ is the relative JVP cost, $K$ is the Hutchinson sample count, and $m \ge 1$ is the probe cadence (probing once every $m$ recurrent steps).}
+\label{tab:complexity}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{}l c c c >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Method} & \textbf{FLOPs / Step} & \textbf{Extra Mem.} & \textbf{Probe Var.} & \textbf{Geometric Information Captured} \\
+\midrule
+Fixed / ACT / PonderNet & $1.0\, C_{\text{fwd}}$ & $\mathcal{O}(1)$ & None & Hidden state $h^{(t)}$ only \\
+Residual-Only Halting & $1.0\, C_{\text{fwd}}$ & $\mathcal{O}(D)$ & None & Step norm $\delta^{(t)}$ only \\
+Full Jacobian $J_h^{(t)}$ & $(1 + c_{\text{jvp}} D)\, C_{\text{fwd}}$ & $\mathcal{O}(D^2)$ & Zero & Complete spectrum (intractable) \\
+\midrule
+JGAR-Dir ($K{=}0, m{=}1$) & $(1 + c_{\text{jvp}})\, C_{\text{fwd}}$ & $\mathcal{O}(D)$ & Zero & Directional contraction $\kappa^{(t)}$ along $\Delta h^{(t)}$ \\
+JGAR-Dir Sparse ($m > 1$) & $(1 + \frac{c_{\text{jvp}}}{m})\, C_{\text{fwd}}$ & $\mathcal{O}(D)$ & Zero & Amortized directional contraction \\
+JGAR-Hutch ($K$ probes) & $(1 + K c_{\text{jvp}})\, C_{\text{fwd}}$ & $\mathcal{O}(K D)$ & $\mathcal{O}(1/K)$ & Isotropic Frobenius norm $\hat{\nu}_F^{(t)}$ \\
+JGAR-Spec (Power Iter.) & $(1 + c_{\text{jvp}} + c_{\text{vjp}})\, C_{\text{fwd}}$ & $\mathcal{O}(D)$ & Low & Dominant singular value $\hat{\sigma}_{\max}^{(t)}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Analytical Inference Break-Even Condition}
+
+Consider an evaluation distribution over inputs $x$ where a fixed-depth baseline always executes $T_{\max}$ steps at total cost $T_{\max} C_{\text{fwd}}$, while JGAR executes an input-dependent number of steps $T(x)$ with mean $\bar{T} = \E_x[T(x)]$. With effective probe overhead $\alpha = c_{\text{probe}} / m$ per step (e.g., $\alpha = 1.5$ for 1-JVP every step, $\alpha = 0.75$ for 1-JVP every $m=2$ steps, or $\alpha = 0.375$ for $m=4$), JGAR achieves strictly lower expected inference FLOPs whenever:
+\begin{equation}
+  \bar{T}\,(1 + \alpha) \, C_{\text{fwd}} < T_{\max} \, C_{\text{fwd}}
+  \quad \Longleftrightarrow \quad
+  \frac{\bar{T}}{T_{\max}} < \frac{1}{1 + \alpha}.
+  \label{eq:breakeven}
+\end{equation}
+
+Figure~\ref{fig:breakeven} plots this analytical break-even frontier. Two observations follow immediately:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Sparse Cadence Unlocks Wall-Clock Efficiency:} Running a single JVP at every step ($\alpha \approx 1.5$) requires halting in under $40\%$ of $T_{\max}$ on average to break even on raw FLOPs; probing every $m=2$ or $m=4$ steps raises the break-even depth ratio to $57\%$ and $73\%$, respectively.
+  \item \textbf{Efficiency Is Not the Only Win Condition:} Even when $\bar{T}/T_{\max}$ sits above the FLOP break-even line (e.g., during small-scale experiments), JGAR remains scientifically compelling if sensitivity guidance yields higher accuracy at matched FLOPs or stronger out-of-distribution depth extrapolation than non-Jacobian adaptive baselines.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+  % Plot box: x = alpha in [0, 3.0] mapped to [0, 8.4] (scale 2.8)
+  % y = T_bar / T_max in [0, 1.0] mapped to [0, 3.8] (scale 3.8)
+  \def\xscale{2.8}
+  \def\yscale{3.8}
+
+  % Shaded region below curve y = 1/(1+x)
+  \fill[teal!10]
+    (0,0) -- (0,\yscale)
+    -- plot[domain=0:3.0, samples=60] ({\x*\xscale}, {(1/(1+\x))*\yscale})
+    -- ({3.0*\xscale}, 0) -- cycle;
+
+  % Shaded region above curve
+  \fill[orange!6]
+    (0,\yscale) -- ({3.0*\xscale}, \yscale) -- ({3.0*\xscale}, {(1/4)*\yscale})
+    -- plot[domain=3.0:0, samples=60] ({\x*\xscale}, {(1/(1+\x))*\yscale}) -- cycle;
+
+  % Grid lines
+  \foreach \y in {0.25, 0.5, 0.75, 1.0} {
+    \draw[jgarBorder, dotted] (0, {\y*\yscale}) -- ({3.0*\xscale}, {\y*\yscale});
+    \node[left, font=\scriptsize, jgarSlate] at (-0.08, {\y*\yscale}) {\y};
+  }
+  \foreach \x in {0.5, 1.0, 1.5, 2.0, 2.5, 3.0} {
+    \draw[jgarBorder, dotted] ({\x*\xscale}, 0) -- ({\x*\xscale}, \yscale);
+    \node[below, font=\scriptsize, jgarSlate] at ({\x*\xscale}, -0.06) {\x};
+  }
+  \node[below left, font=\scriptsize, jgarSlate] at (-0.06, -0.06) {0};
+
+  % Break-even curve
+  \draw[very thick, jgarBlue]
+    plot[domain=0:3.0, samples=80] ({\x*\xscale}, {(1/(1+\x))*\yscale});
+
+  % Axes
+  \draw[-{Stealth[length=2.2mm]}, thick, jgarSlate] (0,0) -- ({3.15*\xscale}, 0)
+    node[below, pos=0.5, yshift=-14pt] {Effective Probe Overhead per Step $\alpha = c_{\text{probe}} / m$};
+  \draw[-{Stealth[length=2.2mm]}, thick, jgarSlate] (0,0) -- (0, {\yscale+0.35})
+    node[above, align=center] {Mean Depth Ratio $\bar{T}/T_{\max}$};
+
+  % Key operating points (analytical, assuming c_jvp = 1.5)
+  \fill[jgarTeal] ({0.375*\xscale}, {(1/1.375)*\yscale}) circle (2.6pt)
+    node[above right, font=\scriptsize, text=jgarTeal, align=left] {1-JVP, $m{=}4$\\($\bar{T}/T_{\max} < 0.73$)};
+  \fill[jgarBlue] ({0.75*\xscale}, {(1/1.75)*\yscale}) circle (2.6pt)
+    node[above right, font=\scriptsize, text=jgarBlue, align=left] {1-JVP, $m{=}2$\\($\bar{T}/T_{\max} < 0.57$)};
+  \fill[jgarAmber] ({1.5*\xscale}, {(1/2.5)*\yscale}) circle (2.6pt)
+    node[above right, font=\scriptsize, text=jgarAmber, align=left] {1-JVP, $m{=}1$\\($\bar{T}/T_{\max} < 0.40$)};
+
+  % Region labels
+  \node[text=jgarTeal!90!black, align=center] at ({1.05*\xscale}, {0.22*\yscale})
+    {\textbf{Net Inference FLOP Savings}\\{\scriptsize $\bar{T}(1+\alpha) < T_{\max}$}};
+  \node[text=jgarAmber!90!black, align=center] at ({2.35*\xscale}, {0.82*\yscale})
+    {\textbf{Higher FLOPs Than Fixed Depth}\\{\scriptsize Justified only by accuracy/OOD gains}};
+\end{tikzpicture}
+\caption{\textbf{Analytical Inference FLOP Break-Even Frontier (Eq.~\ref{eq:breakeven}).} Shown purely from asymptotic cost algebra (not empirical measurements), assuming $c_{\text{jvp}} = 1.5$. Probing sparsely every $m \in \{2, 4\}$ recurrent steps substantially expands the regime where JGAR achieves net inference compute reduction over a fixed-depth $T_{\max}$ baseline.}
+\label{fig:breakeven}
+\end{figure}
+
+%======================================================================
+\section{Theoretical Risks, Limitations, and Failure Modes}
+\label{sec:risks}
+%======================================================================
+
+Before committing engineering effort to an experimental idea, it is essential to anticipate how it might fail. We identify five concrete risks that future experiments must directly stress-test.
+
+\paragraph{1. Representation Collapse and ``Jacobian Gaming.''}
+If gradients were permitted to flow from the halting objective through the JVP diagnostics into backbone weights $\theta$, the optimizer could exploit a shortcut: shrinking $\norm{J_h^{(t)}}$ artificially (making $F_\theta$ nearly constant in $h$) to trigger early halting and minimize the compute penalty, at the expense of representational richness. Detaching diagnostics via $\sg(s^{(t)})$ (Remark~\ref{rem:sg}) eliminates direct controller-to-Jacobian gaming, though indirect pressure via the distribution weights $p_t$ in \eqref{eq:loss} still warrants empirical monitoring.
+
+\paragraph{2. Non-Contractive Reasoning Regimes (Limit Cycles and Discrete State Jumps).}
+Our contraction intuition (Section~\ref{sec:linearized}) is sharpest when latent reasoning converges toward an equilibrium fixed point. However, many discrete algorithmic tasks---such as parity toggling, pointer chasing, or cyclic state machines \citep{giannou2023looped}---naturally exhibit near-unitary or periodic dynamics ($\kappa^{(t)} \approx 1$) until the final step. Hard-thresholding $\kappa^{(t)} < 1$ would fail on such tasks. This is precisely why JGAR supplies $s^{(t)}$ to a \emph{learned} controller $g_\phi(h^{(t)}, \sg(s^{(t)}))$ rather than imposing a fixed mathematical threshold: the controller can learn task-specific halting signatures (e.g., halting upon a sharp drop in $\kappa^{(t)}$ after an active computation phase).
+
+\paragraph{3. Probe Overhead Outweighing Adaptive Savings.}
+If a benchmark's difficulty distribution is nearly uniform across inputs, adaptive halting offers little headroom, and any JVP overhead ($\alpha > 0$) will strictly slow wall-clock throughput. JGAR is hypothesized to pay off primarily on workloads with \emph{high variance in required reasoning depth} across inputs or tokens.
+
+\paragraph{4. Stochastic Variance of Hutchinson Estimators.}
+For small $K \in \{1, 2\}$, the Hutchinson estimator $\hat{\nu}_F^{(t)}$ can exhibit non-trivial variance across steps, potentially injecting noise into halting decisions. This motivates our emphasis on the deterministic, zero-variance directional contraction ratio $\kappa^{(t)}$ (Definition~\ref{def:dir-contraction}) as the primary baseline probe, with Hutchinson probes evaluated as an additive ablation.
+
+\paragraph{5. Systems and Kernel Realities.}
+Forward-mode AD (\texttt{torch.func.jvp} / \texttt{jax.jvp}) is well supported on standard matrix multiplications and elementwise ops, but highly fused memory-efficient attention kernels sometimes lack forward-mode JVP implementations and fall back to slower unfused paths. Consequently, early empirical evaluations should report \emph{both} theoretical FLOPs and wall-clock latency, and benchmark the finite-difference directional surrogate \eqref{eq:fd-proxy} alongside exact JVP.
+
+%======================================================================
+\section{Falsifiable Experimental Protocol}
+\label{sec:protocol}
+%======================================================================
+
+To ensure that Hypothesis~\ref{hyp:central} can be rigorously tested---and cleanly refuted if wrong---by independent researchers using a single consumer GPU or Apple Silicon workstation, we decompose it into four measurable sub-hypotheses and specify a concrete benchmark and ablation plan.
+
+\subsection{Decomposed Sub-Hypotheses}
+
+\begin{itemize}[leftmargin=1.6em,itemsep=3pt]
+  \item \textbf{H1 (Diagnostic Informativeness):} Adding matrix-free JVP sensitivity features ($\kappa^{(t)}, \hat{\nu}_F^{(t)}$) to a PonderNet-style halting controller yields better accuracy--compute Pareto frontiers than both state-only halting ($h^{(t)}$ alone) and residual-norm-only halting ($h^{(t)}, \delta^{(t)}$).
+  \item \textbf{H2 (Unsupervised Difficulty Alignment):} Without step-count supervision, JGAR's expected halting depth $\E[T \mid x]$ exhibits higher Spearman rank correlation with ground-truth algorithmic depth $d^*(x)$ (e.g., carry-chain length or pointer hops) than non-Jacobian adaptive baselines.
+  \item \textbf{H3 (Out-of-Distribution Depth Extrapolation):} When tested on problem instances requiring depth $d^*(x) > T_{\max}^{\text{train}}$ (allowing $T_{\max}^{\text{eval}} > T_{\max}^{\text{train}}$), JGAR degrades more gracefully than fixed-depth and state-only adaptive baselines.
+  \item \textbf{H4 (Matched-FLOP Competitiveness):} When JVP probe FLOPs are explicitly charged to JGAR's compute budget, sparse-cadence JGAR-Dir ($m \in \{2, 4\}$) matches or improves upon fixed-depth and residual-only baselines on heterogeneous-difficulty mixtures.
+\end{itemize}
+
+\subsection{Accessible Benchmark Suite}
+
+Experiments are organized into three progressively richer tiers:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Tier 1 --- Synthetic Variable-Depth Algorithmic Tasks (CPU / Single GPU):} Tasks where exact ground-truth required depth $d^*(x)$ is known analytically and varies widely across inputs:
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item \emph{Variable-Density Binary Parity} \citep{graves2016adaptive,banino2021pondernet}: bitstrings of length $L$ with varying active bit counts; test extrapolation to larger $L$.
+    \item \emph{Multi-Digit Addition with Controlled Carry Chains}: pairs of $L$-digit integers stratified by maximum carry propagation length $c \in \{0, 1, \dots, L\}$, directly separating trivial ($c=0$) from deep ($c=L$) instances.
+    \item \emph{Iterative Pointer Chasing / $k$-Hop Graph Reachability}: sequences encoding adjacency tables plus a query requiring $k \in \{1, \dots, K_{\max}\}$ sequential hops, testing both adaptive depth and OOD hop extrapolation.
+  \end{itemize}
+  \item \textbf{Tier 2 --- Structured Symbolic Reasoning (Single GPU):} Grid maze shortest-path prediction and constraint-satisfaction puzzles (e.g., $4\times 4$ / $9\times 9$ Sudoku), measuring latent refinement trajectories as in \citet{dehghani2019universal} and \citet{geiping2025scaling}.
+  \item \textbf{Tier 3 --- Small-Scale Language Modeling (Single GPU):} Character- or subword-level modeling (e.g., WikiText-2 or TinyStories, $10\text{M}$--$50\text{M}$ parameters) evaluating token-level sensitivity $\kappa_i^{(t)}$ against token surprisal and structural boundaries.
+\end{enumerate}
+
+\subsection{Mandatory Baselines and Critical Ablations}
+
+To isolate whether Jacobian sensitivity truly drives any observed gain, every empirical report should include the baselines and ablations summarized in Table~\ref{tab:ablations}. Two controls are \textbf{non-negotiable}: (i) \emph{Residual-Delta-Only Halting}, which isolates the marginal contribution of Jacobian probes beyond $\delta^{(t)}$; and (ii) the \emph{Random-Feature Control}, which replaces JVP scalars with matched-scale Gaussian noise to ensure gains do not merely stem from extra controller parameters or stochastic regularization.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Required Baselines and Ablations for Testing the JGAR Hypothesis.} All models should be matched in parameter budget (within $\pm 5\%$) and evaluated across at least 3 random seeds, charging probe FLOPs transparently.}
+\label{tab:ablations}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Model / Ablation} & \textbf{Controller Inputs} & \textbf{Scientific Question Isolated} \\
+\midrule
+Fixed-Depth Transformer & None (fixed $N$ layers) & Non-weight-tied parameter/depth reference \\
+Weight-Tied Fixed-$T$ & None (fixed $T$ loops) & Benefit of parameter sharing without adaptivity \\
+ACT \citep{graves2016adaptive} & $h^{(t)}$ & Classic deterministic cumulative halting \\
+PonderNet \citep{banino2021pondernet} & $h^{(t)}$ & Probabilistic halting without progress/sensitivity \\
+\textbf{Residual-Only (Critical)} & $h^{(t)}, \delta^{(t)}, \Delta\log\delta^{(t)}$ & Does $\delta^{(t)}$ alone suffice without JVPs? \\
+\textbf{Random-Probe Control} & $h^{(t)}, \delta^{(t)}, \epsilon_{\text{noise}}$ & Rules out extra controller capacity / noise effects \\
+\midrule
+JGAR-Dir ($m{=}1, 2, 4$) & $h^{(t)}, \delta^{(t)}, \kappa^{(t)}$ & Value of deterministic 1-JVP contraction + cadence \\
+JGAR-Hutch ($K{=}1, 2, 4$) & $h^{(t)}, \delta^{(t)}, \hat{\nu}_F^{(t)}$ & Value of isotropic Frobenius sensitivity vs.\ variance \\
+JGAR-Full ($\kappa + \hat{\nu}_F$) & $h^{(t)}, \delta^{(t)}, \kappa^{(t)}, \hat{\nu}_F^{(t)}$ & Complementarity of directional + isotropic probes \\
+JGAR-FD Surrogate & $h^{(t)}, \delta^{(t)}, \tilde{\kappa}_{\text{FD}}^{(t)}$ & Hardware-friendly finite-difference accuracy/speed \\
+JGAR-Coupled (no $\sg$) & Un-detached $s^{(t)}$ & Tests Jacobian gaming vs.\ second-order benefit \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Explicit Falsification Criteria}
+
+In the spirit of open, falsifiable science, we define in advance what empirical outcomes would refute or materially narrow Hypothesis~\ref{hyp:central}:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Null Margin over Residual-Only Halting:} If across Tier~1 and Tier~2 benchmarks, JGAR-Dir and JGAR-Full fail to improve either accuracy--step Pareto frontiers, difficulty correlation (H2), or OOD depth extrapolation (H3) over Residual-Only Halting by a statistically meaningful margin (across $\ge 5$ seeds), then local Jacobian diagnostics do not justify their complexity over simple state differences.
+  \item \textbf{Unsurmountable Compute Overhead:} If charging JVP or finite-difference probe FLOPs consistently leaves every sparse cadence $m$ strictly Pareto-dominated by fixed-depth or state-only PonderNet baselines, then JGAR is unsuitable for efficiency-motivated deployment (even if informative for interpretability).
+  \item \textbf{Unavoidable Instability:} If sensitivity-guided halting exhibits systematic collapse (halting at $t=1$ or saturating at $T_{\max}$) across reasonable prior hyperparameters $(\lambda_p, \beta)$ despite $\sg(s^{(t)})$, the controller formulation requires fundamental redesign.
+\end{enumerate}
+
+%======================================================================
+\section{Open Collaboration and Call for Contributions}
+\label{sec:contributions}
+%======================================================================
+
+This preprint is intentionally released at v0.1 as a transparent, community-extensible research artifact rather than a closed project. All source materials---this \LaTeX{} manuscript, the accompanying presentation slides, a minimal PyTorch reference implementation (\texttt{code/jgar/}) of the JVP sensitivity probes, halting controller, and Tier~1 synthetic task generators, plus CI build workflows---are publicly available at:
+\begin{center}
+  \url{https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence}
+\end{center}
+
+We explicitly invite students, independent researchers, engineers, and academic groups to contribute along five tracks:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Tier~1--3 Empirical Runs:} Running the benchmark protocol in Section~\ref{sec:protocol}, reporting full hyperparameter logs, random seeds, FLOP accounting, and wall-clock timings.
+  \item \textbf{Negative Results and Counterexamples:} Demonstrating tasks where residual-only halting suffices, where non-contractive orbits mislead $\kappa^{(t)}$, or where probe variance degrades training. Negative findings are as scientifically valuable as positive ones and will be documented prominently.
+  \item \textbf{Systems and Fast-JVP Engineering:} Optimizing JVP or finite-difference directional probing on CUDA, Apple Silicon (MPS/MLX), and JAX/TPU, including kernel benchmarks with FlashAttention.
+  \item \textbf{Theoretical Strengthening:} Tightening contraction-rate bounds for nonlinear self-attention blocks, analyzing Hutchinson estimator variance under adaptive stopping, or connecting JGAR to implicit differentiation and optimal control.
+  \item \textbf{Paper \& Presentation Refinement:} Opening pull requests to improve clarity, add missing literature citations, refine figures, or translate the experimental protocol into reproducible notebooks.
+\end{enumerate}
+
+\paragraph{Open-Science Authorship Policy.}
+Contributors who submit reproducible empirical studies (positive or negative), substantial theoretical analyses, or core architectural improvements via Pull Requests or documented Experiment Reports will be invited to join as co-authors on the subsequent empirical revision (v1.0) of this paper.
+
+%======================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+%======================================================================
+
+From Rosenblatt's perceptron to backpropagation, from Transformers to depth-recurrent latent reasoning, progress in neural computation has repeatedly come from giving networks better primitives for representing, routing, and refining internal state. Yet the decision of \emph{how hard to think} on a given input remains largely opaque to the network itself. \textbf{Jacobian-Guided Adaptive Recurrence (JGAR)} proposes a direct, mathematically grounded hypothesis: that equipping a recurrent Transformer with tractable, matrix-free JVP probes of its own local sensitivity---alongside state-space refinement progress---may enable more principled, self-calibrated allocation of reasoning effort. Whether empirical testing validates this hypothesis, sharpens it into a sparser variant, or cleanly falsifies it in favor of simpler residual criteria, answering the question rigorously will deepen our understanding of adaptive neural computation. We invite the community to put JGAR to the test.
+
+%======================================================================
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
