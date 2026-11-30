@@ -114,6 +114,36 @@ def build_task_splits(
     raise ValueError(f"Unknown task: {task}")
 
 
+def kl_beta_schedule(
+    step: int,
+    steps_per_epoch: int,
+    kl_beta: float,
+    warmup_epochs: float = 0.0,
+    delay_epochs: float = 0.0,
+) -> float:
+    """Effective KL weight at optimizer step ``step`` (0-based) under a warmup schedule.
+
+    - ``delay_epochs`` (D): hold the KL / compute penalty at exactly 0 for the first D epochs
+      ("pretrain-then-halt").
+    - ``warmup_epochs`` (W): then ramp it linearly per optimizer step from 0 to ``kl_beta``
+      over the next W epochs, and hold ``kl_beta`` afterwards.
+
+    With D = W = 0 (the default) this always returns ``kl_beta`` (no warmup).
+    """
+    if warmup_epochs <= 0.0 and delay_epochs <= 0.0:
+        return kl_beta
+    progress = step / float(max(1, steps_per_epoch))  # epochs elapsed at the start of this step
+    if progress < delay_epochs:
+        return 0.0
+    if warmup_epochs <= 0.0:
+        return kl_beta
+    return kl_beta * min(1.0, (progress - delay_epochs) / warmup_epochs)
+
+
+def kl_warmup_enabled(warmup_epochs: float, delay_epochs: float) -> bool:
+    return warmup_epochs > 0.0 or delay_epochs > 0.0
+
+
 def resolve_device(requested: str) -> str:
     import torch
 
@@ -145,6 +175,8 @@ def run_single_experiment(
     kl_beta: float,
     prior_lambda: float,
     device_str: str,
+    kl_warmup_epochs: float = 0.0,
+    kl_warmup_delay_epochs: float = 0.0,
 ) -> Dict[str, object]:
     """Train and evaluate one (task, mode, seed) configuration."""
     import torch
@@ -191,21 +223,50 @@ def run_single_experiment(
     ood_x, ood_y, ood_depths = to_tensors(ood_data)
 
     # Training loop
+    use_warmup = kl_warmup_enabled(kl_warmup_epochs, kl_warmup_delay_epochs)
     t_train_start = time.perf_counter()
     model.train()
     n_train = tr_x.shape[0]
-    for _epoch in range(epochs):
+    steps_per_epoch = (n_train + batch_size - 1) // batch_size
+    global_step = 0
+    train_log: List[Dict[str, float]] = []
+    for epoch in range(epochs):
         perm = torch.randperm(n_train)
+        epoch_sums = {"task_loss": 0.0, "kl_loss": 0.0, "mean_steps": 0.0}
+        epoch_batches = 0
+        beta_first = beta_last = cfg.kl_beta
         for start in range(0, n_train, batch_size):
             idx = perm[start : start + batch_size]
             bx = tr_x[idx].to(device)
             by = tr_y[idx].to(device)
             optimizer.zero_grad(set_to_none=True)
             out = model(bx, max_steps=max_steps, early_stop=False)
-            losses = compute_jgar_loss(out, by, cfg)
+            if use_warmup:
+                cur_beta = kl_beta_schedule(
+                    global_step, steps_per_epoch, cfg.kl_beta, kl_warmup_epochs, kl_warmup_delay_epochs
+                )
+                losses = compute_jgar_loss(out, by, cfg, kl_weight_override=cur_beta)
+            else:
+                cur_beta = cfg.kl_beta
+                losses = compute_jgar_loss(out, by, cfg)
             losses["loss"].backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
+            if epoch_batches == 0:
+                beta_first = cur_beta
+            beta_last = cur_beta
+            for key in epoch_sums:
+                epoch_sums[key] += float(losses[key].detach().item())
+            epoch_batches += 1
+            global_step += 1
+        train_log.append(
+            {
+                "epoch": float(epoch),
+                "kl_beta_start": beta_first,
+                "kl_beta_end": beta_last,
+                **{k: v / max(1, epoch_batches) for k, v in epoch_sums.items()},
+            }
+        )
     train_seconds = time.perf_counter() - t_train_start
 
     def evaluate(x_all, y_all, depths_all: List[int], eval_steps: int) -> Dict[str, object]:
@@ -271,6 +332,13 @@ def run_single_experiment(
         "params": param_count,
         "train_seconds": round(train_seconds, 3),
         "config": asdict(cfg),
+        "kl_schedule": {
+            "kl_beta_final": cfg.kl_beta,
+            "kl_warmup_epochs": kl_warmup_epochs,
+            "kl_warmup_delay_epochs": kl_warmup_delay_epochs,
+            "enabled": use_warmup,
+        },
+        "train_log": train_log,
         "id": id_metrics,
         "ood": ood_metrics,
     }
@@ -333,9 +401,72 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--coupled-diagnostics", action="store_true", help="Disable stop-gradient sg(s) (Jacobian gaming ablation).")
     p.add_argument("--kl-beta", type=float, default=0.01)
     p.add_argument("--prior-lambda", type=float, default=0.25)
+    p.add_argument(
+        "--kl-warmup-epochs",
+        type=float,
+        default=0.0,
+        help="Linearly ramp the KL/compute penalty from 0 to --kl-beta over this many epochs "
+        "(per optimizer step), then hold. 0 (default) = no warmup, KL at full strength from step 0.",
+    )
+    p.add_argument(
+        "--kl-warmup-delay-epochs",
+        type=float,
+        default=0.0,
+        help="Hold the KL/compute penalty at exactly 0 for this many epochs before the ramp "
+        "(pretrain-then-halt). 0 (default) = no delay.",
+    )
     p.add_argument("--device", default="auto", choices=("auto", "cpu", "cuda", "mps"))
     p.add_argument("--output-json", default="", help="Optional path to save full JSON logs & trajectories.")
     return p.parse_args(argv)
+
+
+def collect_run_metadata(
+    argv: Sequence[str] | None,
+    args: argparse.Namespace,
+    modes: List[str],
+    seeds: List[int],
+    started_at: str,
+    wall_seconds: float,
+) -> Dict[str, object]:
+    """Reproducibility sidecar: exact CLI, git commit, software/hardware, and wall time."""
+    import platform
+    import subprocess
+
+    import torch
+
+    def _git(*cmd: str) -> str:
+        try:
+            return subprocess.run(
+                ["git", *cmd], cwd=_CODE_DIR, capture_output=True, text=True, check=True
+            ).stdout.strip()
+        except Exception:  # noqa: BLE001 - metadata is best-effort
+            return ""
+
+    cpu_brand = ""
+    if sys.platform == "darwin":
+        try:
+            cpu_brand = subprocess.run(
+                ["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True, check=True
+            ).stdout.strip()
+        except Exception:  # noqa: BLE001
+            cpu_brand = ""
+    return {
+        "argv": list(sys.argv[1:] if argv is None else argv),
+        "args": vars(args),
+        "modes": modes,
+        "seeds": seeds,
+        "git_commit": _git("rev-parse", "HEAD"),
+        "git_dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
+        "device_resolved": resolve_device(args.device),
+        "torch_version": torch.__version__,
+        "python_version": platform.python_version(),
+        "platform": platform.platform(),
+        "machine": platform.machine(),
+        "cpu_brand": cpu_brand,
+        "torch_num_threads": torch.get_num_threads(),
+        "started_at": started_at,
+        "wall_seconds": round(wall_seconds, 1),
+    }
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -344,6 +475,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
 
     results: List[Dict[str, object]] = []
+    t_wall_start = time.perf_counter()
+    started_at = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     for mode in modes:
         for seed in seeds:
             res = run_single_experiment(
@@ -365,6 +498,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 kl_beta=args.kl_beta,
                 prior_lambda=args.prior_lambda,
                 device_str=args.device,
+                kl_warmup_epochs=args.kl_warmup_epochs,
+                kl_warmup_delay_epochs=args.kl_warmup_delay_epochs,
             )
             results.append(res)
             print(
@@ -384,6 +519,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(results, indent=2))
         print(f"\nSaved full JSON results & trajectories to {out_path}")
+        meta_path = out_path.with_suffix(".meta.json")
+        meta = collect_run_metadata(argv, args, modes, seeds, started_at, time.perf_counter() - t_wall_start)
+        meta_path.write_text(json.dumps(meta, indent=2))
+        print(f"Saved run metadata to {meta_path}")
 
     return 0
 

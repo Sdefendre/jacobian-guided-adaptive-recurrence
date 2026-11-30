@@ -303,8 +303,14 @@ def compute_jgar_loss(
     output: JGAROutput,
     targets: Tensor,
     cfg: JGARConfig,
+    kl_weight_override: Optional[float] = None,
 ) -> Dict[str, Tensor]:
-    """Compute composite PonderNet + optional Jacobian stability loss (Eq. 9)."""
+    """Compute composite PonderNet + optional Jacobian stability loss (Eq. 9).
+
+    ``kl_weight_override`` replaces ``cfg.kl_beta`` for this call only (used by
+    KL warmup schedules). ``None`` (default) keeps the original behaviour exactly.
+    """
+    beta = cfg.kl_beta if kl_weight_override is None else float(kl_weight_override)
     bsz, t_steps, num_classes = output.step_logits.shape
     device = output.step_logits.device
 
@@ -317,7 +323,7 @@ def compute_jgar_loss(
     task_loss = (output.halting_probs * per_step_ce).sum(dim=1).mean()
 
     # KL divergence toward truncated geometric prior p_geo(lambda_p)
-    if cfg.mode == "fixed" or cfg.kl_beta <= 0.0:
+    if cfg.mode == "fixed" or beta <= 0.0:
         kl_loss = torch.zeros((), device=device)
     else:
         steps = torch.arange(t_steps, device=device, dtype=output.halting_probs.dtype)
@@ -333,7 +339,7 @@ def compute_jgar_loss(
     else:
         jac_loss = torch.zeros((), device=device)
 
-    total = task_loss + cfg.kl_beta * kl_loss + cfg.jac_gamma * jac_loss
+    total = task_loss + beta * kl_loss + cfg.jac_gamma * jac_loss
     return {
         "loss": total,
         "task_loss": task_loss,
