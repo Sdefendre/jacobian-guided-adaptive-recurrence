@@ -115,13 +115,33 @@ def metric(arm: Rows, mode: str, split: str, key: str) -> List[float]:
     return [float(r[split][key]) for _, r in sorted(arm.get(mode, {}).items())]
 
 
+READOUT_KEY = "last_step_readout"  # derived: accuracy of the final recurrent step's own readout
+
+
+def _depth_value(entry: dict, key: str):
+    if key == READOUT_KEY:
+        steps = entry.get("step_accuracy") or []
+        return float(steps[-1]) if steps else None
+    return float(entry[key])
+
+
 def depth_by_seed(arm: Rows, mode: str, k: str, key: str) -> Dict[int, float]:
-    """Seed -> per-depth metric, only for seeds whose ID eval split contains depth k."""
-    return {
-        s: float(r["id"]["by_depth"][k][key])
-        for s, r in sorted(arm.get(mode, {}).items())
-        if k in r["id"]["by_depth"]
-    }
+    """Seed -> per-depth metric, only for seeds whose ID eval split contains depth k (and the metric)."""
+    out: Dict[int, float] = {}
+    for s, r in sorted(arm.get(mode, {}).items()):
+        entry = r["id"]["by_depth"].get(k)
+        if entry is None:
+            continue
+        v = _depth_value(entry, key)
+        if v is not None:
+            out[s] = v
+    return out
+
+
+def has_readout(arm: Rows) -> bool:
+    return any(
+        e.get("step_accuracy") for rows in arm.values() for r in rows.values() for e in r["id"]["by_depth"].values()
+    )
 
 
 def depth_metric(arm: Rows, mode: str, k: str, key: str) -> List[float]:
@@ -179,6 +199,25 @@ def depth_table(arms: Dict[str, Rows]) -> str:
     return "\n".join(lines)
 
 
+def readout_table(arms: Dict[str, Rows]) -> str:
+    """Final-step readout accuracy by depth (diagnostic; independent of the halting distribution)."""
+    ks = all_depths(arms)
+    lines = [
+        "| Mode | Arm | " + " | ".join(f"k={k}" for k in ks) + " |",
+        "|---|---|" + "---:|" * len(ks),
+    ]
+    for mode in modes_of(arms):
+        for label, arm in arms.items():
+            if mode not in arm or not has_readout(arm):
+                continue
+            cells = []
+            for k in ks:
+                vals = depth_metric(arm, mode, k, READOUT_KEY)
+                cells.append(ms(vals, 100) if vals else "—")
+            lines.append(f"| `{mode}` | {label} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
 def paired_delta(a: List[float], b: List[float]) -> Tuple[float, float, int, int]:
     """Mean of (b - a), half-width of the 95% t-interval, #seeds b > a, n."""
     d = [y - x for x, y in zip(a, b)]
@@ -223,6 +262,26 @@ def paired_table(arms: Dict[str, Rows], ref: str, new: str) -> str:
             f"{cell(metric(sub_a, mode, 'id', 'depth_spearman'), metric(sub_b, mode, 'id', 'depth_spearman'), 1, 3)} | "
             f"{depth_cell(mode, '3')} | {depth_cell(mode, '4')} |"
         )
+    if has_readout(a) and has_readout(b):
+        lines += [
+            "",
+            "Final-step readout accuracy (diagnostic: argmax of the last recurrent step's own logits, "
+            "ignoring the halting distribution), paired Δ by depth:",
+            "",
+            "| Mode | Δ k=1 (pp) | Δ k=2 (pp) | Δ k=3 (pp) | Δ k=4 (pp) |",
+            "|---|---:|---:|---:|---:|",
+        ]
+
+        def readout_cell(mode: str, k: str) -> str:
+            da = depth_by_seed(a, mode, k, READOUT_KEY)
+            db = depth_by_seed(b, mode, k, READOUT_KEY)
+            common = sorted(set(da) & set(db))
+            return cell([da[s] for s in common], [db[s] for s in common], 100, 1)
+
+        for mode in modes_of(arms):
+            if mode not in a or mode not in b:
+                continue
+            lines.append(f"| `{mode}` | " + " | ".join(readout_cell(mode, k) for k in ("1", "2", "3", "4")) + " |")
     return "\n".join(lines)
 
 
@@ -341,6 +400,85 @@ def plot(arms: Dict[str, Rows], out_png: Path, title: str) -> None:
     print(f"Saved comparison plot to {out_png}")
 
 
+def chance_accuracy(arms: Dict[str, Rows]) -> float | None:
+    """Chance accuracy (%) = 100 / num_classes from the logged configs; None if absent or inconsistent."""
+    classes = {
+        int(r["config"]["num_classes"])
+        for arm in arms.values()
+        for rows in arm.values()
+        for r in rows.values()
+        if isinstance(r.get("config"), dict) and r["config"].get("num_classes")
+    }
+    return 100.0 / classes.pop() if len(classes) == 1 else None
+
+
+def plot_readout(arms: Dict[str, Rows], out_png: Path, title: str, depths: Sequence[str] = ("3", "4")) -> None:
+    """Per-step readout accuracy curves (t = 1..T) at the given hop depths, adaptive modes pooled per seed."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    labels = [lab for lab in arms if has_readout(arms[lab])]
+    if not labels:
+        print("No per-step readout data; skipping readout plot")
+        return
+    colors = {lab: ARM_COLORS[i % len(ARM_COLORS)] for i, lab in enumerate(arms)}
+    ink, muted, grid = "#0b0b0b", "#52514e", "#e4e3df"
+    chance = chance_accuracy(arms)
+    fig, axes = plt.subplots(1, len(depths), figsize=(6.2 * len(depths), 4.2), dpi=150, squeeze=False)
+    fig.patch.set_facecolor("#fcfcfb")
+    for ax, k in zip(axes[0], depths):
+        for lab in labels:
+            arm = arms[lab]
+            adaptive = [m for m in modes_of({lab: arm}) if m != "fixed"]
+            per_seed: Dict[int, List[List[float]]] = {}
+            for m in adaptive:
+                for s, r in arm[m].items():
+                    e = r["id"]["by_depth"].get(k)
+                    if e and e.get("step_accuracy"):
+                        per_seed.setdefault(s, []).append([v * 100 for v in e["step_accuracy"]])
+            if not per_seed:
+                continue
+            seed_curves = [[statistics.mean(col) for col in zip(*curves)] for curves in per_seed.values()]
+            t = list(range(1, len(seed_curves[0]) + 1))
+            mean = [statistics.mean(col) for col in zip(*seed_curves)]
+            sem = [statistics.stdev(col) / math.sqrt(len(col)) if len(col) > 1 else 0.0 for col in zip(*seed_curves)]
+            ax.errorbar(t, mean, yerr=sem, color=colors[lab], marker="o", markersize=5, linewidth=2, capsize=3,
+                        label=f"{lab} (adaptive, pooled)")
+            if "fixed" in arm:
+                fixed_curves = [
+                    [v * 100 for v in r["id"]["by_depth"][k]["step_accuracy"]]
+                    for r in arm["fixed"].values()
+                    if k in r["id"]["by_depth"] and r["id"]["by_depth"][k].get("step_accuracy")
+                ]
+                if fixed_curves:
+                    ax.plot(t, [statistics.mean(c) for c in zip(*fixed_curves)], color=colors[lab], linestyle=":",
+                            linewidth=1.4)
+        if chance is not None:
+            ax.axhline(chance, color=muted, linewidth=0.8, linestyle="--")
+        ax.set_xlabel("recurrent step t (readout of step t's own logits)")
+        ax.set_ylabel("ID accuracy (%)")
+        ax.set_ylim(0, 105)
+        ax.set_title(f"Per-step readout accuracy, k={k} hops", fontweight="bold", color=ink, loc="left")
+        ax.grid(color=grid, linewidth=0.8)
+        ax.set_axisbelow(True)
+        ax.set_facecolor("#fcfcfb")
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+    axes[0][0].legend(frameon=False, fontsize=7.5, loc="upper left")
+    chance_note = f"dashed = chance ({chance:.1f}%); " if chance is not None else ""
+    axes[0][-1].text(0.99, 0.02, f"dotted = fixed T=6 of same arm; {chance_note}bars = ±1 SEM across seeds",
+                     transform=axes[0][-1].transAxes, ha="right", va="bottom", fontsize=7, color=muted)
+    if title:
+        fig.suptitle(title, fontweight="bold", color=ink, x=0.01, ha="left")
+    plt.tight_layout()
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(out_png, bbox_inches="tight", facecolor=fig.get_facecolor())
+    plt.close(fig)
+    print(f"Saved readout plot to {out_png}")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--arm", action="append", required=True, help="LABEL=path/to/results.json (repeatable, ordered)")
@@ -348,6 +486,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                    help="Add a paired per-seed delta table NEW − REF (repeatable)")
     p.add_argument("--out-md", type=Path)
     p.add_argument("--out-png", type=Path)
+    p.add_argument("--out-readout-png", type=Path, help="Per-step readout accuracy figure (needs step_accuracy logs)")
     p.add_argument("--title", default="")
     args = p.parse_args(argv)
 
@@ -358,6 +497,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     parts = ["## Summary (mean ± SD over seeds)", "", summary_table(arms), "",
              "## Per-depth ID accuracy (mean E[T|k] in parentheses), mean over seeds", "", depth_table(arms)]
+    if any(has_readout(a) for a in arms.values()):
+        parts += ["", "## Final-step readout accuracy by depth (diagnostic, mean ± SD over seeds)", "",
+                  "Accuracy of the last recurrent step's own logits, ignoring the halting distribution. "
+                  "Only arms whose JSON logs `step_accuracy` are shown.", "", readout_table(arms)]
     for ref, new in args.paired:
         parts += ["", f"## Paired deltas: {new} vs {ref}", "", paired_table(arms, ref, new)]
     parts += ["", "## Per-seed ID accuracy (ρ)", "", per_seed_table(arms), ""]
@@ -369,6 +512,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(md)
     if args.out_png:
         plot(arms, args.out_png, args.title)
+    if args.out_readout_png:
+        plot_readout(arms, args.out_readout_png, args.title)
     return 0
 
 

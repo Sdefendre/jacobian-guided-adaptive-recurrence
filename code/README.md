@@ -39,6 +39,16 @@ By default the KL-to-geometric-prior penalty is applied at full `--kl-beta` from
 
 With both at 0 (the default), training is bit-for-bit identical to the code before these flags existed. When `--output-json out.json` is given, a reproducibility sidecar `out.meta.json` (CLI args, git commit, torch/python versions, device, wall time) is also written, and every result row carries a per-epoch `train_log` (effective `kl_beta`, task/KL loss, mean training steps).
 
+### Task objective / deep supervision (Tier 1)
+
+`--task-loss` selects the task term for halting modes (`fixed` always keeps its last-step CE):
+
+- `halt` (default): `Σ_t p_t·CE_t`, the PonderNet expected loss. This is unchanged and bit-identical to earlier runs.
+- `uniform`: `mean_t CE_t`, uniform deep supervision. In this mode the halting gate is trained only by the KL term.
+- `mix`: `Σ_t p_t·CE_t + w·mean_t CE_t`, with `w = --uniform-weight` (default 1.0).
+
+Every run also logs `step_accuracy`: the accuracy of each recurrent step's own readout, overall and per depth. It is an eval-only diagnostic that ignores the halting distribution. `compare_tier1_arms.py` turns it into final-step readout tables, paired deltas, and (with `--out-readout-png`) per-step readout curves.
+
 Compare several runs of the same configuration (summary, per-depth table, paired per-seed deltas, and a 2×2 figure):
 
 ```bash

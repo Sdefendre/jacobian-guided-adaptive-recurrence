@@ -177,6 +177,8 @@ def run_single_experiment(
     device_str: str,
     kl_warmup_epochs: float = 0.0,
     kl_warmup_delay_epochs: float = 0.0,
+    task_loss: str = "halt",
+    uniform_weight: float = 1.0,
 ) -> Dict[str, object]:
     """Train and evaluate one (task, mode, seed) configuration."""
     import torch
@@ -207,6 +209,8 @@ def run_single_experiment(
         kl_beta=kl_beta,
         prior_lambda=prior_lambda,
         pool="last" if task == "pointer_chase" else "mean",
+        task_loss=task_loss,  # type: ignore[arg-type]
+        uniform_weight=uniform_weight,
     )
     model = JGARTransformer(cfg).to(device)
     param_count = sum(p.numel() for p in model.parameters())
@@ -232,7 +236,7 @@ def run_single_experiment(
     train_log: List[Dict[str, float]] = []
     for epoch in range(epochs):
         perm = torch.randperm(n_train)
-        epoch_sums = {"task_loss": 0.0, "kl_loss": 0.0, "mean_steps": 0.0}
+        epoch_sums = {"task_loss": 0.0, "halt_task_loss": 0.0, "uniform_task_loss": 0.0, "kl_loss": 0.0, "mean_steps": 0.0}
         epoch_batches = 0
         beta_first = beta_last = cfg.kl_beta
         for start in range(0, n_train, batch_size):
@@ -275,6 +279,9 @@ def run_single_experiment(
         total = 0
         expected_steps_all: List[float] = []
         correct_flags: List[int] = []
+        # Diagnostic only: correctness of each recurrent step's own readout (argmax of step_logits[:, t]),
+        # independent of the halting distribution. Does not affect the headline accuracy.
+        step_flags: List[List[int]] = []
         delta_means: List[List[float]] = []
         kappa_means: List[List[float]] = []
 
@@ -292,6 +299,8 @@ def run_single_experiment(
                 correct += int(matches.sum().item())
                 total += int(by.numel())
                 correct_flags.extend(matches.int().cpu().tolist())
+                step_match = out.step_logits.detach().argmax(dim=-1) == by.unsqueeze(1)  # (B, T)
+                step_flags.extend(step_match.int().cpu().tolist())
                 expected_steps_all.extend(out.expected_steps.detach().cpu().tolist())
                 delta_means.append([d.mean().item() for d in out.diagnostics["delta"]])
                 kappa_means.append([k.mean().item() for k in out.diagnostics["kappa"]])
@@ -305,6 +314,11 @@ def run_single_experiment(
                 "count": float(len(idxs)),
                 "accuracy": sum(correct_flags[i] for i in idxs) / max(1, len(idxs)),
                 "mean_steps": sum(expected_steps_all[i] for i in idxs) / max(1, len(idxs)),
+                "step_accuracy": [
+                    sum(step_flags[i][t] for i in idxs) / max(1, len(idxs)) for t in range(len(step_flags[0]))
+                ]
+                if step_flags
+                else [],
             }
 
         # Average per-step trajectory across batches
@@ -317,6 +331,11 @@ def run_single_experiment(
             "depth_spearman": spearman_rank_corr(expected_steps_all, [float(d) for d in depths_all]),
             "eval_ms_per_example": elapsed_ms / max(1, total),
             "by_depth": by_depth,
+            "step_accuracy": [
+                sum(f[t] for f in step_flags) / max(1, len(step_flags)) for t in range(len(step_flags[0]))
+            ]
+            if step_flags
+            else [],
             "trajectory_delta": avg_delta,
             "trajectory_kappa": avg_kappa,
         }
@@ -332,6 +351,7 @@ def run_single_experiment(
         "params": param_count,
         "train_seconds": round(train_seconds, 3),
         "config": asdict(cfg),
+        "task_loss": {"type": task_loss, "uniform_weight": uniform_weight, "applies_to_fixed": False},
         "kl_schedule": {
             "kl_beta_final": cfg.kl_beta,
             "kl_warmup_epochs": kl_warmup_epochs,
@@ -415,6 +435,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Hold the KL/compute penalty at exactly 0 for this many epochs before the ramp "
         "(pretrain-then-halt). 0 (default) = no delay.",
     )
+    p.add_argument(
+        "--task-loss",
+        default="halt",
+        choices=("halt", "uniform", "mix"),
+        help="Task objective for halting modes (fixed always uses last-step CE): 'halt' = sum_t p_t CE_t "
+        "(PonderNet, default); 'uniform' = mean_t CE_t (deep supervision); 'mix' = halt + w * uniform.",
+    )
+    p.add_argument("--uniform-weight", type=float, default=1.0, help="w for --task-loss mix.")
     p.add_argument("--device", default="auto", choices=("auto", "cpu", "cuda", "mps"))
     p.add_argument("--output-json", default="", help="Optional path to save full JSON logs & trajectories.")
     return p.parse_args(argv)
@@ -500,6 +528,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 device_str=args.device,
                 kl_warmup_epochs=args.kl_warmup_epochs,
                 kl_warmup_delay_epochs=args.kl_warmup_delay_epochs,
+                task_loss=args.task_loss,
+                uniform_weight=args.uniform_weight,
             )
             results.append(res)
             print(

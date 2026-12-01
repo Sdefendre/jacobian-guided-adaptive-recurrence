@@ -243,6 +243,51 @@ class TestPyTorchJGAR(unittest.TestCase):
         self.assertTrue(res["kl_schedule"]["enabled"])
 
 
+    def test_task_loss_objectives(self):
+        import torch.nn.functional as F
+
+        torch.manual_seed(0)
+        base = dict(vocab_size=6, num_classes=3, d_model=16, n_heads=2, d_ff=32, max_seq_len=5, max_steps=3, kl_beta=0.0)
+        tokens = torch.randint(0, 6, (4, 5))
+        targets = torch.randint(0, 3, (4,))
+        for mode in ("pondernet", "jgar_dir", "fixed"):
+            losses = {}
+            for obj in ("halt", "uniform", "mix"):
+                torch.manual_seed(1)
+                cfg = JGARConfig(mode=mode, task_loss=obj, uniform_weight=0.5, **base)
+                out = JGARTransformer(cfg)(tokens)
+                losses[obj] = compute_jgar_loss(out, targets, cfg)
+                ce = F.cross_entropy(
+                    out.step_logits.reshape(-1, 3), targets.unsqueeze(1).expand(4, 3).reshape(-1), reduction="none"
+                ).view(4, 3)
+                halt = (out.halting_probs * ce).sum(1).mean()
+                uni = ce.mean()
+                self.assertTrue(torch.allclose(losses[obj]["halt_task_loss"], halt))
+                self.assertTrue(torch.allclose(losses[obj]["uniform_task_loss"], uni))
+                if mode == "fixed" or obj == "halt":
+                    expected = halt
+                elif obj == "uniform":
+                    expected = uni
+                else:
+                    expected = halt + 0.5 * uni
+                self.assertTrue(torch.allclose(losses[obj]["task_loss"], expected), (mode, obj))
+            if mode == "fixed":  # fixed ignores the task-loss flag
+                self.assertTrue(torch.allclose(losses["halt"]["loss"], losses["uniform"]["loss"]))
+
+    def test_tier1_step_accuracy_diagnostic(self):
+        res = run_single_experiment(
+            task="pointer_chase", mode="pondernet", seed=0, epochs=1, train_size=16, eval_size=8, batch_size=8,
+            lr=1e-3, d_model=16, n_heads=2, max_steps=3, ood_max_steps=4, probe_cadence=1, hutchinson_probes=1,
+            detach_diagnostics=True, kl_beta=0.05, prior_lambda=0.35, device_str="cpu", task_loss="mix",
+        )
+        self.assertEqual(len(res["id"]["step_accuracy"]), 3)
+        self.assertEqual(len(res["ood"]["step_accuracy"]), 4)
+        for d in res["id"]["by_depth"].values():
+            self.assertEqual(len(d["step_accuracy"]), 3)
+        self.assertEqual(res["task_loss"]["type"], "mix")
+        self.assertIn("uniform_task_loss", res["train_log"][0])
+
+
 class TestKLWarmupSchedule(unittest.TestCase):
     def test_default_is_constant(self):
         for step in (0, 5, 1000):
@@ -289,6 +334,40 @@ class TestCompareTier1Arms(unittest.TestCase):
         # k=3 present in only one seed -> no interval; k=4 present in both seeds -> interval.
         self.assertIn("| — |", paired)
         self.assertIn("+20.0 ± 0.0 (2/2) |", paired)
+
+    def test_readout_tables_with_and_without_step_accuracy(self):
+        from scripts.compare_tier1_arms import paired_table, readout_table
+
+        def row(seed, acc, readout):
+            by_depth = {
+                str(k): {"count": 1.0, "accuracy": acc, "mean_steps": 2.0, **({"step_accuracy": [0.1, readout]} if readout is not None else {})}
+                for k in (1, 2, 3, 4)
+            }
+            split = {"accuracy": acc, "mean_steps": 2.0, "depth_spearman": 0.0, "by_depth": by_depth}
+            return {"mode": "pondernet", "seed": seed, "train_seconds": 1.0, "id": split, "ood": dict(split)}
+
+        old = {"pondernet": {0: row(0, 0.5, None), 1: row(1, 0.5, None)}}
+        base = {"pondernet": {0: row(0, 0.5, 0.30), 1: row(1, 0.5, 0.40)}}
+        new = {"pondernet": {0: row(0, 0.6, 0.50), 1: row(1, 0.6, 0.60)}}
+        arms = {"old": old, "base": base, "new": new}
+        table = readout_table(arms)
+        self.assertNotIn("| old |", table)  # arms without step_accuracy are omitted
+        self.assertIn("| `pondernet` | base | 35.0 ± 7.1 |", table)
+        paired = paired_table(arms, "base", "new")
+        self.assertIn("Final-step readout accuracy", paired)
+        self.assertIn("+20.0 ± 0.0 (2/2)", paired)
+        self.assertNotIn("Final-step readout", paired_table(arms, "old", "new"))
+
+    def test_chance_accuracy_from_config(self):
+        from scripts.compare_tier1_arms import chance_accuracy
+
+        def arm(n):
+            return {"pondernet": {0: {"config": {"num_classes": n}}}}
+
+        self.assertAlmostEqual(chance_accuracy({"a": arm(8)}), 12.5)
+        self.assertAlmostEqual(chance_accuracy({"a": arm(2), "b": arm(2)}), 50.0)
+        self.assertIsNone(chance_accuracy({"a": arm(2), "b": arm(8)}))
+        self.assertIsNone(chance_accuracy({"a": {"pondernet": {0: {}}}}))
 
 if __name__ == "__main__":
     unittest.main()
