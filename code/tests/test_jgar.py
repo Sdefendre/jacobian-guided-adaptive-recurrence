@@ -384,5 +384,24 @@ class TestCompareTier1Arms(unittest.TestCase):
         self.assertIn("| `pondernet` | 1/2 | 0/2 |", table)
         self.assertIn("| **adaptive total** | **1/2** | **0/2** |", table)
 
+    def test_load_arm_spec_merges_seed_split_files(self):
+        import json as _json
+        import tempfile
+        from pathlib import Path as _Path
+
+        from scripts.compare_tier1_arms import load_arm_spec
+
+        with tempfile.TemporaryDirectory() as d:
+            a, b, c = (_Path(d) / n for n in ("a.json", "b.json", "c.json"))
+            a.write_text(_json.dumps([{"mode": "fixed", "seed": 0}, {"mode": "jgar_fd", "seed": 0}]))
+            b.write_text(_json.dumps([{"mode": "fixed", "seed": 6}, {"mode": "fixed", "seed": 5}]))
+            c.write_text(_json.dumps([{"mode": "fixed", "seed": 5}]))
+            arm = load_arm_spec(f"{a}+{b}")
+            self.assertEqual(list(arm["fixed"]), [0, 5, 6])
+            self.assertEqual(list(arm["jgar_fd"]), [0])
+            self.assertEqual(list(load_arm_spec(str(a))["fixed"]), [0])  # single path unchanged
+            with self.assertRaises(ValueError):
+                load_arm_spec(f"{b}+{c}")  # duplicate (fixed, 5)
+
 if __name__ == "__main__":
     unittest.main()

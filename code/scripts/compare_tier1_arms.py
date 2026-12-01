@@ -102,6 +102,23 @@ def load_arm(path: Path) -> Rows:
     return out
 
 
+def load_arm_spec(spec: str) -> Rows:
+    """Load one arm from ``path`` or from seed-split files joined with '+' (``a.json+b.json``).
+
+    Rows are merged by (mode, seed); a duplicate (mode, seed) across files is an error, so a
+    seed can never be silently counted twice or overwritten.
+    """
+    merged: Rows = {}
+    for part in spec.split("+"):
+        for mode, rows in load_arm(Path(part)).items():
+            dest = merged.setdefault(mode, {})
+            for seed, row in rows.items():
+                if seed in dest:
+                    raise ValueError(f"duplicate (mode={mode}, seed={seed}) when merging {spec!r}")
+                dest[seed] = row
+    return {m: dict(sorted(r.items())) for m, r in merged.items()}
+
+
 def ms(vals: Sequence[float], scale: float = 1.0, dec: int = 1) -> str:
     v = [x * scale for x in vals]
     if not v:
@@ -503,7 +520,7 @@ def plot_readout(arms: Dict[str, Rows], out_png: Path, title: str, depths: Seque
 
 def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--arm", action="append", required=True, help="LABEL=path/to/results.json (repeatable, ordered)")
+    p.add_argument("--arm", action="append", required=True, help="LABEL=path/to/results.json, or LABEL=a.json+b.json to merge seed-split files (repeatable, ordered)")
     p.add_argument("--paired", nargs=2, action="append", default=[], metavar=("REF", "NEW"),
                    help="Add a paired per-seed delta table NEW − REF (repeatable)")
     p.add_argument("--out-md", type=Path)
@@ -517,7 +534,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     arms: Dict[str, Rows] = {}
     for spec in args.arm:
         label, _, path = spec.rpartition("=")  # labels may contain "="
-        arms[label] = load_arm(Path(path))
+        arms[label] = load_arm_spec(path)
 
     parts = ["## Summary (mean ± SD over seeds)", "", summary_table(arms), "",
              "## Per-depth ID accuracy (mean E[T|k] in parentheses), mean over seeds", "", depth_table(arms)]
