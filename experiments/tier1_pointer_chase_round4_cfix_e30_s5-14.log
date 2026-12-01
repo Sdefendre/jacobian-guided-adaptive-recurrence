@@ -1,0 +1,19 @@
+[pointer_chase | fixed         | seed=5] ID= 82.5% OOD= 34.0% steps=6.00 rho=+0.000 (25.242s)
+[pointer_chase | fixed         | seed=6] ID= 84.2% OOD= 30.3% steps=6.00 rho=+0.000 (28.033s)
+[pointer_chase | fixed         | seed=7] ID= 66.0% OOD= 29.5% steps=6.00 rho=+0.000 (23.495s)
+[pointer_chase | fixed         | seed=8] ID= 81.8% OOD= 26.5% steps=6.00 rho=+0.000 (22.925s)
+[pointer_chase | fixed         | seed=9] ID= 99.7% OOD= 30.0% steps=6.00 rho=+0.000 (23.836s)
+[pointer_chase | fixed         | seed=10] ID= 48.5% OOD= 31.8% steps=6.00 rho=+0.000 (22.572s)
+[pointer_chase | fixed         | seed=11] ID= 61.2% OOD= 35.3% steps=6.00 rho=+0.000 (24.802s)
+[pointer_chase | fixed         | seed=12] ID= 67.0% OOD= 29.8% steps=6.00 rho=+0.000 (22.653s)
+[pointer_chase | fixed         | seed=13] ID= 66.2% OOD= 30.8% steps=6.00 rho=+0.000 (29.582s)
+[pointer_chase | fixed         | seed=14] ID= 99.5% OOD= 25.5% steps=6.00 rho=+0.000 (25.289s)
+
+### Markdown Summary (paste into Experiment Report Issue)
+
+| Mode | Params | ID Acc (%) | OOD Acc (%) | Mean Steps (ID) | Depth Spearman ρ (ID) | Eval ms / ex |
+|---|---:|---:|---:|---:|---:|---:|
+| `fixed` | 42,377 | 75.7 ± 16.7 | 30.4 ± 3.0 | 6.00 ± 0.00 | 0.000 ± 0.000 | 0.10 ± 0.01 |
+
+Saved full JSON results & trajectories to experiments/tier1_pointer_chase_round4_cfix_e30_s5-14.json
+Saved run metadata to experiments/tier1_pointer_chase_round4_cfix_e30_s5-14.meta.json
