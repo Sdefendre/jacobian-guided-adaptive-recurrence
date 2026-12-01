@@ -369,5 +369,20 @@ class TestCompareTier1Arms(unittest.TestCase):
         self.assertIsNone(chance_accuracy({"a": arm(2), "b": arm(8)}))
         self.assertIsNone(chance_accuracy({"a": {"pondernet": {0: {}}}}))
 
+    def test_grok_table_counts(self):
+        from scripts.compare_tier1_arms import grok_table
+
+        def r(acc):
+            return {"id": {"accuracy": acc}}
+
+        arms = {
+            "a": {"fixed": {0: r(0.9), 1: r(0.5)}, "pondernet": {0: r(0.85), 1: r(0.84)}},
+            "b": {"fixed": {0: r(0.99), 1: r(0.95)}, "pondernet": {0: r(0.2), 1: r(0.3)}},
+        }
+        table = grok_table(arms, 0.85)
+        self.assertIn("| `fixed` | 1/2 | 2/2 |", table)
+        self.assertIn("| `pondernet` | 1/2 | 0/2 |", table)
+        self.assertIn("| **adaptive total** | **1/2** | **0/2** |", table)
+
 if __name__ == "__main__":
     unittest.main()

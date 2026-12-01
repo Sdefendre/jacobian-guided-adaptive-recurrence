@@ -285,6 +285,28 @@ def paired_table(arms: Dict[str, Rows], ref: str, new: str) -> str:
     return "\n".join(lines)
 
 
+def grok_table(arms: Dict[str, Rows], threshold: float) -> str:
+    """Count runs whose ID accuracy reaches ``threshold`` (a fraction), per mode and arm."""
+    labels = list(arms)
+    lines = [
+        "| Mode | " + " | ".join(labels) + " |",
+        "|---|" + "---:|" * len(labels),
+    ]
+    totals = {lab: [0, 0] for lab in labels}
+    for mode in modes_of(arms):
+        cells = []
+        for lab in labels:
+            rows = arms[lab].get(mode, {})
+            hit = sum(1 for r in rows.values() if float(r["id"]["accuracy"]) >= threshold)
+            cells.append(f"{hit}/{len(rows)}" if rows else "—")
+            if mode != "fixed":
+                totals[lab][0] += hit
+                totals[lab][1] += len(rows)
+        lines.append(f"| `{mode}` | " + " | ".join(cells) + " |")
+    lines.append("| **adaptive total** | " + " | ".join(f"**{h}/{n}**" for h, n in totals.values()) + " |")
+    return "\n".join(lines)
+
+
 def per_seed_table(arms: Dict[str, Rows]) -> str:
     lines = ["| Mode | Arm | per-seed ID Acc % (ρ) |", "|---|---|---|"]
     for mode in modes_of(arms):
@@ -488,6 +510,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--out-png", type=Path)
     p.add_argument("--out-readout-png", type=Path, help="Per-step readout accuracy figure (needs step_accuracy logs)")
     p.add_argument("--title", default="")
+    p.add_argument("--grok-threshold", type=float, default=None,
+                   help="If set (fraction, e.g. 0.85), add a table counting runs with ID accuracy >= threshold")
     args = p.parse_args(argv)
 
     arms: Dict[str, Rows] = {}
@@ -503,6 +527,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                   "Only arms whose JSON logs `step_accuracy` are shown.", "", readout_table(arms)]
     for ref, new in args.paired:
         parts += ["", f"## Paired deltas: {new} vs {ref}", "", paired_table(arms, ref, new)]
+    if args.grok_threshold is not None:
+        parts += ["", f"## Runs reaching ID accuracy ≥ {args.grok_threshold * 100:.0f}% (grokked; below = stalled)", "",
+                  grok_table(arms, args.grok_threshold)]
     parts += ["", "## Per-seed ID accuracy (ρ)", "", per_seed_table(arms), ""]
     md = "\n".join(parts)
     if args.out_md:
