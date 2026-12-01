@@ -51,6 +51,7 @@ ALL_MODES = (
 def run_maze_experiment(
     mode: str,
     seed: int,
+    controller_type: str = "concat",
     grid_size: int = 9,
     id_min_path: int = 2,
     id_max_path: int = 10,
@@ -90,6 +91,7 @@ def run_maze_experiment(
         d_ff=2 * d_model,
         max_steps=max_steps,
         mode=mode,  # type: ignore[arg-type]
+        controller_type=controller_type,  # type: ignore[arg-type]
         probe_cadence=probe_cadence,
         hutchinson_probes=hutchinson_probes,
         detach_diagnostics=detach_diagnostics,
@@ -149,6 +151,7 @@ def run_maze_experiment(
         expected_steps_all: List[float] = []
         delta_means: List[List[float]] = []
         kappa_means: List[List[float]] = []
+        rayleigh_means: List[List[float]] = []
 
         t0 = time.perf_counter()
         with torch.no_grad():
@@ -166,12 +169,14 @@ def run_maze_experiment(
                 expected_steps_all.extend(out.expected_steps.detach().cpu().tolist())
                 delta_means.append([d.mean().item() for d in out.diagnostics["delta"]])
                 kappa_means.append([k.mean().item() for k in out.diagnostics["kappa"]])
+                rayleigh_means.append([rq.mean().item() for rq in out.diagnostics["rayleigh"]])
         if device.type == "cuda":
             torch.cuda.synchronize()
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
         avg_delta = [sum(col) / len(col) for col in zip(*delta_means)] if delta_means else []
         avg_kappa = [sum(col) / len(col) for col in zip(*kappa_means)] if kappa_means else []
+        avg_rayleigh = [sum(col) / len(col) for col in zip(*rayleigh_means)] if rayleigh_means else []
 
         return {
             "exact_match": exact_matches / max(1, total),
@@ -181,13 +186,14 @@ def run_maze_experiment(
             "eval_ms_per_example": elapsed_ms / max(1, total),
             "trajectory_delta": avg_delta,
             "trajectory_kappa": avg_kappa,
+            "trajectory_rayleigh": avg_rayleigh,
         }
 
     id_metrics = evaluate(id_x, id_y, id_depths, eval_steps=max_steps)
     ood_metrics = evaluate(ood_x, ood_y, ood_depths, eval_steps=ood_max_steps)
 
     sample_wavefront = None
-    if save_sample_wavefront and seed == 0 and mode in ("jgar_dir", "jgar_fd", "jgar_full"):
+    if save_sample_wavefront and seed == 0 and mode in ("jgar_dir", "jgar_fd", "jgar_full", "jgar_v2_dir", "jgar_v2_fd"):
         # Record per-cell sensitivity wavefront on one hard OOD maze for visualization
         model.eval()
         sample_idx = max(range(len(ood_depths)), key=lambda i: ood_depths[i])
@@ -253,6 +259,7 @@ def format_maze_markdown(results: List[Dict[str, object]]) -> str:
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Run Tier 2 Grid Maze JGAR benchmarks.")
     p.add_argument("--modes", default="fixed,pondernet,residual_only,random_probe,jgar_dir,jgar_fd")
+    p.add_argument("--controller-type", default="concat", choices=("concat", "diag_only", "gated"))
     p.add_argument("--seeds", default="0,1,2")
     p.add_argument("--grid-size", type=int, default=9)
     p.add_argument("--id-min-path", type=int, default=2)
@@ -289,6 +296,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             res = run_maze_experiment(
                 mode=mode,
                 seed=seed,
+                controller_type=args.controller_type,
                 grid_size=args.grid_size,
                 id_min_path=args.id_min_path,
                 id_max_path=args.id_max_path,

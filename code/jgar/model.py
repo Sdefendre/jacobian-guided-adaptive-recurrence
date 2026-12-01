@@ -26,6 +26,8 @@ from .probes import (
     directional_contraction_jvp,
     finite_difference_jvp,
     hutchinson_frobenius_jvp,
+    residual_jacobian_fd,
+    residual_jacobian_jvp,
 )
 
 ControllerMode = Literal[
@@ -33,11 +35,15 @@ ControllerMode = Literal[
     "jgar_hutch",
     "jgar_full",
     "jgar_fd",
+    "jgar_v2_dir",
+    "jgar_v2_fd",
     "residual_only",
     "random_probe",
     "pondernet",
     "fixed",
 ]
+
+ControllerType = Literal["concat", "diag_only", "gated"]
 
 
 @dataclass
@@ -50,6 +56,7 @@ class JGARConfig:
     max_seq_len: int = 128
     max_steps: int = 16
     mode: ControllerMode = "jgar_dir"
+    controller_type: ControllerType = "concat"
     probe_cadence: int = 1
     hutchinson_probes: int = 1
     detach_diagnostics: bool = True
@@ -123,20 +130,68 @@ class RecurrentTransformerBlock(nn.Module):
 
 
 class HaltingController(nn.Module):
-    """Lightweight MLP mapping pooled state + diagnostic vector to lambda^(t)."""
+    """Lightweight MLP mapping state and/or diagnostics to halting probability lambda^(t).
 
-    def __init__(self, d_model: int, diag_dim: int):
+    Supports three fusion architectures:
+      - "concat"    : v0.1 baseline concatenating [pooled_h, diag]
+      - "diag_only" : v0.2 pure-diagnostic gate g_phi(diag) (no hidden state h!)
+                      to isolate standalone predictive power of (delta, kappa_G, rho_G)
+      - "gated"     : v0.2 balanced dual-branch fusion: logit(h) + logit(LayerNorm(diag))
+                      preventing 128-256 hidden dims from drowning out 5 scalar diagnostics
+    """
+
+    def __init__(self, d_model: int, diag_dim: int, controller_type: ControllerType = "concat"):
         super().__init__()
+        self.controller_type = controller_type
+        self.diag_dim = diag_dim
         hidden = max(32, d_model // 2)
-        self.net = nn.Sequential(
-            nn.Linear(d_model + diag_dim, hidden),
-            nn.GELU(),
-            nn.Linear(hidden, 1),
-        )
-        # Initialize bias slightly negative so the model does not collapse to t=1
-        nn.init.constant_(self.net[-1].bias, -1.5)
+
+        if controller_type == "diag_only":
+            in_dim = max(1, diag_dim)
+            self.net = nn.Sequential(
+                nn.LayerNorm(in_dim),
+                nn.Linear(in_dim, 32),
+                nn.GELU(),
+                nn.Linear(32, 1),
+            )
+            nn.init.constant_(self.net[-1].bias, -1.5)
+        elif controller_type == "gated":
+            self.state_branch = nn.Sequential(
+                nn.Linear(d_model, hidden),
+                nn.GELU(),
+                nn.Linear(hidden, 1),
+            )
+            nn.init.constant_(self.state_branch[-1].bias, -1.5)
+            if diag_dim > 0:
+                self.diag_branch = nn.Sequential(
+                    nn.LayerNorm(diag_dim),
+                    nn.Linear(diag_dim, 32),
+                    nn.GELU(),
+                    nn.Linear(32, 1),
+                )
+                nn.init.zeros_(self.diag_branch[-1].bias)
+            else:
+                self.diag_branch = None
+            # Keep alias for any init callers inspecting controller.net[-1].bias
+            self.net = self.state_branch
+        else:
+            self.net = nn.Sequential(
+                nn.Linear(d_model + diag_dim, hidden),
+                nn.GELU(),
+                nn.Linear(hidden, 1),
+            )
+            nn.init.constant_(self.net[-1].bias, -1.5)
 
     def forward(self, pooled_h: Tensor, diag: Optional[Tensor] = None) -> Tensor:
+        if self.controller_type == "diag_only":
+            if diag is None:
+                raise ValueError("diag_only controller requires non-None diagnostic tensor")
+            return torch.sigmoid(self.net(diag)).squeeze(-1)
+        if self.controller_type == "gated":
+            logit = self.state_branch(pooled_h)
+            if self.diag_branch is not None and diag is not None:
+                logit = logit + self.diag_branch(diag)
+            return torch.sigmoid(logit).squeeze(-1)
         inp = pooled_h if diag is None else torch.cat([pooled_h, diag], dim=-1)
         return torch.sigmoid(self.net(inp)).squeeze(-1)
 
@@ -161,7 +216,8 @@ class JGARTransformer(nn.Module):
         )
 
         diag_dim = 0 if cfg.mode in ("pondernet", "fixed") else self.DIAG_DIM
-        self.controller = HaltingController(cfg.d_model, diag_dim)
+        ctrl_type: ControllerType = "concat" if cfg.mode in ("pondernet", "fixed") else cfg.controller_type
+        self.controller = HaltingController(cfg.d_model, diag_dim, controller_type=ctrl_type)
         self.coda_norm = nn.LayerNorm(cfg.d_model)
         self.coda_head = nn.Linear(cfg.d_model, cfg.num_classes)
 
@@ -184,6 +240,7 @@ class JGARTransformer(nn.Module):
         prev_log_delta = torch.zeros(bsz, device=device)
         cached_kappa = torch.ones(bsz, device=device)
         cached_nu = torch.ones(bsz, device=device)
+        cached_rayleigh = torch.zeros(bsz, device=device)
 
         step_logits_list: List[Tensor] = []
         halt_probs_list: List[Tensor] = []
@@ -191,6 +248,7 @@ class JGARTransformer(nn.Module):
             "delta": [],
             "kappa": [],
             "nu_f": [],
+            "rayleigh": [],
             "lambda": [],
         }
 
@@ -204,7 +262,26 @@ class JGARTransformer(nn.Module):
 
             should_probe = (t % max(1, self.cfg.probe_cadence)) == 0
             if should_probe:
-                if self.cfg.mode in ("jgar_dir", "jgar_full"):
+                if self.cfg.mode == "jgar_v2_dir":
+                    cached_kappa, cached_rayleigh = residual_jacobian_jvp(
+                        step_fn,
+                        h,
+                        delta_h,
+                        detach_inputs=self.cfg.detach_diagnostics,
+                        per_token=False,
+                        eps=eps,
+                    )
+                elif self.cfg.mode == "jgar_v2_fd":
+                    cached_kappa, cached_rayleigh = residual_jacobian_fd(
+                        step_fn,
+                        h,
+                        h_next,
+                        delta_h,
+                        step_size=self.cfg.fd_step_size,
+                        per_token=False,
+                        eps=eps,
+                    )
+                elif self.cfg.mode in ("jgar_dir", "jgar_full"):
                     cached_kappa = directional_contraction_jvp(
                         step_fn,
                         h,
@@ -223,6 +300,7 @@ class JGARTransformer(nn.Module):
                     )
                 elif self.cfg.mode == "random_probe":
                     cached_kappa = torch.exp(torch.randn(bsz, device=device) * 0.25)
+                    cached_rayleigh = torch.randn(bsz, device=device) * 0.25
 
                 if self.cfg.mode in ("jgar_hutch", "jgar_full"):
                     cached_nu = hutchinson_frobenius_jvp(
@@ -242,16 +320,17 @@ class JGARTransformer(nn.Module):
             # Build 5D diagnostic vector (zero out unused channels for ablations)
             kappa_feat = (
                 torch.log(cached_kappa + eps)
-                if self.cfg.mode in ("jgar_dir", "jgar_full", "jgar_fd", "random_probe")
+                if self.cfg.mode in ("jgar_dir", "jgar_full", "jgar_fd", "jgar_v2_dir", "jgar_v2_fd", "random_probe")
                 else torch.zeros_like(log_delta)
             )
-            nu_feat = (
-                torch.log(cached_nu + eps)
-                if self.cfg.mode in ("jgar_hutch", "jgar_full", "random_probe")
-                else torch.zeros_like(log_delta)
-            )
+            if self.cfg.mode in ("jgar_v2_dir", "jgar_v2_fd"):
+                third_feat = torch.tanh(cached_rayleigh)
+            elif self.cfg.mode in ("jgar_hutch", "jgar_full", "random_probe"):
+                third_feat = torch.log(cached_nu + eps)
+            else:
+                third_feat = torch.zeros_like(log_delta)
             step_frac = torch.full_like(log_delta, float(t + 1) / float(t_max))
-            s_vec = torch.stack([log_delta, kappa_feat, nu_feat, accel, step_frac], dim=-1)
+            s_vec = torch.stack([log_delta, kappa_feat, third_feat, accel, step_frac], dim=-1)
             if self.cfg.detach_diagnostics:
                 s_vec = s_vec.detach()
 
@@ -274,6 +353,7 @@ class JGARTransformer(nn.Module):
             diag_trace["delta"].append(delta.detach())
             diag_trace["kappa"].append(cached_kappa.detach())
             diag_trace["nu_f"].append(cached_nu.detach())
+            diag_trace["rayleigh"].append(cached_rayleigh.detach())
             diag_trace["lambda"].append(lam.detach())
 
             h = h_next

@@ -144,6 +144,7 @@ def run_lm_experiment(
     vocab_size: int,
     tokenizer: Optional[object],
     dataset_name: str = "wikitext2",
+    controller_type: str = "concat",
     d_model: int = 256,
     n_heads: int = 8,
     d_ff: int = 1024,
@@ -175,6 +176,7 @@ def run_lm_experiment(
         n_recurrent_layers=n_recurrent_layers,
         max_steps=max_steps,
         mode=mode,  # type: ignore[arg-type]
+        controller_type=controller_type,  # type: ignore[arg-type]
         probe_cadence=probe_cadence,
         detach_diagnostics=detach_diagnostics,
         kl_beta=kl_beta,
@@ -222,6 +224,7 @@ def run_lm_experiment(
     all_mean_kappa: List[float] = []
     delta_traj: List[List[float]] = []
     kappa_traj: List[List[float]] = []
+    rayleigh_traj: List[List[float]] = []
     sample_heatmap: Optional[Dict[str, object]] = None
 
     if device.type == "cuda":
@@ -255,6 +258,7 @@ def run_lm_experiment(
 
             delta_traj.append([d.mean().item() for d in out.diagnostics["delta"]])
             kappa_traj.append([k.mean().item() for k in out.diagnostics["kappa"]])
+            rayleigh_traj.append([rq.mean().item() for rq in out.diagnostics["rayleigh"]])
 
             if sample_heatmap is None and b_idx == 0:
                 tok_ids = bx[0, :64].cpu().tolist()
@@ -290,6 +294,7 @@ def run_lm_experiment(
             "kappa_surprisal_spearman": round(spearman_rank_corr(all_mean_kappa, all_surprisal), 4),
             "trajectory_delta": [round(sum(col) / len(col), 4) for col in zip(*delta_traj)] if delta_traj else [],
             "trajectory_kappa": [round(sum(col) / len(col), 4) for col in zip(*kappa_traj)] if kappa_traj else [],
+            "trajectory_rayleigh": [round(sum(col) / len(col), 4) for col in zip(*rayleigh_traj)] if rayleigh_traj else [],
         },
         "sample_heatmap": sample_heatmap,
     }
@@ -327,6 +332,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--dataset", choices=("wikitext2", "tinystories", "synthetic"), default="wikitext2")
     p.add_argument("--tokenizer", choices=("gpt2", "byte"), default="gpt2")
     p.add_argument("--modes", default="fixed,pondernet,residual_only,random_probe,jgar_fd,jgar_dir")
+    p.add_argument("--controller-type", default="concat", choices=("concat", "diag_only", "gated"))
     p.add_argument("--seeds", default="0,1")
     p.add_argument("--d-model", type=int, default=256)
     p.add_argument("--n-heads", type=int, default=8)
@@ -374,6 +380,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 vocab_size=vocab_size,
                 tokenizer=tokenizer,
                 dataset_name=args.dataset,
+                controller_type=args.controller_type,
                 d_model=args.d_model,
                 n_heads=args.n_heads,
                 d_ff=args.d_ff,

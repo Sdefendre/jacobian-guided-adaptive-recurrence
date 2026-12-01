@@ -28,6 +28,8 @@ try:
         directional_contraction_jvp,
         finite_difference_jvp,
         hutchinson_frobenius_jvp,
+        residual_jacobian_fd,
+        residual_jacobian_jvp,
     )
 
     __all__ += [
@@ -47,6 +49,8 @@ try:
         "hutchinson_frobenius_jvp",
         "amortized_power_iteration_step",
         "finite_difference_jvp",
+        "residual_jacobian_jvp",
+        "residual_jacobian_fd",
     ]
 except ImportError:  # Allows importing pure-Python Tier 1 task generators without PyTorch
     pass

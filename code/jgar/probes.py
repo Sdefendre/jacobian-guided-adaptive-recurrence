@@ -162,3 +162,78 @@ def finite_difference_jvp(
         h_pert = step_fn(h.detach() + step_size * u_hat)
         approx_jvp = (h_pert - h_next.detach()) / step_size
         return approx_jvp.flatten(1).norm(dim=1)
+
+
+def residual_jacobian_jvp(
+    step_fn: Callable[[Tensor], Tensor],
+    h: Tensor,
+    delta_h: Tensor,
+    detach_inputs: bool = True,
+    per_token: bool = False,
+    eps: float = 1e-6,
+) -> Tuple[Tensor, Tensor]:
+    """v0.2 Identity-Free Residual-Operator Sensitivity (1-JVP).
+
+    For a residual block F(h) = h + G(h), J_F = I + J_G, so subtracting the unit
+    tangent u_hat from J_F u_hat isolates the pure update Jacobian J_G u_hat:
+      w_G      = JVP(F, h, u_hat) - u_hat  ==  J_G u_hat
+      kappa_G  = || w_G ||_2               (identity-free update sensitivity >= 0)
+      rho_G    = <u_hat, w_G>              (signed Rayleigh contraction: <0 damping, >0 expanding)
+
+    When per_token=True on 3D (B, L, d) tensors, normalizes each token tangent
+    independently along dim=-1 so causal models experience zero future leakage.
+
+    Returns:
+        (kappa_g, rayleigh_g), each of shape (B,) or (B, L) if per_token=True.
+    """
+    primal = h.detach() if detach_inputs else h
+    d_in = delta_h.detach() if detach_inputs else delta_h
+
+    if per_token and primal.ndim == 3:
+        u_hat = d_in / d_in.norm(dim=-1, keepdim=True).clamp_min(eps)
+        _, jvp_f = torch.func.jvp(step_fn, (primal,), (u_hat,))
+        w_g = jvp_f - u_hat
+        kappa_g = w_g.norm(dim=-1)
+        rayleigh_g = (u_hat * w_g).sum(dim=-1)
+        return kappa_g, rayleigh_g
+
+    u_hat = _normalize_batch(d_in, eps=eps)
+    _, jvp_f = torch.func.jvp(step_fn, (primal,), (u_hat,))
+    w_g = jvp_f - u_hat
+    kappa_g = w_g.flatten(1).norm(dim=1)
+    rayleigh_g = (u_hat.flatten(1) * w_g.flatten(1)).sum(dim=1)
+    return kappa_g, rayleigh_g
+
+
+def residual_jacobian_fd(
+    step_fn: Callable[[Tensor], Tensor],
+    h: Tensor,
+    h_next: Tensor,
+    delta_h: Tensor,
+    step_size: float = 1e-3,
+    per_token: bool = False,
+    eps: float = 1e-6,
+) -> Tuple[Tensor, Tensor]:
+    """v0.2 Hardware-Friendly Finite-Difference Residual-Operator Sensitivity.
+
+    Computes (kappa_G, rho_G) for J_G = J_F - I using a single perturbed forward
+    pass reusing h_next = F(h). Preserves strict causality when per_token=True.
+    """
+    with torch.no_grad():
+        d_det = delta_h.detach()
+        if per_token and h.ndim == 3:
+            u_hat = d_det / d_det.norm(dim=-1, keepdim=True).clamp_min(eps)
+            h_pert = step_fn(h.detach() + step_size * u_hat)
+            w_f = (h_pert - h_next.detach()) / step_size
+            w_g = w_f - u_hat
+            kappa_g = w_g.norm(dim=-1)
+            rayleigh_g = (u_hat * w_g).sum(dim=-1)
+            return kappa_g, rayleigh_g
+
+        u_hat = _normalize_batch(d_det, eps=eps)
+        h_pert = step_fn(h.detach() + step_size * u_hat)
+        w_f = (h_pert - h_next.detach()) / step_size
+        w_g = w_f - u_hat
+        kappa_g = w_g.flatten(1).norm(dim=1)
+        rayleigh_g = (u_hat.flatten(1) * w_g.flatten(1)).sum(dim=1)
+        return kappa_g, rayleigh_g
