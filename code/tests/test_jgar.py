@@ -335,5 +335,28 @@ class TestCompareTier1Arms(unittest.TestCase):
         self.assertIn("| — |", paired)
         self.assertIn("+20.0 ± 0.0 (2/2) |", paired)
 
+    def test_readout_tables_with_and_without_step_accuracy(self):
+        from scripts.compare_tier1_arms import paired_table, readout_table
+
+        def row(seed, acc, readout):
+            by_depth = {
+                str(k): {"count": 1.0, "accuracy": acc, "mean_steps": 2.0, **({"step_accuracy": [0.1, readout]} if readout is not None else {})}
+                for k in (1, 2, 3, 4)
+            }
+            split = {"accuracy": acc, "mean_steps": 2.0, "depth_spearman": 0.0, "by_depth": by_depth}
+            return {"mode": "pondernet", "seed": seed, "train_seconds": 1.0, "id": split, "ood": dict(split)}
+
+        old = {"pondernet": {0: row(0, 0.5, None), 1: row(1, 0.5, None)}}
+        base = {"pondernet": {0: row(0, 0.5, 0.30), 1: row(1, 0.5, 0.40)}}
+        new = {"pondernet": {0: row(0, 0.6, 0.50), 1: row(1, 0.6, 0.60)}}
+        arms = {"old": old, "base": base, "new": new}
+        table = readout_table(arms)
+        self.assertNotIn("| old |", table)  # arms without step_accuracy are omitted
+        self.assertIn("| `pondernet` | base | 35.0 ± 7.1 |", table)
+        paired = paired_table(arms, "base", "new")
+        self.assertIn("Final-step readout accuracy", paired)
+        self.assertIn("+20.0 ± 0.0 (2/2)", paired)
+        self.assertNotIn("Final-step readout", paired_table(arms, "old", "new"))
+
 if __name__ == "__main__":
     unittest.main()
