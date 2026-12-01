@@ -403,5 +403,61 @@ class TestCompareTier1Arms(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_arm_spec(f"{b}+{c}")  # duplicate (fixed, 5)
 
+
+class TestRound4Analysis(unittest.TestCase):
+    def test_paired_ci_and_verdict(self):
+        from scripts.analyze_tier1_round4 import paired_ci, verdict
+
+        m, hw, n = paired_ci([1.0, 2.0, 3.0])
+        self.assertAlmostEqual(m, 2.0)
+        self.assertAlmostEqual(hw, 4.302652729911275 * 1.0 / 3 ** 0.5, places=6)
+        self.assertEqual(n, 3)
+        self.assertEqual(verdict(2.0, 1.0, +1), "supported")
+        self.assertEqual(verdict(-2.0, 1.0, +1), "contradicted")
+        self.assertEqual(verdict(0.5, 1.0, +1), "not resolved")
+        self.assertEqual(verdict(-2.0, 1.0, -1), "supported")
+
+    def test_mcnemar_exact(self):
+        from scripts.analyze_tier1_round4 import mcnemar_exact
+
+        self.assertAlmostEqual(mcnemar_exact(3, 0), 0.25)
+        self.assertAlmostEqual(mcnemar_exact(0, 0), 1.0)
+        self.assertAlmostEqual(mcnemar_exact(5, 5), 1.0)
+        self.assertAlmostEqual(mcnemar_exact(6, 1), 2 * (1 + 7) / 128)
+
+    def test_required_n_matches_prereg(self):
+        from scripts.analyze_tier1_round4 import required_n
+
+        self.assertEqual(required_n(30.364, 5.0), 292)
+        self.assertEqual(required_n(0.250, 0.10), 51)
+
+    def test_parts_on_synthetic_rows(self):
+        from scripts.analyze_tier1_round4 import part_a, part_b, part_c
+
+        def row(acc, rho=0.0, steps=4.0):
+            by_depth = {str(k): {"accuracy": acc} for k in (1, 2, 3, 4)}
+            return {"id": {"accuracy": acc, "depth_spearman": rho, "mean_steps": steps, "by_depth": by_depth},
+                    "ood": {"accuracy": 0.3}}
+
+        seeds = [0, 1, 2]
+        e30 = {"fixed": {0: row(0.5), 1: row(0.6), 2: row(0.9)}}
+        e90 = {
+            "fixed": {0: row(0.9), 1: row(0.95), 2: row(0.99)},
+            **{m: {s: row(0.6 + 0.01 * s, 0.5, 4.2) for s in seeds} for m in ("jgar_dir", "jgar_fd", "jgar_hutch", "jgar_full")},
+            "random_probe": {s: row(0.5 + 0.02 * s, 0.4, 4.0) for s in seeds},
+            "residual_only": {s: row(0.55, 0.45, 4.1) for s in seeds},
+            "pondernet": {s: row(0.5, 0.4, 4.0) for s in seeds},
+        }
+        a = part_a(e30, e90, seeds)
+        self.assertIn("**P1** k=3 accuracy", a)
+        self.assertIn("2/3 stalled at 30 epochs → 0/3 at 90 epochs", a)
+        b = part_b(e90, seeds)
+        self.assertIn("**H1** ID accuracy", b)
+        self.assertIn("of 48 secondary intervals exclude zero", b)
+        c = part_c(e90, e90, seeds)
+        self.assertIn("adaptive k=3 (prediction)", c)
+        with self.assertRaises(ValueError):
+            part_b({"jgar_dir": {}}, seeds)
+
 if __name__ == "__main__":
     unittest.main()
