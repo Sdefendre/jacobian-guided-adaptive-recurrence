@@ -49,7 +49,7 @@ With both at 0 (the default), training is bit-for-bit identical to the code befo
 
 Every run also logs `step_accuracy`: the accuracy of each recurrent step's own readout, overall and per depth. It is an eval-only diagnostic that ignores the halting distribution. `compare_tier1_arms.py` turns it into final-step readout tables, paired deltas, and (with `--out-readout-png`) per-step readout curves.
 
-Compare several runs of the same configuration (summary, per-depth table, paired per-seed deltas, and a 2×2 figure); add `--grok-threshold 0.85` for a table counting runs that reach that ID accuracy):
+Compare several runs of the same configuration (summary, per-depth table, paired per-seed deltas, and a 2×2 figure). Add `--grok-threshold 0.85` for a table counting runs that reach that ID accuracy:
 
 ```bash
 python3 code/scripts/compare_tier1_arms.py \
