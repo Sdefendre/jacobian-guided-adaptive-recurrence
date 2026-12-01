@@ -15,6 +15,7 @@
 \usepackage{algpseudocode}
 
 % Colors, Callouts, Graphics
+\usepackage{graphicx}
 \usepackage[dvipsnames,svgnames]{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
@@ -59,8 +60,8 @@
 
 % Running headers
 \shorttitle{Jacobian-Guided Adaptive Recurrence (JGAR)}
-\headeright{Open Research Proposal --- v0.1}
-\undertitle{Working Paper --- Conceptual Proposal \& Experimental Blueprint}
+\headeright{Working Paper --- v0.2}
+\undertitle{Working Paper --- Conceptual Proposal, Preliminary Empirical Evaluation \& v0.2 Operator Analysis}
 
 \title{Jacobian-Guided Adaptive Recurrence:\\Learning to Allocate Internal Computation via\\Local Sensitivity Diagnostics}
 
@@ -79,15 +80,15 @@
 \begin{abstract}
 Modern neural architectures combine a remarkable lineage of computational ideas: perceptrons as local nonlinear units, backpropagation as end-to-end credit assignment, Transformers as global information integrators, weight-tied recurrence as iterative internal refinement, and Jacobians as analytical probes of local sensitivity. Yet most neural networks still allocate a fixed number of computational steps to every input regardless of problem difficulty. Existing adaptive-computation approaches relax this constraint by learning halting probabilities directly from hidden activations, output-layer confidence, or residual step norms, leaving the local dynamical stability of the internal transition operator unmeasured.
 
-In this working paper, we propose \textbf{Jacobian-Guided Adaptive Recurrence (JGAR)}---a working name for an experimental research concept rather than an established method---built around a single falsifiable hypothesis: \emph{Can a neural network learn to allocate its own computational resources by measuring the sensitivity and progress of its internal computations?} Because materializing full state-to-state Jacobians scales quadratically in hidden dimension and is intractable for realistic sequence models, we formulate matrix-free sensitivity diagnostics using Jacobian--vector products (JVPs), centered on (i) a deterministic, single-JVP \emph{trajectory-aligned directional contraction ratio} $\kappa^{(t)}$, (ii) an unbiased $K$-probe Hutchinson Frobenius estimator, and (iii) an amortized power-iteration spectral estimator. Paired with state-space progress $\delta^{(t)}$, these diagnostics feed a detached probabilistic halting controller trained end-to-end. This paper presents no empirical claims; instead, it offers a unified mathematical formulation, an analytical complexity and break-even analysis, a candid treatment of failure modes including representation collapse (``Jacobian gaming''), and a falsifiable experimental protocol with open reference code designed to invite community replication, critique, and collaborative empirical testing.
+In this working paper, we propose \textbf{Jacobian-Guided Adaptive Recurrence (JGAR)}---a working name for an experimental research concept rather than an established method---built around a single falsifiable hypothesis: \emph{Can a neural network learn to allocate its own computational resources by measuring the sensitivity and progress of its internal computations?} Because materializing full state-to-state Jacobians scales quadratically in hidden dimension and is intractable for realistic sequence models, we formulate matrix-free sensitivity diagnostics using Jacobian--vector products (JVPs), centered on (i) a deterministic, single-JVP \emph{trajectory-aligned directional contraction ratio} $\kappa^{(t)}$, (ii) an unbiased $K$-probe Hutchinson Frobenius estimator, and (iii) an amortized power-iteration spectral estimator, alongside a hardware-friendly finite-difference surrogate. Paired with state-space progress $\delta^{(t)}$, these diagnostics feed a detached probabilistic halting controller trained end-to-end. Alongside our unified mathematical formulation, complexity break-even bounds, and open PyTorch reference code, this \textbf{v0.2 revision} reports preliminary multi-seed empirical evaluations across all three protocol tiers (Tier~1 $k$-hop pointer chasing, Tier~2 $7\times 7$ grid mazes, and Tier~3 byte-level WikiText-2 language modeling). Our v0.1 pilot runs yield null margins over residual-only halting and expose two structural confounders: \emph{residual-identity saturation} ($\kappa_F^{(t)} \to 1$ under $J_F = I + J_G$) and hidden-state feature drowning. We derive an exact zero-cost decomposition into identity-free residual sensitivity $\kappa_G^{(t)}$ and signed Rayleigh contraction $\rho_G^{(t)}$ (Proposition~\ref{prop:residual-identity}), which expands empirical dynamic range by $28\times$--$33\times$, cleanly separates expanding planning regimes from contractive damping, and correlates $7\times$ more strongly with language-model token surprisal. Paired with balanced dual-branch gating, v0.2 probes show promising multi-metric trends on mazes and language modeling, yet seed variance remains too wide to claim statistical superiority over residual-only controls---leaving the central hypothesis transparently open for larger-scale community testing and falsification.
 \end{abstract}
 
 \keywords{Adaptive Computation, Recurrent Transformers, Jacobian--Vector Products, Dynamical Systems, Latent Reasoning, Open Research Proposal}
 
 \noindent\fcolorbox{jgarBorder}{jgarBg}{%
   \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
-    \small\textbf{Epistemic Status \& Call for Contributions.}
-    \emph{Jacobian-Guided Adaptive Recurrence (JGAR)} is an experimental working concept proposed for open empirical investigation, not an established or validated method. No benchmark numbers are claimed in this v0.1 preprint. Source \LaTeX{}, accompanying slides, and minimal PyTorch reference code are publicly hosted at \url{https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence}. Positive results, negative results, ablations, and mathematical critiques are equally welcome; see Section~\ref{sec:contributions}.%
+    \small\textbf{Epistemic Status (v0.2) \& Call for Contributions.}
+    \emph{Jacobian-Guided Adaptive Recurrence (JGAR)} remains an experimental working concept under active investigation, \textbf{not} a validated method. This v0.2 preprint incorporates preliminary small-scale multi-seed experiments across Tiers~1--3 (Section~\ref{sec:empirical}), candidly reporting v0.1 null margins, a falsified Tier~1 KL-warmup diagnosis, and the empirically motivated v0.2 residual-operator decomposition ($J_G = J_F - I$). Full \LaTeX{} source, slides, PyTorch reference code, and raw JSON experiment logs (Issues~\#1, \#2, \#5; PRs~\#3--\#4) are publicly hosted at \url{https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence}. Positive results, negative results, ablations, and critiques are equally welcome; see Section~\ref{sec:contributions}.%
   }%
 }
 \vspace{0.8em}
@@ -132,13 +133,14 @@ Can a neural network learn to allocate its own computational resources by measur
 
 Materializing full Jacobians of a Transformer block is computationally prohibitive, requiring $\mathcal{O}(D)$ automatic differentiation passes and $\mathcal{O}(D^2)$ memory for state dimension $D = L \cdot d$. However, modern automatic differentiation exposes matrix-free \textbf{Jacobian--vector products (JVPs)} \citep{pearlmutter1994fast,griewank2008evaluating,baydin2018automatic} that evaluate directional derivatives $J_h^{(t)} v$ at a small constant multiple of a single forward pass. This makes controlled experiments practical on modest academic or personal hardware.
 
-\paragraph{Contributions of This Working Paper.}
-Because this work is presented as an open research proposal prior to large-scale empirical execution, our contributions are strictly conceptual, analytical, and methodological:
+\paragraph{Contributions of This Working Paper (v0.2).}
+Presented as an open, evolving research artifact prior to large-scale validation, this v0.2 preprint contributes:
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
   \item \textbf{Unified Synthesis (Section~\ref{sec:foundations}):} We connect perceptrons, backpropagation, Transformers, recurrence, and Jacobian sensitivity into a coherent dynamical-systems lens on adaptive latent reasoning.
-  \item \textbf{JGAR Architecture \& Matrix-Free Diagnostics (Section~\ref{sec:jgar}):} We formalize a recurrent Transformer architecture paired with three tractable JVP-based sensitivity estimators---most notably a deterministic 1-JVP \emph{trajectory-aligned directional contraction ratio} $\kappa^{(t)}$---and a detached PonderNet-style halting controller.
+  \item \textbf{JGAR Architecture, Matrix-Free Probes \& Residual-Operator Decomposition (Section~\ref{sec:jgar}):} We formalize a recurrent Transformer architecture paired with tractable JVP and finite-difference sensitivity estimators, and prove \textbf{Proposition~\ref{prop:residual-identity}} resolving \emph{residual-identity saturation} ($J_F = I + J_G$) at zero extra probe cost via $(\kappa_G^{(t)}, \rho_G^{(t)})$.
   \item \textbf{Complexity Bounds \& Failure-Mode Analysis (Sections~\ref{sec:complexity}--\ref{sec:risks}):} We derive analytical FLOP/memory break-even conditions and candidly analyze failure modes including ``Jacobian gaming,'' non-contractive limit cycles, probe variance, and GPU kernel compatibility.
-  \item \textbf{Falsifiable Experimental Blueprint \& Open Code (Sections~\ref{sec:protocol}--\ref{sec:contributions}):} We specify four decomposed sub-hypotheses, accessible synthetic-to-structured benchmarks, mandatory ablations (especially residual-norm-only halting), explicit falsification criteria, and an open GitHub repository inviting community experiments.
+  \item \textbf{Falsifiable Experimental Protocol \& Open Reference Code (Section~\ref{sec:protocol}):} We specify four decomposed sub-hypotheses, accessible Tier~1--3 benchmarks, mandatory controls (residual-only and random-probe halting), explicit falsification criteria, and a unit-tested PyTorch implementation.
+  \item \textbf{Preliminary Tier~1--3 Empirical Evaluation (Section~\ref{sec:empirical}):} We report reproducible multi-seed experiments on Apple Silicon (CPU \& MPS GPU) across pointer chasing, $7\times 7$ grid mazes, and byte-level WikiText-2 language modeling---candidly documenting v0.1 null margins, a falsified Tier~1 KL-warmup diagnosis, and the empirical impact of the v0.2 $J_G$ probes and controller fusion topologies.
 \end{enumerate}
 
 \begin{figure}[t]
@@ -382,6 +384,39 @@ Using the normalized refinement direction $\hat{u}^{(t)} = \Delta h^{(t)} / (\no
 
 Estimator~1 requires only \textbf{one JVP}, introduces \textbf{zero Monte Carlo variance}, and by Proposition~\ref{prop:linearization} directly predicts the next-step contraction ratio along the model's actual trajectory. Its sole limitation is blind spots orthogonal to $\Delta h^{(t)}$: a state could contract along $\hat{u}^{(t)}$ while remaining unstable in an orthogonal direction.
 
+\paragraph{Residual-Identity Saturation and the v0.2 Operator Decomposition.}
+A subtle geometric pathology arises when Estimator~1 is applied verbatim to a residual Transformer block $F_\theta(h, u) = h + G_\theta(h, u)$, as uncovered directly in our Tier~1--3 pilot runs (Section~\ref{sec:empirical}). Let $J_G^{(t)} \coloneqq \partial G_\theta(h^{(t)}, u) / \partial h^{(t)}$ denote the Jacobian of the residual update block alone, so that $J_h^{(t)} = I_D + J_G^{(t)}$.
+
+\begin{proposition}[Residual-Identity Saturation and Zero-Cost Decomposition]
+\label{prop:residual-identity}
+Let $F_\theta(h, u) = h + G_\theta(h, u)$ be a residual transition block and let $\hat{u}^{(t)} \in \R^D$ be any unit tangent vector ($\norm{\hat{u}^{(t)}}_2 = 1$). Define the \textbf{identity-free residual-operator sensitivity} $\kappa_G^{(t)}$ and the \textbf{signed directional Rayleigh contraction} $\rho_G^{(t)}$ from the single tangent evaluation $w_F^{(t)} = \jvp(F_\theta(\cdot, u), h^{(t)}, \hat{u}^{(t)})$:
+\begin{equation}
+  w_G^{(t)} \coloneqq w_F^{(t)} - \hat{u}^{(t)} = J_G^{(t)} \hat{u}^{(t)},
+  \qquad
+  \kappa_G^{(t)} \coloneqq \norm{w_G^{(t)}}_2,
+  \qquad
+  \rho_G^{(t)} \coloneqq \langle \hat{u}^{(t)},\, w_G^{(t)} \rangle.
+  \label{eq:jg-decomp}
+\end{equation}
+Then the raw transition sensitivity $\kappa_F^{(t)} \equiv \kappa^{(t)} = \norm{w_F^{(t)}}_2$ satisfies the exact identity
+\begin{equation}
+  \bigl(\kappa_F^{(t)}\bigr)^2 = 1 + 2\rho_G^{(t)} + \bigl(\kappa_G^{(t)}\bigr)^2,
+  \qquad
+  \bigl|1 - \kappa_G^{(t)}\bigr| \;\le\; \kappa_F^{(t)} \;\le\; 1 + \kappa_G^{(t)}.
+  \label{eq:kappa-identity}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Because $J_h^{(t)} = I_D + J_G^{(t)}$, linearity of the JVP gives $w_F^{(t)} = \hat{u}^{(t)} + J_G^{(t)} \hat{u}^{(t)} = \hat{u}^{(t)} + w_G^{(t)}$. Expanding $\norm{\hat{u}^{(t)} + w_G^{(t)}}_2^2 = \norm{\hat{u}^{(t)}}_2^2 + 2\langle \hat{u}^{(t)}, w_G^{(t)} \rangle + \norm{w_G^{(t)}}_2^2$ with $\norm{\hat{u}^{(t)}}_2 = 1$ yields the equality in \eqref{eq:kappa-identity}; the bounds follow from the triangle and reverse triangle inequalities.
+\end{proof}
+
+Proposition~\ref{prop:residual-identity} reveals two structural defects of raw $\kappa_F^{(t)}$ that are resolved at \textbf{zero additional JVP cost} by reporting $(\kappa_G^{(t)}, \rho_G^{(t)})$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Identity-Floor Compression:} As the recurrent state converges ($\kappa_G^{(t)} \to 0$), the skip connection forces $\kappa_F^{(t)} = 1 + \rho_G^{(t)} + \mathcal{O}((\kappa_G^{(t)})^2) \to 1$, compressing late-step log-sensitivity $\log \kappa_F^{(t)} \approx \rho_G^{(t)} \to 0$ even when $\kappa_G^{(t)}$ varies across orders of magnitude.
+  \item \textbf{Sign and Rotation Ambiguity:} Raw $\kappa_F^{(t)}$ conflates orthogonal rotation ($\rho_G = 0$, $\kappa_F = \sqrt{1+\kappa_G^2} > 1$) with directional expansion ($\rho_G > 0$), and satisfies $\kappa_F^{(t)} \equiv 1$ identically on the non-trivial curved manifold $\rho_G^{(t)} = -\tfrac{1}{2}(\kappa_G^{(t)})^2$. Separating $\kappa_G^{(t)} \ge 0$ (update Jacobian magnitude) from signed $\rho_G^{(t)} \in \R$ ($\rho_G < 0$ contractive damping; $\rho_G > 0$ local expansion/saddle) removes both ambiguities from the exact same single JVP or finite-difference pass.
+\end{enumerate}
+
 \begin{definition}[Estimator 2: Dimension-Normalized Hutchinson Frobenius Estimator ($K$-JVP)]
 \label{def:hutchinson}
 Draw $K$ i.i.d.\ Rademacher probe vectors $v_1, \dots, v_K \in \{-1, +1\}^D$ with $\E[v_k] = 0$ and $\E[v_k v_k^\top] = I_D$ \citep{hutchinson1989stochastic,hoffman2019robust,bai2021stabilizing}. The unbiased squared Frobenius estimator and dimension-normalized root-mean-square singular value are:
@@ -436,13 +471,14 @@ At step $t$, we assemble a compact, log-scaled diagnostic vector (either globall
   \right] \in \R^5,
   \label{eq:diagnostics}
 \end{equation}
-where the fourth component measures the \emph{acceleration of progress} (contraction velocity) and $\hat{\nu}_F^{(t)}$ may be omitted in the minimal 1-JVP variant (JGAR-Dir).
+where the fourth component measures the \emph{acceleration of progress} (contraction velocity) and $\hat{\nu}_F^{(t)}$ may be omitted in the minimal 1-JVP variant (JGAR-Dir). In the v0.2 residual-operator variant (\texttt{jgar\_v2\_dir} / \texttt{jgar\_v2\_fd}, Proposition~\ref{prop:residual-identity}), the second and third channels are replaced by $\log(\kappa_G^{(t)} + \varepsilon)$ and $\tanh(\rho_G^{(t)})$, preserving the same 5-dimensional budget without extra probes.
 
-A lightweight halting controller $g_\phi$ (e.g., a two-layer perceptron) maps the current hidden representation together with the \textbf{stop-gradient} diagnostics to a conditional halting probability:
+A lightweight halting controller $g_\phi$ maps the current hidden representation and/or the \textbf{stop-gradient} diagnostics to a conditional halting probability:
 \begin{equation}
   \lambda^{(t)} = \sigma\!\left(g_\phi\!\left(\operatorname{Pool}(h^{(t)}),\; \sg\!\left(s^{(t)}\right)\right)\right) \in (0, 1).
   \label{eq:halting-prob}
 \end{equation}
+Because concatenating $5$ scalar diagnostics onto $d \in \{128, 256\}$ hidden channels risks letting $h^{(t)}$ drown out $s^{(t)}$ (Section~\ref{sec:empirical}), we evaluate three explicit controller topologies: (i)~\texttt{concat}, a single MLP on $[h^{(t)}, \sg(s^{(t)})]$; (ii)~\texttt{diag\_only}, a pure diagnostic gate $\sigma(g_{\text{diag}}(\operatorname{LN}(\sg(s^{(t)}))))$ that removes $h^{(t)}$ entirely to isolate standalone signal; and (iii)~\texttt{gated}, a balanced dual-branch logit sum $g_{\text{state}}(h^{(t)}) + g_{\text{diag}}(\operatorname{LN}(\sg(s^{(t)})))$.
 
 \begin{remark}[Why $\sg(s^{(t)})$ Matters]
 \label{rem:sg}
@@ -681,6 +717,8 @@ JGAR-Dir ($m{=}1, 2, 4$) & $h^{(t)}, \delta^{(t)}, \kappa^{(t)}$ & Value of dete
 JGAR-Hutch ($K{=}1, 2, 4$) & $h^{(t)}, \delta^{(t)}, \hat{\nu}_F^{(t)}$ & Value of isotropic Frobenius sensitivity vs.\ variance \\
 JGAR-Full ($\kappa + \hat{\nu}_F$) & $h^{(t)}, \delta^{(t)}, \kappa^{(t)}, \hat{\nu}_F^{(t)}$ & Complementarity of directional + isotropic probes \\
 JGAR-FD Surrogate & $h^{(t)}, \delta^{(t)}, \tilde{\kappa}_{\text{FD}}^{(t)}$ & Hardware-friendly finite-difference accuracy/speed \\
+\textbf{JGAR-v2 ($J_G$ JVP / FD)} & $h^{(t)}, \delta^{(t)}, \kappa_G^{(t)}, \rho_G^{(t)}$ & Identity-free residual sensitivity \& signed Rayleigh (Prop.~\ref{prop:residual-identity}) \\
+\textbf{Controller Topology} & \texttt{diag\_only} vs.\ \texttt{gated} & Isolates standalone diagnostic signal vs.\ balanced fusion \\
 JGAR-Coupled (no $\sg$) & Un-detached $s^{(t)}$ & Tests Jacobian gaming vs.\ second-order benefit \\
 \bottomrule
 \end{tabularx}
@@ -690,9 +728,146 @@ JGAR-Coupled (no $\sg$) & Un-detached $s^{(t)}$ & Tests Jacobian gaming vs.\ sec
 
 In the spirit of open, falsifiable science, we define in advance what empirical outcomes would refute or materially narrow Hypothesis~\ref{hyp:central}:
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
-  \item \textbf{Null Margin over Residual-Only Halting:} If across Tier~1 and Tier~2 benchmarks, JGAR-Dir and JGAR-Full fail to improve either accuracy--step Pareto frontiers, difficulty correlation (H2), or OOD depth extrapolation (H3) over Residual-Only Halting by a statistically meaningful margin (across $\ge 5$ seeds), then local Jacobian diagnostics do not justify their complexity over simple state differences.
+  \item \textbf{Null Margin over Residual-Only Halting:} If across Tier~1 and Tier~2 benchmarks, JGAR variants fail to improve either accuracy--step Pareto frontiers, difficulty correlation (H2), or OOD depth extrapolation (H3) over Residual-Only Halting by a statistically meaningful margin (across $\ge 5$ seeds), then local Jacobian diagnostics do not justify their complexity over simple state differences.
   \item \textbf{Unsurmountable Compute Overhead:} If charging JVP or finite-difference probe FLOPs consistently leaves every sparse cadence $m$ strictly Pareto-dominated by fixed-depth or state-only PonderNet baselines, then JGAR is unsuitable for efficiency-motivated deployment (even if informative for interpretability).
   \item \textbf{Unavoidable Instability:} If sensitivity-guided halting exhibits systematic collapse (halting at $t=1$ or saturating at $T_{\max}$) across reasonable prior hyperparameters $(\lambda_p, \beta)$ despite $\sg(s^{(t)})$, the controller formulation requires fundamental redesign.
+\end{enumerate}
+
+%======================================================================
+\section{Preliminary Empirical Evaluation (Tiers 1--3) and v0.2 Analysis}
+\label{sec:empirical}
+%======================================================================
+
+To put Hypothesis~\ref{hyp:central} to an immediate, transparent stress test on accessible hardware, we executed the full Tier~1--3 protocol on Apple Silicon (M4 Pro CPU/MPS GPU and M4 CPU; PyTorch~2.15). Every run, seed log, and plotting script is archived in the repository (\texttt{experiments/}; Issues~\#1, \#2, \#5; PRs~\#3--\#4). We report positive findings, null margins, and self-corrected hypotheses with equal prominence.
+
+\subsection{Tier 1: Depth Separation, Pilot Results, and KL-Warmup Falsification}
+\label{sec:emp-tier1}
+
+\paragraph{Pre-Flight Depth Separation.}
+Before comparing halting controllers, we verified which Tier~1 tasks genuinely require multi-step recurrence for a weight-tied 1-layer Transformer ($d=64$, $4$ heads). Surprisingly, both \texttt{carry\_add} ($L=8$: $99.0\%$ ID accuracy at fixed $T=1$) and \texttt{parity} ($L=16$: $96.4\%$ ID at $T=1$) were largely shortcut by a single global self-attention layer. By contrast, \texttt{pointer\_chase} ($N=8$, last-token pooling, ID $k \in \{1..4\}$, OOD $k \in \{5..8\}$) exhibited clean monotonic depth separation: $31.2\%$ ($T=1$) $\to 49.8\%$ ($T=2$) $\to 95.0\%$ ($T=4$) $\to 98.0\%$ ($T=6$, $32.0\%$ OOD), making it our primary Tier~1 benchmark.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Tier 1 \texttt{pointer\_chase} ($N=8$) 5-Seed Results (M4 Pro CPU, 30 epochs, $\lambda_p=0.35$, $\beta=0.05$).} Means $\pm$ SD over seeds 0--4 ($n=3$ for cadence $m=2$ and coupled 2nd-order ablations). All v0.1 adaptive modes fall within noise of \texttt{residual\_only} and \texttt{random\_probe}.}
+\label{tab:tier1}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l r c c c c r@{}}
+\toprule
+\textbf{Mode (Tier 1 v0.1)} & \textbf{Params} & \textbf{ID Acc (\%)} & \textbf{OOD Acc (\%)} & \textbf{Mean Steps} & \textbf{Depth $\rho$} & \textbf{Train (s)} \\
+\midrule
+\texttt{fixed} ($T=6$) & 42,377 & $86.1 \pm 15.4$ & $30.0 \pm 1.5$ & $6.00 \pm 0.00$ & $0.000 \pm 0.000$ & $25.5$ \\
+\texttt{pondernet} & 42,377 & $67.8 \pm 22.5$ & $29.5 \pm 2.0$ & $3.65 \pm 0.49$ & $+0.054 \pm 0.519$ & $26.2$ \\
+\texttt{residual\_only} (control) & 42,537 & $56.5 \pm 10.2$ & $31.0 \pm 3.3$ & $3.60 \pm 0.29$ & $-0.173 \pm 0.147$ & $26.4$ \\
+\texttt{random\_probe} (control) & 42,537 & $60.0 \pm 8.9$ & $31.1 \pm 0.6$ & $3.46 \pm 0.09$ & $-0.280 \pm 0.146$ & $26.5$ \\
+\texttt{jgar\_dir} (1-JVP) & 42,537 & $60.9 \pm 15.2$ & $32.0 \pm 3.2$ & $3.50 \pm 0.18$ & $-0.274 \pm 0.299$ & $71.1$ \\
+\texttt{jgar\_fd} (FD proxy) & 42,537 & $60.6 \pm 14.1$ & $32.2 \pm 3.4$ & $3.67 \pm 0.38$ & $+0.020 \pm 0.239$ & $37.5$ \\
+\texttt{jgar\_hutch} ($K=1$) & 42,537 & $54.7 \pm 9.7$ & $28.6 \pm 2.0$ & $3.67 \pm 0.07$ & $-0.220 \pm 0.169$ & $71.6$ \\
+\texttt{jgar\_full} ($\kappa + \hat{\nu}_F$) & 42,537 & $61.1 \pm 7.6$ & $32.6 \pm 3.4$ & $3.60 \pm 0.18$ & $-0.138 \pm 0.144$ & $114.8$ \\
+\midrule
+\texttt{jgar\_fd} (sparse $m=2$, $n=3$) & 42,537 & $55.1 \pm 10.4$ & $32.4 \pm 3.4$ & $3.57 \pm 0.20$ & $-0.152 \pm 0.121$ & $31.9$ \\
+\texttt{jgar\_dir} (coupled, no $\sg$, $n=3$) & 42,537 & $65.6 \pm 18.8$ & $31.9 \pm 4.1$ & $3.77 \pm 0.53$ & $+0.253 \pm 0.571$ & $117.6$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Pilot Outcomes \& Self-Correction on KL Warmup.}
+Table~\ref{tab:tier1} summarizes our initial 5-seed Tier~1 sweep (Issue~\#1). Three lessons emerged immediately:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Null v0.1 Margin on Tier~1:} Across 5 seeds, \texttt{jgar\_dir} ($60.9\%$), \texttt{jgar\_fd} ($60.6\%$), and \texttt{jgar\_full} ($61.1\%$) showed no statistically meaningful gain over \texttt{residual\_only} ($56.5\%$) or \texttt{random\_probe} ($60.0\%$), and none matched \texttt{fixed} ($86.1\%$). High variance arose from grokking bimodality: individual seeds that grokked 3--4 hops snapped to strong positive alignment (e.g., \texttt{pondernet} seed~1: $96.8\%$ ID, $\rho=+0.928$; coupled \texttt{jgar\_dir} seed~0: $85.2\%$, $\rho=+0.876$).
+  \item \textbf{No Jacobian Gaming at $\beta=0.05$ and Validated FD/Cadence Speedups:} Removing $\sg(\cdot)$ (\texttt{jgar\_dir} coupled) did not induce collapse ($65.6 \pm 18.8\%$ ID), while \texttt{jgar\_fd} ran $1.9\times$ faster than exact JVP ($37.5\text{ s}$ vs.\ $71.1\text{ s}$), dropping to only $+21\%$ wall-clock overhead ($31.9\text{ s}$ vs.\ $26.4\text{ s}$) at sparse cadence $m=2$.
+  \item \textbf{Falsified KL-Warmup Diagnosis (120-Run Follow-Up, PRs~\#3--\#4):} Issue~\#1 hypothesized that applying the KL penalty from epoch~0 caused adaptive models to halt prematurely before learning 3--4 hops. A matched 3-arm $\times$ 8-mode $\times$ 5-seed follow-up on M4 CPU falsified this hypothesis: linear 10-epoch KL warmup produced a clean null ($\Delta\text{ID} = -0.2 \pm 9.7\text{ pp}$ across 7 adaptive modes), and delaying $\beta=0$ for 10 epochs \emph{significantly degraded} performance ($\Delta\text{ID} = -12.9 \pm 6.2\text{ pp}$, all 5 seeds negative). Per-epoch logs revealed that with $\beta=0$, PonderNet's expected-loss objective alone collapsed halting mass onto step~1 ($\E[T] \approx 1.06\text{--}1.24$), starving deep steps of gradient; the geometric-prior KL was actually a \emph{depth-supporting} regularizer rather than the cause of early stopping.
+\end{enumerate}
+
+\subsection{Tier 2 (\texorpdfstring{$7\times 7$}{7x7} Grid Maze) and Tier 3 (WikiText-2 LM): v0.1 Saturation Diagnosis}
+\label{sec:emp-v1-t2t3}
+
+We next scaled to two structured benchmarks on Apple M4 Pro MPS GPU across 3 seeds (\texttt{0,1,2}; Issue~\#2):
+(i)~\textbf{Tier~2 $7\times 7$ Grid Maze Shortest Path} ($160\text{K}$ params, $d=128$, ID paths $2\text{--}8$, OOD paths $9\text{--}14$, $T_{\max}=8$, $T_{\max}^{\text{ood}}=14$, 28 epochs with 6-epoch KL warmup); and
+(ii)~\textbf{Tier~3 Byte-Level Causal Language Modeling} on \texttt{Salesforce/wikitext} (\texttt{wikitext-2-raw-v1}, $2.17\text{M}$ params, $d=256$, $1$ prelude + $2$ shared recurrent layers, $T_{\max}=6$, 300 steps, batch~32, sequence length~128, strictly causal per-token JVP/FD probes verified by unit test).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{v0.1 (\texttt{concat} Controller) 3-Seed Baselines on Tier~2 Maze ($7\times 7$) and Tier~3 WikiText-2 Byte LM (M4 Pro MPS GPU).} Despite clean difficulty alignment on Maze ($\rho \in [0.62, 0.65]$), v0.1 JGAR matches \texttt{residual\_only} and \texttt{random\_probe} within noise---and produces identical 2-decimal perplexity ($11.64$) on WikiText-2 due to skip-identity saturation and hidden-state feature drowning.}
+\label{tab:v1-t2t3}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l ccc r | ccc r@{}}
+\toprule
+& \multicolumn{4}{c|}{\textbf{Tier 2: $7\times 7$ Grid Maze (v0.1 \texttt{concat})}} & \multicolumn{4}{c}{\textbf{Tier 3: WikiText-2 Byte LM (v0.1 \texttt{concat})}} \\
+\textbf{Mode} & \textbf{ID (\%)} & \textbf{OOD (\%)} & \textbf{$\bar{T}$ / $\rho$} & \textbf{Train (s)} & \textbf{PPL $\downarrow$} & \textbf{$\bar{T}$} & \textbf{$\rho(T,\text{surp})$} & \textbf{Eval tok/s} \\
+\midrule
+\texttt{fixed} & $95.3\pm 1.1$ & $26.7\pm 11.0$ & $8.00 / 0.00$ & $45.3$ & $11.81\pm 0.43$ & $6.00$ & $0.000$ & $53{,}558$ \\
+\texttt{pondernet} & $92.3\pm 1.8$ & $16.0\pm 2.5$ & $3.93 / +.65$ & $48.0$ & $11.66\pm 0.41$ & $2.71$ & $-.186$ & $63{,}321$ \\
+\texttt{residual\_only} & $93.1\pm 0.6$ & $17.4\pm 6.6$ & $3.86 / +.62$ & $49.5$ & $11.64\pm 0.24$ & $2.73$ & $-.088$ & $77{,}398$ \\
+\texttt{random\_probe} & $93.0\pm 0.8$ & $16.5\pm 4.1$ & $3.87 / +.63$ & $49.6$ & $11.64\pm 0.24$ & $2.73$ & $-.089$ & $75{,}460$ \\
+\texttt{jgar\_fd} (FD) & $\mathbf{93.9\pm 0.4}$ & $15.1\pm 6.8$ & $3.90 / +.65$ & $61.5$ & $11.64\pm 0.24$ & $2.73$ & $-.090$ & $39{,}888$ \\
+\texttt{jgar\_dir} (JVP) & $92.9\pm 1.2$ & $14.6\pm 6.0$ & $3.89 / +.62$ & $107.6$ & $11.64\pm 0.24$ & $2.73$ & $-.090$ & $17{,}731$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/tier2_maze_wavefront.png}
+\caption{\textbf{Per-Cell JVP Sensitivity Wavefront (\texttt{jgar\_dir}) on an OOD $d^*=14$ Maze ($7\times 7$).} Even when the model halts too early to trace the full OOD corridor ($\E[T]=3.8$), the single-JVP spatial map $\kappa_i^{(t)}$ consistently localizes the Start (\texttt{S}) and Goal (\texttt{G}) boundary endpoints from step $t=3$ onward while inactive walls settle flat.}
+\label{fig:wavefront}
+\end{figure}
+
+Table~\ref{tab:v1-t2t3} reveals a sharp scientific diagnostic. On Maze, adaptive models cut compute by $\sim 51\%$ ($3.9$ vs.\ $8.0$ steps) with strong unsupervised depth correlation ($\rho \in [+0.62, +0.65]$), and per-cell JVP maps localized Start/Goal boundaries (Figure~\ref{fig:wavefront}), yet \texttt{jgar\_dir} ($92.9\%$) and \texttt{jgar\_fd} ($93.9\%$) remained statistically indistinguishable from \texttt{residual\_only} ($93.1\%$). On WikiText-2, all four diagnostic modes converged to \emph{identical} 2-decimal perplexity ($11.64 \pm 0.24$) and depth ($2.73$). Inspecting internal trajectories exposed two concrete causes:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Residual-Identity Saturation:} Because $J_F = I + J_G$, raw $\kappa_F^{(t)}$ collapsed into $[0.99, 1.01]$ across every benchmark---from $1.773 \to 0.992$ on Maze and from $0.802 \to 0.995$ on WikiText-2---compressing sensitivity variation to noise.
+  \item \textbf{Hidden-State Feature Drowning:} Concatenating $5$ diagnostic scalars onto $256$ hidden channels initialized with GPT-2 $\sigma=0.02$ allowed $h^{(t)}$ to dominate the halting logit completely.
+\end{enumerate}
+
+\subsection{v0.2 Evaluation: Residual-Operator Probes (\texorpdfstring{$J_G$}{J\_G}) and Controller Topologies}
+\label{sec:emp-v2}
+
+To test our Proposition~\ref{prop:residual-identity} decomposition ($w_G = J_F \hat{u} - \hat{u}$, yielding $\kappa_G^{(t)}$ and signed $\rho_G^{(t)}$) and eliminate hidden-state drowning, we ran four matched 3-seed sweeps on M4 Pro MPS GPU comparing \texttt{diag\_only} (zero $h^{(t)}$ input) and \texttt{gated} (balanced dual-branch $g_{\text{state}}(h^{(t)}) + g_{\text{diag}}(\operatorname{LN}(\sg(s^{(t)})))$ with Xavier diagnostic init) on Tier~2 Maze and Tier~3 WikiText-2 (Issue~\#5). Results are summarized in Figure~\ref{fig:v2-comparison} and Table~\ref{tab:v2-results}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/v2_residual_jacobian_comparison.png}
+\caption{\textbf{Empirical Confirmation of Proposition~\ref{prop:residual-identity} and v0.2 Controller Ablations (3 Seeds, M4 Pro MPS).} \textbf{(A--B)} Subtracting the skip identity eliminates the $\kappa_F \to 1.00$ saturation floor, expanding dynamic range to $28.7\times$ on Maze and $33.3\times$ on WikiText-2 while revealing distinct signed Rayleigh regimes ($\rho_G > 0 \to < 0$ on Maze vs.\ strictly contractive $\rho_G < 0$ on WikiText-2). \textbf{(C--D)} Comparison of \texttt{diag\_only} and \texttt{gated} controllers across accuracy/PPL and unsupervised difficulty/surprisal alignment $\rho$.}
+\label{fig:v2-comparison}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{v0.2 Controller Topology and Residual-Operator ($J_G$) Results (3 Seeds, M4 Pro MPS GPU).} Matched to exact Table~\ref{tab:v1-t2t3} hyperparameters. Best values per block in \textbf{bold}; note that 3-seed error bars still overlap across most \texttt{gated} margins.}
+\label{tab:v2-results}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l l ccc | cccc@{}}
+\toprule
+& & \multicolumn{3}{c|}{\textbf{Tier 2: $7\times 7$ Maze}} & \multicolumn{4}{c}{\textbf{Tier 3: WikiText-2 Byte LM}} \\
+\textbf{Ctrl} & \textbf{Mode} & \textbf{ID (\%)} & \textbf{OOD (\%)} & \textbf{$\bar{T}$ / $\rho$} & \textbf{PPL $\downarrow$} & \textbf{$\bar{T}$} & \textbf{$\rho(T,\text{surp})$} & \textbf{$\rho(\kappa,\text{surp})$} \\
+\midrule
+\texttt{diag} & \texttt{residual\_only} & $94.5\pm 1.0$ & $14.7\pm 6.1$ & $4.35 / -.40$ & $\mathbf{11.32\pm .19}$ & $3.37$ & $+.170\pm .15$ & $.000$ \\
+\texttt{diag} & \texttt{random\_probe} & $94.7\pm 1.6$ & $\mathbf{19.9\pm 7.7}$ & $4.37 / -.29$ & $11.33\pm .20$ & $3.26$ & $+.067\pm .11$ & $+.007$ \\
+\texttt{diag} & \texttt{jgar\_fd} (v0.1 $J_F$) & $94.7\pm 0.8$ & $18.5\pm 3.6$ & $4.33 / -.46$ & $\mathbf{11.32\pm .19}$ & $3.38$ & $\mathbf{+.194\pm .17}$ & $+.097$ \\
+\texttt{diag} & \texttt{jgar\_v2\_fd} ($J_G$) & $\mathbf{95.3\pm 0.6}$ & $19.7\pm 5.4$ & $4.44 / -.31$ & $11.38\pm .17$ & $2.87$ & $+.039\pm .05$ & $-.143$ \\
+\texttt{diag} & \texttt{jgar\_v2\_dir} ($J_G$) & $94.5\pm 0.6$ & $19.5\pm 4.9$ & $4.38 / \mathbf{-.13}$ & $11.38\pm .17$ & $2.87$ & $+.041\pm .05$ & $-.144$ \\
+\midrule
+\texttt{gated} & \texttt{residual\_only} & $91.1\pm 1.0$ & $14.7\pm 0.4$ & $3.93 / +.64$ & $\mathbf{11.27\pm .07}$ & $2.87$ & $-.082\pm .04$ & $.000$ \\
+\texttt{gated} & \texttt{random\_probe} & $92.1\pm 0.8$ & $17.6\pm 5.7$ & $3.91 / +.63$ & $\mathbf{11.27\pm .07}$ & $2.89$ & $-.069\pm .03$ & $+.009$ \\
+\texttt{gated} & \textbf{\texttt{jgar\_v2\_fd} ($J_G$)} & $\mathbf{93.1\pm 2.2}$ & $\mathbf{18.2\pm 6.9}$ & $3.92 / \mathbf{+.69}$ & $\mathbf{11.27\pm .04}$ & $\mathbf{2.43}$ & $\mathbf{+.114\pm .31}$ & $\mathbf{-.276}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Candid Assessment of What v0.2 Validated---and What Remains Open.}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Proposition~\ref{prop:residual-identity} Confirmed Empirically ($28\times$--$33\times$ Dynamic Range):} On Maze, exact $\kappa_G^{(t)}$ decays smoothly across $1.348 \to 0.047$ ($28.7\times$) while signed $\rho_G^{(t)}$ crosses from active expansion ($+0.173 \to +0.078$) into contractive damping ($-0.007 \to -0.023$). On WikiText-2, $\kappa_G^{(t)}$ spans $0.333 \to 0.010$ ($33.3\times$) and $\rho_G^{(t)}$ stays strictly negative ($-0.255 \to -0.006$), proving mathematically via \eqref{eq:kappa-identity} why v0.1 $\kappa_F$ approached $1.0$ from below on LM but from above on Maze. Furthermore, per-token $\kappa_G$ achieves a $7\times$ stronger rank correlation with token surprisal ($\rho = -0.276 \pm 0.098$ vs.\ $-0.038$ for v0.1 $\kappa_F$ and $+0.009$ for \texttt{random\_probe}).
+  \item \textbf{Finite-Difference Precision vs.\ Speed Trade-Off:} On WikiText-2, \texttt{jgar\_v2\_fd} reproduces exact \texttt{torch.func.jvp} $(\kappa_G, \rho_G)$ to $\sim 3$ decimal places at $2.5\times$ higher evaluation throughput ($35{,}588$ vs.\ $14{,}215$ tok/s). On Maze, however, subtracting $\hat{u}$ in \texttt{fp32} with $\eta=10^{-3}$ hits a $\sim 0.10$ numerical cancellation floor at late steps where exact JVP resolves down to $0.047$.
+  \item \textbf{Why Pure \texttt{diag\_only} Is Insufficient Without Semantic Context $h^{(t)}$:} Removing $h^{(t)}$ cut WikiText-2 perplexity from $11.64 \to 11.32$ and flipped LM surprisal alignment positive, and allowed \texttt{jgar\_v2\_fd} to match Fixed $T=8$ accuracy on Maze ($95.3\%$ in $4.44$ steps). Yet \texttt{diag\_only} drove Maze depth alignment \emph{negative} across every mode ($\rho \in [-0.46, -0.13]$) because sparse active frontiers on harder grids yield smaller global-mean $\delta^{(t)}$, and on WikiText-2 \texttt{diag\_only} $J_G$ lagged \texttt{residual\_only} slightly ($11.38$ vs.\ $11.32$ PPL) because low $\kappa_G$ on ambiguous tokens requires $h^{(t)}$ to disambiguate uncertainty from convergence.
+  \item \textbf{Promising but Unsettled Signal Under Balanced \texttt{gated} Fusion:} Combining $h^{(t)}$ and LayerNorm-scaled diagnostics dropped WikiText-2 perplexity to $11.27$ across all gated models (beating both Fixed $T=6$ at $11.81$ and PonderNet at $11.66$). Notably, \texttt{gated jgar\_v2\_fd} led both \texttt{residual\_only} and \texttt{random\_probe} across all three Maze metrics ($93.1\%$ ID, $18.2\%$ OOD, $\rho = +0.691$, with seed~0 reaching $95.4\%$ ID / $\rho = +0.831$) and matched the best $11.27$ WikiText-2 PPL in fewer average steps ($2.43$ vs.\ $2.87$) with the only positive mean surprisal alignment ($+0.114$, driven by seed~0 at $1.56$ steps / $\rho=+0.469$ while seeds~1--2 stayed near $2.87$ steps / $\rho \approx -0.06$). \textbf{Honest Verdict:} Because 3-seed variance remains wide relative to these margins, our pre-committed falsification criterion~1 (requiring statistically clear separation over \texttt{residual\_only} across $\ge 5$ seeds) is \textbf{neither decisively passed nor decisively refuted} at v0.2---warranting larger-seed ($n \ge 10$) and larger-scale tests.
 \end{enumerate}
 
 %======================================================================
@@ -700,18 +875,18 @@ In the spirit of open, falsifiable science, we define in advance what empirical 
 \label{sec:contributions}
 %======================================================================
 
-This preprint is intentionally released at v0.1 as a transparent, community-extensible research artifact rather than a closed project. All source materials---this \LaTeX{} manuscript, the accompanying presentation slides, a minimal PyTorch reference implementation (\texttt{code/jgar/}) of the JVP sensitivity probes, halting controller, and Tier~1 synthetic task generators, plus CI build workflows---are publicly available at:
+This preprint is released at v0.2 as a transparent, community-extensible research artifact rather than a closed project. All source materials---this \LaTeX{} manuscript, the accompanying 16:9 presentation slides, the interactive 2D phase-space simulator, the PyTorch reference implementation (\texttt{code/jgar/}) covering Tiers~1--3 and v0.2 $J_G$ probes, unit tests (23 passing), Colab notebooks, and raw JSON experiment logs---are publicly available at:
 \begin{center}
   \url{https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence}
 \end{center}
 
-We explicitly invite students, independent researchers, engineers, and academic groups to contribute along five tracks:
+Based on our v0.2 findings, we explicitly invite students, independent researchers, engineers, and academic groups to contribute along five concrete tracks:
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
-  \item \textbf{Tier~1--3 Empirical Runs:} Running the benchmark protocol in Section~\ref{sec:protocol}, reporting full hyperparameter logs, random seeds, FLOP accounting, and wall-clock timings.
-  \item \textbf{Negative Results and Counterexamples:} Demonstrating tasks where residual-only halting suffices, where non-contractive orbits mislead $\kappa^{(t)}$, or where probe variance degrades training. Negative findings are as scientifically valuable as positive ones and will be documented prominently.
-  \item \textbf{Systems and Fast-JVP Engineering:} Optimizing JVP or finite-difference directional probing on CUDA, Apple Silicon (MPS/MLX), and JAX/TPU, including kernel benchmarks with FlashAttention.
-  \item \textbf{Theoretical Strengthening:} Tightening contraction-rate bounds for nonlinear self-attention blocks, analyzing Hutchinson estimator variance under adaptive stopping, or connecting JGAR to implicit differentiation and optimal control.
-  \item \textbf{Paper \& Presentation Refinement:} Opening pull requests to improve clarity, add missing literature citations, refine figures, or translate the experimental protocol into reproducible notebooks.
+  \item \textbf{High-Power ($n \ge 10$ Seed) \texttt{gated} $J_G$ Verification:} Scaling our Tier~2 Maze and Tier~3 LM \texttt{gated} vs.\ \texttt{residual\_only} comparison to $\ge 10$ seeds (and $10\text{M}$--$50\text{M}$ subword LMs) to resolve whether the v0.2 positive trends are statistically significant or noise.
+  \item \textbf{Deep-Supervision Warmup \& Per-Cell Pooling:} Testing uniform per-step CE warmup (to prevent the $\beta=0$ step-1 collapse uncovered in PRs~\#3--\#4) and max/attention-pooled spatial diagnostics on Maze to fix sparse-frontier averaging.
+  \item \textbf{Negative Results and Counterexamples:} Demonstrating tasks where residual-only halting decisively matches or outperforms $J_G$, or where non-contractive orbits mislead $(\kappa_G, \rho_G)$. Negative findings are documented prominently.
+  \item \textbf{Systems and Fast-JVP Engineering:} Optimizing exact JVP and higher-precision FD surrogates on CUDA (A100/H100), Apple Silicon (MPS/MLX), and JAX/XLA, including kernel benchmarks with FlashAttention.
+  \item \textbf{Theoretical Strengthening:} Tightening contraction-rate bounds for nonlinear self-attention blocks, analyzing Hutchinson variance under adaptive stopping, or linking $(\kappa_G, \rho_G)$ to optimal stopping theory.
 \end{enumerate}
 
 \paragraph{Open-Science Authorship Policy.}
@@ -722,7 +897,7 @@ Contributors who submit reproducible empirical studies (positive or negative), s
 \label{sec:conclusion}
 %======================================================================
 
-From Rosenblatt's perceptron to backpropagation, from Transformers to depth-recurrent latent reasoning, progress in neural computation has repeatedly come from giving networks better primitives for representing, routing, and refining internal state. Yet the decision of \emph{how hard to think} on a given input remains largely opaque to the network itself. \textbf{Jacobian-Guided Adaptive Recurrence (JGAR)} proposes a direct, mathematically grounded hypothesis: that equipping a recurrent Transformer with tractable, matrix-free JVP probes of its own local sensitivity---alongside state-space refinement progress---may enable more principled, self-calibrated allocation of reasoning effort. Whether empirical testing validates this hypothesis, sharpens it into a sparser variant, or cleanly falsifies it in favor of simpler residual criteria, answering the question rigorously will deepen our understanding of adaptive neural computation. We invite the community to put JGAR to the test.
+From Rosenblatt's perceptron to backpropagation, from Transformers to depth-recurrent latent reasoning, progress in neural computation has repeatedly come from giving networks better primitives for representing, routing, and refining internal state. Yet the decision of \emph{how hard to think} on a given input remains largely opaque to the network itself. \textbf{Jacobian-Guided Adaptive Recurrence (JGAR)} poses a direct, falsifiable question: can equipping a recurrent Transformer with tractable, matrix-free JVP probes of its own local sensitivity improve self-calibrated compute allocation? Our v0.2 empirical journey across pointer chasing, grid mazes, and WikiText-2 language modeling illustrates why transparent early testing matters: raw v0.1 probes failed to beat residual-only controls, directly exposing the \emph{residual-identity saturation} pathology ($J_F = I + J_G$) and hidden-state feature drowning. Resolving both via Proposition~\ref{prop:residual-identity}'s zero-cost $(\kappa_G^{(t)}, \rho_G^{(t)})$ decomposition and balanced dual-branch gating restores $28\times$--$33\times$ diagnostic dynamic range, separates dynamical regimes cleanly, and yields encouraging---though still high-variance---multi-metric gains on mazes and language modeling. Whether larger-seed and larger-scale studies ultimately validate v0.2 JGAR or cleanly falsify it in favor of simpler residual criteria, testing the hypothesis openly will sharpen our understanding of adaptive neural computation. We invite the community to put JGAR to the test.
 
 %======================================================================
 \bibliographystyle{plainnat}

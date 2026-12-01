@@ -461,7 +461,7 @@
       <!-- ============================================================ -->
       <section class="slide title-slide active">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="badge">Working Paper · Open Research Proposal (v0.1)</span>
+          <span class="badge">Working Paper · Conceptual Proposal &amp; v0.2 Empirical Update</span>
           <span style="font-size:13px; color:var(--ink-subtle); font-family:var(--font-mono);">github.com/Sdefendre/jacobian-guided-adaptive-recurrence</span>
         </div>
 
@@ -472,7 +472,7 @@
               Learning to Allocate Internal Computation via Matrix-Free Local Sensitivity Diagnostics
             </p>
             <div class="callout amber" style="max-width:600px; padding:12px 16px;">
-              <strong>Epistemic Note:</strong> JGAR is a working name for a proposed experimental concept — not an established research method. This deck accompanies our open arXiv-style blueprint inviting empirical validation and critique.
+              <strong>Epistemic Note (v0.2):</strong> JGAR remains an experimental research concept — not an established method. This v0.2 deck adds preliminary Tier 1–3 results, candid null margins, and our Proposition 2 residual-operator redesign (<span class="math">J<sub>G</sub> = J<sub>F</sub> − I</span>).
             </div>
           </div>
 
@@ -569,7 +569,7 @@
 
         <div class="slide-footer">
           <div><strong>JGAR</strong> — Jacobian-Guided Adaptive Recurrence</div>
-          <div>02 / 14</div>
+          <div>02 / 16</div>
         </div>
       </section>
 
@@ -632,7 +632,7 @@
 
         <div class="slide-footer">
           <div><strong>JGAR</strong> — Jacobian-Guided Adaptive Recurrence</div>
-          <div>03 / 14</div>
+          <div>03 / 16</div>
         </div>
       </section>
 
@@ -676,7 +676,7 @@
 
         <div class="slide-footer">
           <div><strong>JGAR</strong> — Jacobian-Guided Adaptive Recurrence</div>
-          <div>04 / 14</div>
+          <div>04 / 16</div>
         </div>
       </section>
 
@@ -792,7 +792,7 @@
 
         <div class="slide-footer">
           <div><strong>JGAR</strong> — Jacobian-Guided Adaptive Recurrence</div>
-          <div>05 / 14</div>
+          <div>05 / 16</div>
         </div>
       </section>
 
@@ -890,7 +890,7 @@
 
         <div class="slide-footer">
           <div><strong>JGAR</strong> — Jacobian-Guided Adaptive Recurrence</div>
-          <div>06 / 14</div>
+          <div>06 / 16</div>
         </div>
       </section>
 
@@ -938,7 +938,7 @@
 
         <div class="slide-footer">
           <div><strong>JGAR</strong> — Jacobian-Guided Adaptive Recurrence</div>
-          <div>07 / 14</div>
+          <div>07 / 16</div>
         </div>
       </section>
 
@@ -997,7 +997,7 @@
 
         <div class="slide-footer">
           <div><strong>JGAR</strong> — Jacobian-Guided Adaptive Recurrence</div>
-          <div>08 / 14</div>
+          <div>08 / 16</div>
         </div>
       </section>
 
@@ -1053,7 +1053,7 @@
 
         <div class="slide-footer">
           <div><strong>JGAR</strong> — Jacobian-Guided Adaptive Recurrence</div>
-          <div>09 / 14</div>
+          <div>09 / 16</div>
         </div>
       </section>
 
@@ -1183,7 +1183,7 @@
 
         <div class="slide-footer">
           <div><strong>JGAR</strong> — Jacobian-Guided Adaptive Recurrence</div>
-          <div>10 / 14</div>
+          <div>10 / 16</div>
         </div>
       </section>
 
@@ -1229,7 +1229,7 @@
 
         <div class="slide-footer">
           <div><strong>JGAR</strong> — Jacobian-Guided Adaptive Recurrence</div>
-          <div>11 / 14</div>
+          <div>11 / 16</div>
         </div>
       </section>
 
@@ -1276,7 +1276,7 @@
 
         <div class="slide-footer">
           <div><strong>JGAR</strong> — Jacobian-Guided Adaptive Recurrence</div>
-          <div>12 / 14</div>
+          <div>12 / 16</div>
         </div>
       </section>
 
@@ -1329,31 +1329,125 @@
 
         <div class="slide-footer">
           <div><strong>JGAR</strong> — Jacobian-Guided Adaptive Recurrence</div>
-          <div>13 / 14</div>
+          <div>13 / 16</div>
         </div>
       </section>
 
       <!-- ============================================================ -->
-      <!-- SLIDE 14: CALL FOR CONTRIBUTIONS -->
+      <!-- SLIDE 14: PRELIMINARY TIER 1-3 PILOT FINDINGS & PROP. 2 -->
+      <!-- ============================================================ -->
+      <section class="slide">
+        <div class="slide-header">
+          <div>
+            <div class="kicker">13 · Preliminary Empirical Evaluation (v0.1 Pilots)</div>
+            <h2>Tier 1–3 Null Margins Exposed Two Structural Confounders</h2>
+          </div>
+          <span class="badge amber">Issues #1, #2 · PRs #3–#4</span>
+        </div>
+
+        <div class="slide-body" style="gap:15px;">
+          <div class="grid-3" style="gap:16px;">
+            <div class="card tint-blue" style="padding:16px 18px;">
+              <div style="font-size:11.5px; font-weight:700; color:var(--blue); letter-spacing:0.04em;">TIER 1 · POINTER CHASE (5 SEEDS)</div>
+              <h3 style="font-size:15.5px;">Null v0.1 Margin + Self-Correction</h3>
+              <p style="font-size:13.5px;">v0.1 JGAR (60.6–61.1% ID) matched <span class="code-inline">residual_only</span> (56.5%) &amp; <span class="code-inline">random_probe</span> (60.0%) within noise; FD proxy ran 1.9× faster. A 120-run follow-up (PRs #3–#4) <strong>falsified</strong> early-KL blame: β=0 collapsed halting to step 1 (ΔID = −12.9 pp).</p>
+            </div>
+            <div class="card tint-teal" style="padding:16px 18px;">
+              <div style="font-size:11.5px; font-weight:700; color:var(--teal); letter-spacing:0.04em;">TIER 2 · 7×7 MAZE (3 SEEDS, MPS)</div>
+              <h3 style="font-size:15.5px;">51% Less Compute, Saturated κ<sub>F</sub></h3>
+              <p style="font-size:13.5px;">Adaptive modes reached 92.9–93.9% ID in 3.9 steps (vs. Fixed 95.3% in 8) with strong ρ ≈ +0.64. Per-cell JVP localized Start/Goal boundaries, yet raw <span class="math">κ<sub>F</sub></span> collapsed flat into <strong>[0.99, 1.01]</strong> after step 3.</p>
+            </div>
+            <div class="card tint-crimson" style="padding:16px 18px;">
+              <div style="font-size:11.5px; font-weight:700; color:var(--crimson); letter-spacing:0.04em;">TIER 3 · WIKITEXT-2 LM (2.17M)</div>
+              <h3 style="font-size:15.5px;">Hidden-State Feature Drowning</h3>
+              <p style="font-size:13.5px;">All four diagnostic modes (<span class="code-inline">residual_only</span>, <span class="code-inline">random</span>, <span class="code-inline">jgar_fd</span>, <span class="code-inline">jgar_dir</span>) converged to identical <strong>11.64 PPL</strong> &amp; 2.73 steps: 5 scalars concatenated onto 256 hidden dims (σ=0.02) were drowned out by <span class="math">h<sup>(t)</sup></span>.</p>
+            </div>
+          </div>
+
+          <div class="callout teal" style="padding:16px 22px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:20px;">
+              <div style="flex:1;">
+                <div style="font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--teal); margin-bottom:4px;">Proposition 2 · Residual-Identity Saturation &amp; Zero-Cost v0.2 Fix</div>
+                <div style="font-size:14.2px; color:var(--ink-muted); line-height:1.45;">
+                  Because <span class="math">F<sub>θ</sub>(h, u) = h + G<sub>θ</sub>(h, u)</span> has Jacobian <span class="math">J<sub>F</sub> = I + J<sub>G</sub></span>, as <span class="math">J<sub>G</sub> → 0</span> raw <span class="math">κ<sub>F</sub></span> hits the skip-identity floor 1.0 and conflates rotation with expansion. Subtracting <span class="math">û</span> from the <strong>exact same 1-JVP / FD pass</strong> isolates identity-free <span class="math">κ<sub>G</sub></span> and signed Rayleigh contraction <span class="math">ρ<sub>G</sub></span> at zero extra cost:
+                </div>
+              </div>
+              <div style="background:#ffffff; border:1px solid #99f6e4; border-radius:10px; padding:12px 18px; text-align:center; white-space:nowrap;">
+                <div class="math-eq" style="font-size:17.5px; color:var(--blue);">κ<sub>F</sub>² = 1 + 2ρ<sub>G</sub> + κ<sub>G</sub>²</div>
+                <div style="font-size:12.5px; color:var(--ink-muted); margin-top:4px; font-family:var(--font-mono);">w<sub>G</sub> = J<sub>F</sub>û − û &nbsp;·&nbsp; κ<sub>G</sub>=‖w<sub>G</sub>‖₂ &nbsp;·&nbsp; ρ<sub>G</sub>=⟨û, w<sub>G</sub>⟩</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <div><strong>JGAR</strong> — Jacobian-Guided Adaptive Recurrence</div>
+          <div>14 / 16</div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SLIDE 15: v0.2 RESIDUAL-OPERATOR & CONTROLLER RESULTS -->
+      <!-- ============================================================ -->
+      <section class="slide">
+        <div class="slide-header" style="margin-bottom:14px; padding-bottom:10px;">
+          <div>
+            <div class="kicker">14 · v0.2 Empirical Results (M4 Pro MPS, 3 Seeds)</div>
+            <h2>J<sub>G</sub> Unlocks 28×–33× Range &amp; Gated Fusion Signal</h2>
+          </div>
+          <span class="badge teal" style="white-space:nowrap;">Issue #5 · v0.2</span>
+        </div>
+
+        <div class="slide-body" style="gap:12px;">
+          <div style="display:grid; grid-template-columns: 1.38fr 0.92fr; gap:20px; align-items:center;">
+            <div style="background:#ffffff; border:1px solid var(--border); border-radius:10px; padding:6px;">
+              <img src="../assets/v2_residual_jacobian_comparison.png" alt="v0.2 residual-operator Jacobian trajectories and controller comparison" style="width:100%; height:auto; display:block; border-radius:6px;" />
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:11px;">
+              <div class="card tint-teal" style="padding:12px 15px;">
+                <h3 style="font-size:14.5px; margin-bottom:4px;">1. Prop. 2 Decisively Confirmed</h3>
+                <p style="font-size:13px; line-height:1.42;"><span class="math">κ<sub>G</sub></span> spans <strong>28.7×</strong> on Maze (1.35→0.05) &amp; <strong>33.3×</strong> on WikiText-2 (0.33→0.01); <span class="math">ρ<sub>G</sub></span> separates expanding planning (+0.17→−0.02) from pure LM damping (−0.26→−0.01). Per-token <span class="math">ρ(κ<sub>G</sub>, surp) = −0.276</span> (7× stronger than v0.1).</p>
+              </div>
+              <div class="card tint-blue" style="padding:12px 15px;">
+                <h3 style="font-size:14.5px; margin-bottom:4px;">2. Gated Fusion Beats Controls — With Variance</h3>
+                <p style="font-size:13px; line-height:1.42;">On Maze, <span class="code-inline">gated jgar_v2_fd</span> leads <span class="code-inline">residual</span> &amp; <span class="code-inline">random</span> on ID (<strong>93.1%</strong> vs 91.1/92.1%), OOD (<strong>18.2%</strong>), &amp; alignment (<strong>ρ=+0.69</strong>). On LM, balanced gating cuts PPL to <strong>11.27</strong> (2.43 steps vs 2.87; ρ=+0.11 vs −0.08).</p>
+              </div>
+              <div class="card tint-amber" style="padding:12px 15px;">
+                <h3 style="font-size:14.5px; margin-bottom:4px;">3. Honest Limits &amp; Next Tests</h3>
+                <p style="font-size:13px; line-height:1.42;">Pure <span class="code-inline">diag_only</span> loses semantic context on sparse mazes (ρ&lt;0). Across 3 seeds, gated error bars still overlap — <strong>n≥10 seeds &amp; 10M–50M LMs</strong> are needed to prove or refute H1–H4.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <div><strong>JGAR</strong> — Jacobian-Guided Adaptive Recurrence</div>
+          <div>15 / 16</div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SLIDE 16: CALL FOR CONTRIBUTIONS -->
       <!-- ============================================================ -->
       <section class="slide title-slide">
         <div class="slide-header">
           <div>
-            <div class="kicker">13 · Open Science</div>
+            <div class="kicker">15 · Open Science</div>
             <h2>Join the Experiment — Contributions Welcome!</h2>
           </div>
-          <span class="badge teal">Open Source</span>
+          <span class="badge teal">Open Source · v0.2</span>
         </div>
 
         <div class="slide-body" style="gap:20px;">
           <div class="grid-3">
             <div class="card tint-blue">
-              <h3>Run &amp; Report Benchmarks</h3>
-              <p>Execute Tier 1–3 baselines &amp; ablations on a single GPU or Mac. Submit positive <strong>or negative</strong> findings via our Experiment Report issue template.</p>
+              <h3>Scale to n≥10 Seeds &amp; 50M LMs</h3>
+              <p>Test whether v0.2 <span class="code-inline">gated</span> <span class="math">J<sub>G</sub></span> gains over <span class="code-inline">residual_only</span> hold statistically. Submit positive <strong>or negative</strong> findings via Experiment Report issues.</p>
             </div>
             <div class="card tint-teal">
-              <h3>Systems &amp; Theory</h3>
-              <p>Optimize <span class="code-inline">torch.func.jvp</span> / MLX / JAX probes, test finite-difference surrogates, or tighten contraction &amp; variance bounds.</p>
+              <h3>Systems &amp; Warmup Theory</h3>
+              <p>Test deep-supervision warmup, optimize <span class="code-inline">torch.func.jvp</span> / MLX / JAX probes, or fix the late-step fp32 FD cancellation floor.</p>
             </div>
             <div class="card tint-amber">
               <h3>Co-Authorship for v1.0</h3>
@@ -1363,20 +1457,20 @@
 
           <div class="hypothesis-box" style="padding:24px 32px;">
             <div style="font-size:13px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--teal); margin-bottom:8px;">
-              Public Repository · LaTeX Paper · Slides · PyTorch Reference Code
+              Public Repository · LaTeX Paper (v0.2) · Slides · Simulator · JSON Logs
             </div>
             <div style="font-family:var(--font-mono); font-size:21px; font-weight:700; color:var(--blue); margin-bottom:10px;">
               github.com/Sdefendre/jacobian-guided-adaptive-recurrence
             </div>
             <div style="font-size:14.5px; color:var(--ink-muted);">
-              Paper &amp; Slides: <strong>CC-BY-4.0</strong> &nbsp;·&nbsp; Reference Code: <strong>MIT License</strong> &nbsp;·&nbsp; Open Issues, PRs &amp; Critiques Encouraged
+              Paper &amp; Slides: <strong>CC-BY-4.0</strong> &nbsp;·&nbsp; Reference Code: <strong>MIT License</strong> &nbsp;·&nbsp; Open Issues (#1, #2, #5), PRs &amp; Critiques Encouraged
             </div>
           </div>
         </div>
 
         <div class="slide-footer">
           <div><strong>Steve Defendre</strong> · Thank you for reading &amp; testing JGAR</div>
-          <div>14 / 14</div>
+          <div>16 / 16</div>
         </div>
       </section>
 
@@ -1386,7 +1480,7 @@
   <!-- Interactive Presentation HUD (hidden during print/PDF export) -->
   <div id="hud">
     <button id="btn-prev" title="Previous slide (←)">←</button>
-    <span id="counter">01 / 14</span>
+    <span id="counter">01 / 16</span>
     <button id="btn-next" title="Next slide (→)">→</button>
     <button id="btn-grid" title="Toggle grid overview (G)">Grid</button>
     <button id="btn-print" title="Print / Save PDF (P)">PDF</button>

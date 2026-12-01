@@ -1,6 +1,6 @@
 # Jacobian-Guided Adaptive Recurrence (JGAR)
 
-> **Working Paper · Open Research Proposal (v0.1)** — *Jacobian-Guided Adaptive Recurrence (JGAR)* is a working name for a proposed experimental architecture, **not** an established or empirically validated research method. Positive results, negative results, ablations, and mathematical critiques are all explicitly welcome.
+> **Working Paper · Open Research Proposal & Preliminary Evaluation (v0.2)** — *Jacobian-Guided Adaptive Recurrence (JGAR)* remains an experimental architecture under active empirical testing, **not** an established or validated method. This v0.2 update incorporates multi-seed Tier 1–3 benchmarks, candid null margins, a falsified Tier 1 KL-warmup diagnosis, and our Proposition 2 residual-operator decomposition ($J_G = J_F - I$). Positive results, negative results, ablations, and mathematical critiques are all explicitly welcome.
 
 [![Build Paper & Run Tests](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/actions/workflows/build-paper.yml/badge.svg)](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/actions/workflows/build-paper.yml)
 [![Project Page & Simulator](https://img.shields.io/badge/Live%20Site-Simulator%20%26%20Slides-0f766e.svg)](https://sdefendre.github.io/jacobian-guided-adaptive-recurrence/)
@@ -37,19 +37,31 @@ Because materializing full state-to-state Jacobians scales as $\mathcal{O}(D^2)$
 | Artifact | Location | Description |
 |---|---|---|
 | **Live Project Page & Simulator** | [sdefendre.github.io/jacobian-guided-adaptive-recurrence](https://sdefendre.github.io/jacobian-guided-adaptive-recurrence/) ([`site/index.html`](site/index.html)) | Interactive 2D dynamical phase-space simulator (live exact JVP saddle escape vs. residual-only trap), inline links to slides & PDF |
-| **arXiv-Style Research Paper (PDF)** | [`paper/jgar_paper.pdf`](paper/jgar_paper.pdf) | 13-page preprint with 26 verified academic references, mathematical formulation, complexity break-even bounds, failure modes, and falsifiable experimental protocol |
-| **LaTeX Source & arXiv Bundle** | [`paper/main.tex`](paper/main.tex), [`paper/references.bib`](paper/references.bib) | Full reproducible LaTeX + TikZ figures + `arxiv.sty` (`make pdf` and `make arxiv-tar` for direct arXiv upload) |
-| **Accompanying Slides (PDF & Web)** | [`slides/jgar_slides.pdf`](slides/jgar_slides.pdf) · [Live Web Deck](https://sdefendre.github.io/jacobian-guided-adaptive-recurrence/slides/index.html) | 14-slide 16:9 presentation deck ready for talks, reading groups, and offline browser presenting |
-| **Tier 1 Benchmark Harness & Colab** | [`code/scripts/train_tier1.py`](code/scripts/train_tier1.py) · [`notebooks/jgar_tier1_quickstart.ipynb`](notebooks/jgar_tier1_quickstart.ipynb) | Multi-seed Tier 1 CLI & Colab notebook + [First 5-seed pilot results (Issue #1)](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/1) |
-| **Tier 2 Maze & Tier 3 Causal LM (GPU)** | [`code/scripts/train_tier2_maze.py`](code/scripts/train_tier2_maze.py) · [`code/scripts/train_tier3_lm.py`](code/scripts/train_tier3_lm.py) · [`notebooks/jgar_tier2_tier3_colab_gpu.ipynb`](notebooks/jgar_tier2_tier3_colab_gpu.ipynb) | 1-click Colab A100/L4/T4 notebook for $9\times 9$ Grid Maze (with KL warmup & per-cell sensitivity wavefronts) and Per-Token Adaptive Causal LM on WikiText-2 / TinyStories |
-| **Minimal PyTorch Reference Code** | [`code/jgar/`](code/jgar/) | JVP sensitivity probes (`probes.py`), `JGARTransformer` with all 8 ablation modes (`model.py`), Tier 1 exact-depth task generators (`tasks.py`), and unit tests |
-| **Open Research Roadmap** | [`ROADMAP.md`](ROADMAP.md) | Phased experimental milestones (Tier 1–3) & falsification checklist |
+| **arXiv-Style Research Paper (PDF)** | [`paper/jgar_paper.pdf`](paper/jgar_paper.pdf) | **18-page v0.2 preprint** with 26 verified academic references, Proposition 2 ($J_G = J_F - I$), complexity bounds, and Section 7 multi-seed Tier 1–3 empirical evaluation |
+| **LaTeX Source & arXiv Bundle** | [`paper/main.tex`](paper/main.tex), [`paper/references.bib`](paper/references.bib) | Full reproducible LaTeX + TikZ + empirical figures (`make pdf` and `make arxiv-tar` for direct arXiv upload) |
+| **Accompanying Slides (PDF & Web)** | [`slides/jgar_slides.pdf`](slides/jgar_slides.pdf) · [Live Web Deck](https://sdefendre.github.io/jacobian-guided-adaptive-recurrence/slides/index.html) | **16-slide 16:9 v0.2 deck** including preliminary Tier 1–3 results and v0.2 residual-operator plots |
+| **Tier 1 Benchmark Harness & Colab** | [`code/scripts/train_tier1.py`](code/scripts/train_tier1.py) · [`notebooks/jgar_tier1_quickstart.ipynb`](notebooks/jgar_tier1_quickstart.ipynb) | Multi-seed Tier 1 CLI, `compare_tier1_arms.py`, & Colab notebook ([Issue #1](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/1), [PR #3](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/pull/3), [PR #4](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/pull/4)) |
+| **Tier 2 Maze & Tier 3 Causal LM (GPU)** | [`code/scripts/train_tier2_maze.py`](code/scripts/train_tier2_maze.py) · [`code/scripts/train_tier3_lm.py`](code/scripts/train_tier3_lm.py) · [`notebooks/jgar_tier2_tier3_colab_gpu.ipynb`](notebooks/jgar_tier2_tier3_colab_gpu.ipynb) | Grid Maze (per-cell sensitivity wavefronts), Per-Token Adaptive Causal LM on WikiText-2, and v0.2 `jgar_v2_dir`/`jgar_v2_fd` + `diag_only`/`gated` sweeps ([Issue #2](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/2), [Issue #5](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/5)) |
+| **PyTorch Reference Code & Tests** | [`code/jgar/`](code/jgar/) · [`code/tests/`](code/tests/) | Matrix-free JVP & FD probes (`probes.py`, including v0.2 `residual_jacobian_jvp/fd`), `JGARTransformer`, `JGARGridMazeModel`, `JGARLanguageModel`, and 23 passing unit tests |
+| **Open Research Roadmap** | [`ROADMAP.md`](ROADMAP.md) | Phased experimental milestones (Tiers 1–3, v0.2 $J_G$ analysis, & v1.0 open tests) |
+
+---
+
+## Preliminary Empirical Snapshot (v0.2 — Candid Summary)
+
+All raw multi-seed JSON logs and plots live in [`experiments/`](experiments/):
+
+- **[Issue #1](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/1) & [PR #3](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/pull/3)/[#4](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/pull/4) (Tier 1 `pointer_chase`, 5 seeds + 120-run KL-warmup study):** Raw v0.1 JGAR matched `residual_only` and `random_probe` within noise (`~61%` vs `56.5%`/`60.0%`), `jgar_fd` ran `1.9×` faster than exact JVP, and the 3-arm KL-warmup follow-up cleanly **falsified** the Issue #1 hypothesis that epoch-0 KL caused early halting (removing $\beta$ collapsed halting to step 1, $\Delta\text{ID} = -12.9\text{ pp}$).
+- **[Issue #2](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/2) (Tier 2 $7\times 7$ Maze & Tier 3 WikiText-2 Byte LM, 3 seeds, M4 Pro MPS):** Adaptive controllers cut Maze steps by 51% with strong depth alignment ($\rho \approx +0.64$), but raw v0.1 probes again showed null margins over controls—exposing **residual-identity saturation ($\kappa_F \to 1.00$ under $J_F = I + J_G$)** and **hidden-state feature drowning** (`11.64` identical PPL across modes on WikiText-2).
+- **[Issue #5](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/5) (v0.2 Residual-Operator $J_G = J_F - I$ & Controller Ablations, 3 seeds, M4 Pro MPS):** Subtracting $\hat{u}$ at zero extra probe cost confirmed **Proposition 2** ($\kappa_G$ spans **$28.7\times$** on Maze and **$33.3\times$** on WikiText-2; signed $\rho_G$ separates expanding planning from pure LM damping; per-token $\rho(\kappa_G, \text{surprisal}) = -0.276$, $7\times$ stronger than v0.1). Balanced **`gated` + `jgar_v2_fd`** cut WikiText-2 PPL to **`11.27`** (`2.43` vs `2.87` steps) and led both controls across Maze ID (`93.1%`), OOD (`18.2%`), and alignment (`ρ = +0.691`), **though 3-seed variance remains too wide to claim statistical significance**—making high-power ($n \ge 10$ seed) and 10M–50M LM verification the #1 next test!
+
+![v0.2 Residual-Operator Jacobian Comparison](experiments/v2_residual_jacobian_comparison.png)
 
 ---
 
 ## Why Contribute? (Open-Science Invitation)
 
-This repository is intentionally released at **v0.1** prior to claiming any benchmark wins so the community can collaboratively test, sharpen, or cleanly falsify the idea. **Negative results and counterexamples are valued just as highly as positive results.**
+This repository is intentionally developed in the open so the community can collaboratively test, sharpen, or cleanly falsify JGAR. **Negative results and counterexamples are valued just as highly as positive results.**
 
 ### High-Impact Ways to Contribute
 
@@ -118,7 +130,7 @@ If you reference this working paper, experimental protocol, or starter implement
   author       = {Defendre, Steve},
   year         = {2026},
   month        = nov,
-  howpublished = {Working Paper (v0.1), GitHub},
+  howpublished = {Working Paper (v0.2), GitHub},
   url          = {https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence}
 }
 ```

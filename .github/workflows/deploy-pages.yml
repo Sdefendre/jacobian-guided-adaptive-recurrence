@@ -34,7 +34,7 @@ jobs:
           cp slides/index.html _site/slides/index.html
           cp slides/jgar_slides.pdf _site/slides/jgar_slides.pdf
           cp paper/jgar_paper.pdf _site/paper/jgar_paper.pdf
-          cp assets/jgar-architecture.svg _site/assets/jgar-architecture.svg
+          cp assets/* _site/assets/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

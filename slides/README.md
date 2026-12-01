@@ -1,6 +1,6 @@
 # JGAR Accompanying Slides
 
-This folder contains the accompanying 14-slide widescreen (16:9) presentation deck for **Jacobian-Guided Adaptive Recurrence (JGAR)**.
+This folder contains the accompanying 16-slide widescreen (16:9) presentation deck (v0.2) for **Jacobian-Guided Adaptive Recurrence (JGAR)**.
 
 - **[`jgar_slides.pdf`](./jgar_slides.pdf)** — Print-ready 16:9 presentation PDF.
 - **[`index.html`](./index.html)** — Zero-dependency, self-contained interactive HTML/SVG slide deck (works completely offline).
