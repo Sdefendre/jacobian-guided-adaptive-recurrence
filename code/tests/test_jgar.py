@@ -358,5 +358,16 @@ class TestCompareTier1Arms(unittest.TestCase):
         self.assertIn("+20.0 ± 0.0 (2/2)", paired)
         self.assertNotIn("Final-step readout", paired_table(arms, "old", "new"))
 
+    def test_chance_accuracy_from_config(self):
+        from scripts.compare_tier1_arms import chance_accuracy
+
+        def arm(n):
+            return {"pondernet": {0: {"config": {"num_classes": n}}}}
+
+        self.assertAlmostEqual(chance_accuracy({"a": arm(8)}), 12.5)
+        self.assertAlmostEqual(chance_accuracy({"a": arm(2), "b": arm(2)}), 50.0)
+        self.assertIsNone(chance_accuracy({"a": arm(2), "b": arm(8)}))
+        self.assertIsNone(chance_accuracy({"a": {"pondernet": {0: {}}}}))
+
 if __name__ == "__main__":
     unittest.main()

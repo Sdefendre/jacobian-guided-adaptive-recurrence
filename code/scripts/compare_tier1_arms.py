@@ -400,6 +400,18 @@ def plot(arms: Dict[str, Rows], out_png: Path, title: str) -> None:
     print(f"Saved comparison plot to {out_png}")
 
 
+def chance_accuracy(arms: Dict[str, Rows]) -> float | None:
+    """Chance accuracy (%) = 100 / num_classes from the logged configs; None if absent or inconsistent."""
+    classes = {
+        int(r["config"]["num_classes"])
+        for arm in arms.values()
+        for rows in arm.values()
+        for r in rows.values()
+        if isinstance(r.get("config"), dict) and r["config"].get("num_classes")
+    }
+    return 100.0 / classes.pop() if len(classes) == 1 else None
+
+
 def plot_readout(arms: Dict[str, Rows], out_png: Path, title: str, depths: Sequence[str] = ("3", "4")) -> None:
     """Per-step readout accuracy curves (t = 1..T) at the given hop depths, adaptive modes pooled per seed."""
     import matplotlib
@@ -413,6 +425,7 @@ def plot_readout(arms: Dict[str, Rows], out_png: Path, title: str, depths: Seque
         return
     colors = {lab: ARM_COLORS[i % len(ARM_COLORS)] for i, lab in enumerate(arms)}
     ink, muted, grid = "#0b0b0b", "#52514e", "#e4e3df"
+    chance = chance_accuracy(arms)
     fig, axes = plt.subplots(1, len(depths), figsize=(6.2 * len(depths), 4.2), dpi=150, squeeze=False)
     fig.patch.set_facecolor("#fcfcfb")
     for ax, k in zip(axes[0], depths):
@@ -442,7 +455,8 @@ def plot_readout(arms: Dict[str, Rows], out_png: Path, title: str, depths: Seque
                 if fixed_curves:
                     ax.plot(t, [statistics.mean(c) for c in zip(*fixed_curves)], color=colors[lab], linestyle=":",
                             linewidth=1.4)
-        ax.axhline(100.0 / 8, color=muted, linewidth=0.8, linestyle="--")
+        if chance is not None:
+            ax.axhline(chance, color=muted, linewidth=0.8, linestyle="--")
         ax.set_xlabel("recurrent step t (readout of step t's own logits)")
         ax.set_ylabel("ID accuracy (%)")
         ax.set_ylim(0, 105)
@@ -453,7 +467,8 @@ def plot_readout(arms: Dict[str, Rows], out_png: Path, title: str, depths: Seque
         for side in ("top", "right"):
             ax.spines[side].set_visible(False)
     axes[0][0].legend(frameon=False, fontsize=7.5, loc="upper left")
-    axes[0][-1].text(0.99, 0.02, "dotted = fixed T=6 of same arm; dashed = chance (1/8); bars = ±1 SEM across seeds",
+    chance_note = f"dashed = chance ({chance:.1f}%); " if chance is not None else ""
+    axes[0][-1].text(0.99, 0.02, f"dotted = fixed T=6 of same arm; {chance_note}bars = ±1 SEM across seeds",
                      transform=axes[0][-1].transAxes, ha="right", va="bottom", fontsize=7, color=muted)
     if title:
         fig.suptitle(title, fontweight="bold", color=ink, x=0.01, ha="left")
