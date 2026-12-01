@@ -44,6 +44,7 @@ ControllerMode = Literal[
 ]
 
 ControllerType = Literal["concat", "diag_only", "gated"]
+TaskLossType = Literal["halt", "uniform", "mix"]
 
 
 @dataclass
@@ -68,6 +69,12 @@ class JGARConfig:
     fd_step_size: float = 1e-3
     dropout: float = 0.0
     pool: Literal["mean", "last"] = "mean"
+    # Task-loss objective for halting modes (``fixed`` always uses its native last-step CE):
+    #   "halt"    : sum_t p_t * CE_t                      (PonderNet expected loss; default)
+    #   "uniform" : mean_t CE_t                           (uniform deep supervision)
+    #   "mix"     : sum_t p_t * CE_t + w * mean_t CE_t     (w = uniform_weight)
+    task_loss: TaskLossType = "halt"
+    uniform_weight: float = 1.0
 
 
 @dataclass
@@ -400,7 +407,16 @@ def compute_jgar_loss(
         targets.unsqueeze(1).expand(bsz, t_steps).reshape(bsz * t_steps),
         reduction="none",
     ).view(bsz, t_steps)
-    task_loss = (output.halting_probs * per_step_ce).sum(dim=1).mean()
+    halt_task_loss = (output.halting_probs * per_step_ce).sum(dim=1).mean()
+    uniform_task_loss = per_step_ce.mean()
+    if cfg.mode == "fixed" or cfg.task_loss == "halt":
+        task_loss = halt_task_loss
+    elif cfg.task_loss == "uniform":
+        task_loss = uniform_task_loss
+    elif cfg.task_loss == "mix":
+        task_loss = halt_task_loss + cfg.uniform_weight * uniform_task_loss
+    else:
+        raise ValueError(f"Unknown task_loss: {cfg.task_loss}")
 
     # KL divergence toward truncated geometric prior p_geo(lambda_p)
     if cfg.mode == "fixed" or beta <= 0.0:
@@ -423,6 +439,8 @@ def compute_jgar_loss(
     return {
         "loss": total,
         "task_loss": task_loss,
+        "halt_task_loss": halt_task_loss.detach(),
+        "uniform_task_loss": uniform_task_loss.detach(),
         "kl_loss": kl_loss,
         "jac_loss": jac_loss,
         "mean_steps": output.expected_steps.mean(),

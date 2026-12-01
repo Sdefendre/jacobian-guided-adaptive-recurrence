@@ -243,6 +243,51 @@ class TestPyTorchJGAR(unittest.TestCase):
         self.assertTrue(res["kl_schedule"]["enabled"])
 
 
+    def test_task_loss_objectives(self):
+        import torch.nn.functional as F
+
+        torch.manual_seed(0)
+        base = dict(vocab_size=6, num_classes=3, d_model=16, n_heads=2, d_ff=32, max_seq_len=5, max_steps=3, kl_beta=0.0)
+        tokens = torch.randint(0, 6, (4, 5))
+        targets = torch.randint(0, 3, (4,))
+        for mode in ("pondernet", "jgar_dir", "fixed"):
+            losses = {}
+            for obj in ("halt", "uniform", "mix"):
+                torch.manual_seed(1)
+                cfg = JGARConfig(mode=mode, task_loss=obj, uniform_weight=0.5, **base)
+                out = JGARTransformer(cfg)(tokens)
+                losses[obj] = compute_jgar_loss(out, targets, cfg)
+                ce = F.cross_entropy(
+                    out.step_logits.reshape(-1, 3), targets.unsqueeze(1).expand(4, 3).reshape(-1), reduction="none"
+                ).view(4, 3)
+                halt = (out.halting_probs * ce).sum(1).mean()
+                uni = ce.mean()
+                self.assertTrue(torch.allclose(losses[obj]["halt_task_loss"], halt))
+                self.assertTrue(torch.allclose(losses[obj]["uniform_task_loss"], uni))
+                if mode == "fixed" or obj == "halt":
+                    expected = halt
+                elif obj == "uniform":
+                    expected = uni
+                else:
+                    expected = halt + 0.5 * uni
+                self.assertTrue(torch.allclose(losses[obj]["task_loss"], expected), (mode, obj))
+            if mode == "fixed":  # fixed ignores the task-loss flag
+                self.assertTrue(torch.allclose(losses["halt"]["loss"], losses["uniform"]["loss"]))
+
+    def test_tier1_step_accuracy_diagnostic(self):
+        res = run_single_experiment(
+            task="pointer_chase", mode="pondernet", seed=0, epochs=1, train_size=16, eval_size=8, batch_size=8,
+            lr=1e-3, d_model=16, n_heads=2, max_steps=3, ood_max_steps=4, probe_cadence=1, hutchinson_probes=1,
+            detach_diagnostics=True, kl_beta=0.05, prior_lambda=0.35, device_str="cpu", task_loss="mix",
+        )
+        self.assertEqual(len(res["id"]["step_accuracy"]), 3)
+        self.assertEqual(len(res["ood"]["step_accuracy"]), 4)
+        for d in res["id"]["by_depth"].values():
+            self.assertEqual(len(d["step_accuracy"]), 3)
+        self.assertEqual(res["task_loss"]["type"], "mix")
+        self.assertIn("uniform_task_loss", res["train_log"][0])
+
+
 class TestKLWarmupSchedule(unittest.TestCase):
     def test_default_is_constant(self):
         for step in (0, 5, 1000):
