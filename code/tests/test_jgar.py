@@ -487,6 +487,11 @@ class TestRound4Analysis(unittest.TestCase):
         self.assertEqual(len(rows), 3 + 3 * 7)
         self.assertEqual(rows[0]["mode"], "fixed")
         self.assertEqual(rows[0]["stalled"], 1.0)
+        from scripts.export_tier1_round4 import arm_summary_md
+
+        md = arm_summary_md({"e30": e30}, {"e30": seeds})
+        self.assertIn("| `fixed` | 3 | 66.7 ± ", md)
+        self.assertIn("| 2/3 |", md)
 
 
 if __name__ == "__main__":

@@ -103,6 +103,36 @@ def paired_tests(e30: Rows, e90: Rows, seeds: Sequence[int], e180: Optional[Rows
     return tests
 
 
+def arm_summary_md(arms: Dict[str, Rows], seeds_by_arm: Dict[str, Sequence[int]]) -> str:
+    """Per arm and mode: mean ± 95% t half-width across seeds (not paired) for each metric."""
+    from compare_tier1_arms import t_critical
+    import math
+    import statistics
+
+    cols = ("ID", "k3", "k4", "OOD", "rho", "E[T]")
+    lines = []
+    for arm_name, arm in arms.items():
+        seeds = list(seeds_by_arm[arm_name])
+        lines += [f"#### Arm `{arm_name}` (seeds {seeds[0]}–{seeds[-1]} where present, n per mode in the table; mean ± 95% t half-width across seeds, not paired)", "",
+                  "| Mode | n | ID (%) | k=3 (%) | k=4 (%) | OOD (%) | ρ | E[T] | stalled (ID < 85%) |",
+                  "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        for mode in [m for m in MODE_ORDER if m in arm]:
+            ss = [s for s in seeds if s in arm[mode]]
+            if len(ss) < 2:
+                continue
+            cells = []
+            for name in cols:
+                f, scale, _ = METRICS[name]
+                v = [f(arm[mode][s]) * scale for s in ss]
+                hw = t_critical(len(v) - 1, 0.95) * statistics.stdev(v) / math.sqrt(len(v))
+                dec = 3 if name == "rho" else (2 if name == "E[T]" else 1)
+                cells.append(f"{statistics.mean(v):.{dec}f} ± {hw:.{dec}f}")
+            st = int(sum(stalled(arm[mode][s]) for s in ss))
+            lines.append(f"| `{mode}` | {len(ss)} | " + " | ".join(cells) + f" | {st}/{len(ss)} |")
+        lines.append("")
+    return "\n".join(lines)
+
+
 def plot(tests: Dict[str, dict], keys: Sequence[str], out_png: Path, title: str) -> None:
     import matplotlib
 
@@ -149,6 +179,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p.add_argument("--out-csv", type=Path)
     p.add_argument("--out-json", type=Path)
     p.add_argument("--out-png", type=Path)
+    p.add_argument("--out-arm-md", type=Path, help="per-arm, per-mode mean ± 95%% t table")
     args = p.parse_args(argv)
 
     def parse_seeds(text: str) -> List[int]:
@@ -175,6 +206,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                    "stall_threshold": STALL_THRESHOLD, "jgar_modes": list(JGAR_MODES), "tests": tests}
         args.out_json.write_text(json.dumps(payload, indent=2) + "\n")
         print(f"Saved per-seed paired differences to {args.out_json}")
+    if args.out_arm_md:
+        c_seeds = parse_seeds(args.part_c_seeds)
+        sba = {"e30": seeds, "e90": seeds, "e180": c_seeds}
+        sub = {k: v for k, v in arms.items()}
+        if e180 is not None:  # Part C compares on its own seeds: also show e90 restricted to them
+            sub = {"e90 (Part C seeds)": arms["e90"], "e180": e180}
+            sba["e90 (Part C seeds)"] = c_seeds
+        args.out_arm_md.write_text(arm_summary_md(sub, sba))
+        print(f"Saved per-arm summary to {args.out_arm_md}")
     if args.out_png:
         keys = ["A_k3", "A_k4", "A_stall", "B_ID", "B_rho"]
         title = f"Tier 1 round 4 pre-registered tests, n = {len(seeds)} seeds (paired per seed)"
