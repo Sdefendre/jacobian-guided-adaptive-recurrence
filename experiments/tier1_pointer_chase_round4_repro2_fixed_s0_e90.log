@@ -1,0 +1,10 @@
+[pointer_chase | fixed         | seed=0] ID= 92.0% OOD= 27.8% steps=6.00 rho=+0.000 (52.923s)
+
+### Markdown Summary (paste into Experiment Report Issue)
+
+| Mode | Params | ID Acc (%) | OOD Acc (%) | Mean Steps (ID) | Depth Spearman ρ (ID) | Eval ms / ex |
+|---|---:|---:|---:|---:|---:|---:|
+| `fixed` | 42,377 | 92.0 | 27.8 | 6.00 | 0.000 | 0.07 |
+
+Saved full JSON results & trajectories to experiments/tier1_pointer_chase_round4_repro2_fixed_s0_e90.json
+Saved run metadata to experiments/tier1_pointer_chase_round4_repro2_fixed_s0_e90.meta.json
