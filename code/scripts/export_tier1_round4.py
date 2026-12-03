@@ -145,7 +145,7 @@ def plot(tests: Dict[str, dict], keys: Sequence[str], out_png: Path, title: str)
         t = tests[key]
         sc = t["display_scale"]
         ys = [d * sc for d in t["per_seed_diff"]]
-        xs = [0.0 + 0.18 * ((i % 5) - 2) / 2 for i in range(len(ys))]
+        xs = [0.4 * (i / max(1, len(ys) - 1) - 0.5) for i in range(len(ys))]  # seed order, no overlap
         ax.axhline(0, color=muted, lw=1, zorder=1)
         ax.scatter(xs, ys, s=28, color="#8a8984", edgecolor="white", linewidth=1, zorder=2, label="per seed")
         ax.errorbar([0.45], [t["mean"] * sc], yerr=[[t["half_width_95"] * sc]], fmt="o", ms=7, color=accent,
