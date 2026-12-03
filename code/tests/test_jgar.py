@@ -459,5 +459,35 @@ class TestRound4Analysis(unittest.TestCase):
         with self.assertRaises(ValueError):
             part_b({"jgar_dir": {}}, seeds)
 
+    def test_export_paired_tests_and_rows(self):
+        from scripts.export_tier1_round4 import paired_tests, per_run_rows
+
+        def row(acc, rho=0.0, steps=4.0):
+            by_depth = {str(k): {"accuracy": acc} for k in (1, 2, 3, 4)}
+            return {"id": {"accuracy": acc, "depth_spearman": rho, "mean_steps": steps, "by_depth": by_depth},
+                    "ood": {"accuracy": 0.3}, "train_seconds": 1.0}
+
+        seeds = [0, 1, 2]
+        e30 = {"fixed": {0: row(0.5), 1: row(0.6), 2: row(0.9)}}
+        e90 = {
+            "fixed": {0: row(0.9), 1: row(0.95), 2: row(0.99)},
+            **{m: {s: row(0.6 + 0.01 * s, 0.5, 4.2) for s in seeds} for m in ("jgar_dir", "jgar_fd", "jgar_hutch", "jgar_full")},
+            "random_probe": {s: row(0.5 + 0.02 * s, 0.4, 4.0) for s in seeds},
+            "pondernet": {s: row(0.5, 0.4, 4.0) for s in seeds},
+        }
+        t = paired_tests(e30, e90, seeds, e180=e90, c_seeds=seeds)
+        self.assertEqual(t["A_stall"]["per_seed_diff"], [-1.0, -1.0, 0.0])
+        self.assertEqual(t["A_k3"]["n"], 3)
+        for got, want in zip(t["B_ID"]["per_seed_diff"], [0.1, 0.09, 0.08]):
+            self.assertAlmostEqual(got, want)
+        self.assertEqual(t["B_ID"]["verdict"], "supported")
+        self.assertEqual(t["B_E[T]"]["verdict"], "descriptive")
+        self.assertEqual(t["C_k3"]["per_seed_diff"], [0.0, 0.0, 0.0])
+        rows = per_run_rows({"e30": e30, "e90": e90})
+        self.assertEqual(len(rows), 3 + 3 * 7)
+        self.assertEqual(rows[0]["mode"], "fixed")
+        self.assertEqual(rows[0]["stalled"], 1.0)
+
+
 if __name__ == "__main__":
     unittest.main()
