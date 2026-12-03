@@ -1,0 +1,58 @@
+/Users/stevesmacmini/.venvs/jgar/lib/python3.13/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+[pointer_chase | fixed         | seed=10] ID= 63.5% OOD= 26.5% steps=6.00 rho=+0.000 (53.573s)
+[pointer_chase | fixed         | seed=11] ID= 72.2% OOD= 32.0% steps=6.00 rho=+0.000 (53.883s)
+[pointer_chase | fixed         | seed=12] ID=100.0% OOD= 29.5% steps=6.00 rho=+0.000 (53.527s)
+[pointer_chase | fixed         | seed=13] ID=100.0% OOD= 30.2% steps=6.00 rho=+0.000 (53.103s)
+[pointer_chase | fixed         | seed=14] ID=100.0% OOD= 28.2% steps=6.00 rho=+0.000 (53.183s)
+[pointer_chase | pondernet     | seed=10] ID= 65.0% OOD= 29.5% steps=3.97 rho=+0.641 (54.911s)
+[pointer_chase | pondernet     | seed=11] ID= 65.5% OOD= 28.0% steps=4.22 rho=+0.581 (54.783s)
+[pointer_chase | pondernet     | seed=12] ID=100.0% OOD= 29.8% steps=4.29 rho=+0.908 (54.743s)
+[pointer_chase | pondernet     | seed=13] ID= 66.8% OOD= 27.8% steps=4.04 rho=+0.626 (54.654s)
+[pointer_chase | pondernet     | seed=14] ID=100.0% OOD= 27.7% steps=4.28 rho=+0.938 (54.623s)
+[pointer_chase | residual_only | seed=10] ID= 71.8% OOD= 28.2% steps=4.12 rho=+0.756 (54.88s)
+[pointer_chase | residual_only | seed=11] ID= 88.5% OOD= 28.2% steps=3.99 rho=+0.746 (54.774s)
+[pointer_chase | residual_only | seed=12] ID= 99.7% OOD= 30.3% steps=4.12 rho=+0.800 (55.686s)
+[pointer_chase | residual_only | seed=13] ID= 99.7% OOD= 28.3% steps=4.24 rho=+0.825 (55.211s)
+[pointer_chase | residual_only | seed=14] ID= 63.7% OOD= 24.8% steps=4.21 rho=+0.741 (55.336s)
+[pointer_chase | random_probe  | seed=10] ID= 44.8% OOD= 26.5% steps=4.02 rho=+0.226 (55.102s)
+[pointer_chase | random_probe  | seed=11] ID= 62.5% OOD= 29.7% steps=4.38 rho=+0.720 (55.245s)
+[pointer_chase | random_probe  | seed=12] ID= 44.8% OOD= 24.0% steps=4.14 rho=+0.402 (55.363s)
+[pointer_chase | random_probe  | seed=13] ID=100.0% OOD= 29.5% steps=4.25 rho=+0.907 (55.161s)
+[pointer_chase | random_probe  | seed=14] ID= 99.7% OOD= 27.2% steps=4.20 rho=+0.858 (55.23s)
+[pointer_chase | jgar_dir      | seed=10] ID= 46.7% OOD= 29.0% steps=4.11 rho=+0.499 (148.554s)
+[pointer_chase | jgar_dir      | seed=11] ID= 94.7% OOD= 27.7% steps=4.23 rho=+0.834 (148.551s)
+[pointer_chase | jgar_dir      | seed=12] ID= 45.5% OOD= 24.7% steps=3.98 rho=+0.517 (148.873s)
+[pointer_chase | jgar_dir      | seed=13] ID= 98.7% OOD= 30.0% steps=4.14 rho=+0.787 (149.741s)
+[pointer_chase | jgar_dir      | seed=14] ID= 65.8% OOD= 27.2% steps=3.97 rho=+0.726 (148.674s)
+[pointer_chase | jgar_fd       | seed=10] ID= 47.3% OOD= 33.3% steps=3.97 rho=+0.531 (76.847s)
+[pointer_chase | jgar_fd       | seed=11] ID= 69.2% OOD= 33.5% steps=4.35 rho=+0.676 (76.775s)
+[pointer_chase | jgar_fd       | seed=12] ID= 48.5% OOD= 22.7% steps=4.21 rho=+0.433 (77.334s)
+[pointer_chase | jgar_fd       | seed=13] ID= 99.7% OOD= 27.7% steps=4.14 rho=+0.753 (76.782s)
+[pointer_chase | jgar_fd       | seed=14] ID=100.0% OOD= 30.7% steps=4.08 rho=+0.776 (76.682s)
+[pointer_chase | jgar_hutch    | seed=10] ID=100.0% OOD= 26.8% steps=4.23 rho=+0.846 (151.245s)
+[pointer_chase | jgar_hutch    | seed=11] ID=100.0% OOD= 27.0% steps=4.34 rho=+0.943 (151.253s)
+[pointer_chase | jgar_hutch    | seed=12] ID= 63.8% OOD= 27.0% steps=4.17 rho=+0.468 (151.553s)
+[pointer_chase | jgar_hutch    | seed=13] ID= 71.0% OOD= 30.7% steps=4.27 rho=+0.785 (151.828s)
+[pointer_chase | jgar_hutch    | seed=14] ID= 66.7% OOD= 28.5% steps=4.31 rho=+0.816 (151.629s)
+[pointer_chase | jgar_full     | seed=10] ID=100.0% OOD= 28.5% steps=4.30 rho=+0.941 (244.794s)
+[pointer_chase | jgar_full     | seed=11] ID= 98.2% OOD= 29.3% steps=4.21 rho=+0.840 (244.896s)
+[pointer_chase | jgar_full     | seed=12] ID= 45.3% OOD= 27.8% steps=4.29 rho=+0.500 (243.233s)
+[pointer_chase | jgar_full     | seed=13] ID= 99.8% OOD= 30.7% steps=4.16 rho=+0.777 (246.514s)
+[pointer_chase | jgar_full     | seed=14] ID=100.0% OOD= 27.7% steps=4.25 rho=+0.908 (248.819s)
+
+### Markdown Summary (paste into Experiment Report Issue)
+
+| Mode | Params | ID Acc (%) | OOD Acc (%) | Mean Steps (ID) | Depth Spearman ρ (ID) | Eval ms / ex |
+|---|---:|---:|---:|---:|---:|---:|
+| `fixed` | 42,377 | 87.1 ± 17.9 | 29.3 ± 2.1 | 6.00 ± 0.00 | 0.000 ± 0.000 | 0.07 ± 0.00 |
+| `pondernet` | 42,377 | 79.5 ± 18.8 | 28.6 ± 1.0 | 4.16 ± 0.15 | 0.739 ± 0.170 | 0.07 ± 0.00 |
+| `residual_only` | 42,537 | 84.7 ± 16.4 | 28.0 ± 2.0 | 4.14 ± 0.10 | 0.774 ± 0.037 | 0.07 ± 0.00 |
+| `random_probe` | 42,537 | 70.4 ± 27.8 | 27.4 ± 2.3 | 4.20 ± 0.13 | 0.623 ± 0.297 | 0.08 ± 0.00 |
+| `jgar_dir` | 42,537 | 70.3 ± 25.5 | 27.7 ± 2.0 | 4.09 ± 0.11 | 0.672 ± 0.155 | 0.37 ± 0.00 |
+| `jgar_fd` | 42,537 | 72.9 ± 26.0 | 29.6 ± 4.5 | 4.15 ± 0.14 | 0.634 ± 0.148 | 0.14 ± 0.00 |
+| `jgar_hutch` | 42,537 | 80.3 ± 18.2 | 28.0 ± 1.6 | 4.26 ± 0.07 | 0.772 ± 0.180 | 0.38 ± 0.00 |
+| `jgar_full` | 42,537 | 88.7 ± 24.2 | 28.8 ± 1.2 | 4.24 ± 0.06 | 0.793 ± 0.176 | 0.68 ± 0.01 |
+
+Saved full JSON results & trajectories to experiments/tier1_pointer_chase_round4_armB_e90_s10-14.json
+Saved run metadata to experiments/tier1_pointer_chase_round4_armB_e90_s10-14.meta.json
