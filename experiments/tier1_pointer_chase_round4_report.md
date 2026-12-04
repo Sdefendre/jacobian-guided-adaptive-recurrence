@@ -273,7 +273,7 @@ per-segment intervals are descriptive and were not part of the pre-registered Pa
 
 Round 4 settles Part A (longer training helps `fixed` T=6 on k=3/k=4 and lowers its stall rate) and leaves H1/H2 as
 underpowered nulls. Repeating the pooled 4-mode design at the n it needs (200 seeds for Δ = 5 pp ID) would cost about
-200 × 679 s ≈ 38 h of CPU at arm-B speeds (sum of `random_probe` and the four JGAR modes per seed), which is not a good use
+200 × 678 s ≈ 38 h of CPU at arm-B speeds (sum of `random_probe` and the four JGAR modes per seed), which is not a good use
 of the mini. A narrower, cheaper confirmatory test is possible:
 
 - **One pre-specified pair, no pooling:** `jgar_fd` vs `random_probe` at 90 epochs. `jgar_fd` is the cheapest JGAR
