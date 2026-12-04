@@ -268,3 +268,24 @@ extrapolate to k=5–8 at any of the three training lengths.
 
 Part C limitations: n=5 (seeds 0–4 only), four modes, exploratory; the 30-epoch row of the OOD table and the
 per-segment intervals are descriptive and were not part of the pre-registered Part C prediction.
+
+## Proposal for round 5 (not pre-registered; for discussion)
+
+Round 4 settles Part A (longer training helps `fixed` T=6 on k=3/k=4 and lowers its stall rate) and leaves H1/H2 as
+underpowered nulls. Repeating the pooled 4-mode design at the n it needs (200 seeds for Δ = 5 pp ID) would cost about
+200 × 679 s ≈ 38 h of CPU at arm-B speeds (sum of `random_probe` and the four JGAR modes per seed), which is not a good use
+of the mini. A narrower, cheaper confirmatory test is possible:
+
+- **One pre-specified pair, no pooling:** `jgar_fd` vs `random_probe` at 90 epochs. `jgar_fd` is the cheapest JGAR
+  variant (76.9 s/seed in arm B vs 55.2 s for `random_probe`) and has the smallest ID gap to `random_probe` in round 4
+  (secondary: −1.5 ± 14.4 pp).
+- **n from round-4 SDs (post-hoc planning numbers, `analyze_tier1_round4.required_n`):** for `jgar_fd` − `random_probe`
+  the paired SD is 25.9 pp (ID) and 0.279 (ρ), so 80% power needs n = 55 at Δ = 10 pp ID and n = 63 at Δ = 0.10 ρ
+  (n = 214 at Δ = 5 pp ID is out of budget). Proposed **n = 64 fresh seeds (15–78)**, never including seeds 0–14, so the test
+  does not reuse data that shaped the hypothesis. Cost ≈ 64 × 132 s ≈ 2.3 h.
+- **Primary:** H2′ depth ρ (`jgar_fd` − `random_probe`, Δ target 0.10). **Co-primary:** H1′ ID accuracy at Δ target
+  10 pp (an explicitly coarser target; a 5 pp effect would remain undetectable and must be stated as such).
+- **Secondary:** grokked indicator (ID ≥ 85%) paired difference with exact McNemar, because round-4 outcomes are close to
+  bimodal and a rate comparison matches the data's shape better than a mean.
+- Same config, decision rule, and reproducibility check (re-run one seed-0 run bit-identically first) as round 4; write and
+  commit the PREREG before any run.
