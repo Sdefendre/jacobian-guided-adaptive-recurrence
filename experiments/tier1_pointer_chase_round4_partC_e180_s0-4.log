@@ -1,0 +1,32 @@
+[pointer_chase | fixed         | seed=0] ID= 99.7% OOD= 27.3% steps=6.00 rho=+0.000 (109.131s)
+[pointer_chase | fixed         | seed=1] ID= 52.8% OOD= 23.8% steps=6.00 rho=+0.000 (107.881s)
+[pointer_chase | fixed         | seed=2] ID= 99.8% OOD= 31.0% steps=6.00 rho=+0.000 (107.964s)
+[pointer_chase | fixed         | seed=3] ID= 51.0% OOD= 24.0% steps=6.00 rho=+0.000 (107.862s)
+[pointer_chase | fixed         | seed=4] ID=100.0% OOD= 26.5% steps=6.00 rho=+0.000 (109.343s)
+[pointer_chase | pondernet     | seed=0] ID= 64.7% OOD= 29.5% steps=4.08 rho=+0.750 (112.118s)
+[pointer_chase | pondernet     | seed=1] ID=100.0% OOD= 29.2% steps=4.16 rho=+0.786 (111.338s)
+[pointer_chase | pondernet     | seed=2] ID= 47.8% OOD= 25.5% steps=4.26 rho=+0.552 (112.559s)
+[pointer_chase | pondernet     | seed=3] ID= 63.5% OOD= 28.3% steps=3.92 rho=+0.665 (111.871s)
+[pointer_chase | pondernet     | seed=4] ID= 75.8% OOD= 29.2% steps=4.07 rho=+0.604 (111.463s)
+[pointer_chase | random_probe  | seed=0] ID= 75.0% OOD= 30.7% steps=4.16 rho=+0.818 (113.602s)
+[pointer_chase | random_probe  | seed=1] ID=100.0% OOD= 31.7% steps=4.16 rho=+0.799 (113.789s)
+[pointer_chase | random_probe  | seed=2] ID=100.0% OOD= 29.3% steps=4.28 rho=+0.916 (112.102s)
+[pointer_chase | random_probe  | seed=3] ID= 65.5% OOD= 28.8% steps=4.18 rho=+0.752 (113.945s)
+[pointer_chase | random_probe  | seed=4] ID= 99.8% OOD= 27.3% steps=4.14 rho=+0.722 (114.725s)
+[pointer_chase | jgar_fd       | seed=0] ID=100.0% OOD= 31.8% steps=4.32 rho=+0.968 (156.443s)
+[pointer_chase | jgar_fd       | seed=1] ID= 51.5% OOD= 26.3% steps=3.94 rho=+0.503 (154.879s)
+[pointer_chase | jgar_fd       | seed=2] ID=100.0% OOD= 30.0% steps=4.28 rho=+0.902 (155.996s)
+[pointer_chase | jgar_fd       | seed=3] ID=100.0% OOD= 29.0% steps=4.20 rho=+0.918 (155.639s)
+[pointer_chase | jgar_fd       | seed=4] ID= 63.3% OOD= 25.7% steps=3.69 rho=+0.282 (155.497s)
+
+### Markdown Summary (paste into Experiment Report Issue)
+
+| Mode | Params | ID Acc (%) | OOD Acc (%) | Mean Steps (ID) | Depth Spearman ρ (ID) | Eval ms / ex |
+|---|---:|---:|---:|---:|---:|---:|
+| `fixed` | 42,377 | 80.7 ± 26.3 | 26.5 ± 2.9 | 6.00 ± 0.00 | 0.000 ± 0.000 | 0.07 ± 0.00 |
+| `pondernet` | 42,377 | 70.4 ± 19.3 | 28.3 ± 1.6 | 4.10 ± 0.12 | 0.671 ± 0.098 | 0.07 ± 0.00 |
+| `random_probe` | 42,537 | 88.1 ± 16.6 | 29.6 ± 1.7 | 4.18 ± 0.05 | 0.802 ± 0.075 | 0.08 ± 0.00 |
+| `jgar_fd` | 42,537 | 83.0 ± 23.7 | 28.6 ± 2.6 | 4.08 ± 0.27 | 0.714 ± 0.305 | 0.15 ± 0.01 |
+
+Saved full JSON results & trajectories to experiments/tier1_pointer_chase_round4_partC_e180_s0-4.json
+Saved run metadata to experiments/tier1_pointer_chase_round4_partC_e180_s0-4.meta.json

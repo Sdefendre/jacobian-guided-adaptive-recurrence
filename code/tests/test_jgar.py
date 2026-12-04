@@ -384,5 +384,115 @@ class TestCompareTier1Arms(unittest.TestCase):
         self.assertIn("| `pondernet` | 1/2 | 0/2 |", table)
         self.assertIn("| **adaptive total** | **1/2** | **0/2** |", table)
 
+    def test_load_arm_spec_merges_seed_split_files(self):
+        import json as _json
+        import tempfile
+        from pathlib import Path as _Path
+
+        from scripts.compare_tier1_arms import load_arm_spec
+
+        with tempfile.TemporaryDirectory() as d:
+            a, b, c = (_Path(d) / n for n in ("a.json", "b.json", "c.json"))
+            a.write_text(_json.dumps([{"mode": "fixed", "seed": 0}, {"mode": "jgar_fd", "seed": 0}]))
+            b.write_text(_json.dumps([{"mode": "fixed", "seed": 6}, {"mode": "fixed", "seed": 5}]))
+            c.write_text(_json.dumps([{"mode": "fixed", "seed": 5}]))
+            arm = load_arm_spec(f"{a}+{b}")
+            self.assertEqual(list(arm["fixed"]), [0, 5, 6])
+            self.assertEqual(list(arm["jgar_fd"]), [0])
+            self.assertEqual(list(load_arm_spec(str(a))["fixed"]), [0])  # single path unchanged
+            with self.assertRaises(ValueError):
+                load_arm_spec(f"{b}+{c}")  # duplicate (fixed, 5)
+
+
+class TestRound4Analysis(unittest.TestCase):
+    def test_paired_ci_and_verdict(self):
+        from scripts.analyze_tier1_round4 import paired_ci, verdict
+
+        m, hw, n = paired_ci([1.0, 2.0, 3.0])
+        self.assertAlmostEqual(m, 2.0)
+        self.assertAlmostEqual(hw, 4.302652729911275 * 1.0 / 3 ** 0.5, places=6)
+        self.assertEqual(n, 3)
+        self.assertEqual(verdict(2.0, 1.0, +1), "supported")
+        self.assertEqual(verdict(-2.0, 1.0, +1), "contradicted")
+        self.assertEqual(verdict(0.5, 1.0, +1), "not resolved")
+        self.assertEqual(verdict(-2.0, 1.0, -1), "supported")
+
+    def test_mcnemar_exact(self):
+        from scripts.analyze_tier1_round4 import mcnemar_exact
+
+        self.assertAlmostEqual(mcnemar_exact(3, 0), 0.25)
+        self.assertAlmostEqual(mcnemar_exact(0, 0), 1.0)
+        self.assertAlmostEqual(mcnemar_exact(5, 5), 1.0)
+        self.assertAlmostEqual(mcnemar_exact(6, 1), 2 * (1 + 7) / 128)
+
+    def test_required_n_matches_prereg(self):
+        from scripts.analyze_tier1_round4 import required_n
+
+        self.assertEqual(required_n(30.364, 5.0), 292)
+        self.assertEqual(required_n(0.250, 0.10), 51)
+
+    def test_parts_on_synthetic_rows(self):
+        from scripts.analyze_tier1_round4 import part_a, part_b, part_c
+
+        def row(acc, rho=0.0, steps=4.0):
+            by_depth = {str(k): {"accuracy": acc} for k in (1, 2, 3, 4)}
+            return {"id": {"accuracy": acc, "depth_spearman": rho, "mean_steps": steps, "by_depth": by_depth},
+                    "ood": {"accuracy": 0.3}}
+
+        seeds = [0, 1, 2]
+        e30 = {"fixed": {0: row(0.5), 1: row(0.6), 2: row(0.9)}}
+        e90 = {
+            "fixed": {0: row(0.9), 1: row(0.95), 2: row(0.99)},
+            **{m: {s: row(0.6 + 0.01 * s, 0.5, 4.2) for s in seeds} for m in ("jgar_dir", "jgar_fd", "jgar_hutch", "jgar_full")},
+            "random_probe": {s: row(0.5 + 0.02 * s, 0.4, 4.0) for s in seeds},
+            "residual_only": {s: row(0.55, 0.45, 4.1) for s in seeds},
+            "pondernet": {s: row(0.5, 0.4, 4.0) for s in seeds},
+        }
+        a = part_a(e30, e90, seeds)
+        self.assertIn("**P1** k=3 accuracy", a)
+        self.assertIn("2/3 stalled at 30 epochs → 0/3 at 90 epochs", a)
+        b = part_b(e90, seeds)
+        self.assertIn("**H1** ID accuracy", b)
+        self.assertIn("of 48 secondary intervals exclude zero", b)
+        c = part_c(e90, e90, seeds)
+        self.assertIn("adaptive k=3 (prediction)", c)
+        with self.assertRaises(ValueError):
+            part_b({"jgar_dir": {}}, seeds)
+
+    def test_export_paired_tests_and_rows(self):
+        from scripts.export_tier1_round4 import paired_tests, per_run_rows
+
+        def row(acc, rho=0.0, steps=4.0):
+            by_depth = {str(k): {"accuracy": acc} for k in (1, 2, 3, 4)}
+            return {"id": {"accuracy": acc, "depth_spearman": rho, "mean_steps": steps, "by_depth": by_depth},
+                    "ood": {"accuracy": 0.3}, "train_seconds": 1.0}
+
+        seeds = [0, 1, 2]
+        e30 = {"fixed": {0: row(0.5), 1: row(0.6), 2: row(0.9)}}
+        e90 = {
+            "fixed": {0: row(0.9), 1: row(0.95), 2: row(0.99)},
+            **{m: {s: row(0.6 + 0.01 * s, 0.5, 4.2) for s in seeds} for m in ("jgar_dir", "jgar_fd", "jgar_hutch", "jgar_full")},
+            "random_probe": {s: row(0.5 + 0.02 * s, 0.4, 4.0) for s in seeds},
+            "pondernet": {s: row(0.5, 0.4, 4.0) for s in seeds},
+        }
+        t = paired_tests(e30, e90, seeds, e180=e90, c_seeds=seeds)
+        self.assertEqual(t["A_stall"]["per_seed_diff"], [-1.0, -1.0, 0.0])
+        self.assertEqual(t["A_k3"]["n"], 3)
+        for got, want in zip(t["B_ID"]["per_seed_diff"], [0.1, 0.09, 0.08]):
+            self.assertAlmostEqual(got, want)
+        self.assertEqual(t["B_ID"]["verdict"], "supported")
+        self.assertEqual(t["B_E[T]"]["verdict"], "descriptive")
+        self.assertEqual(t["C_k3"]["per_seed_diff"], [0.0, 0.0, 0.0])
+        rows = per_run_rows({"e30": e30, "e90": e90})
+        self.assertEqual(len(rows), 3 + 3 * 7)
+        self.assertEqual(rows[0]["mode"], "fixed")
+        self.assertEqual(rows[0]["stalled"], 1.0)
+        from scripts.export_tier1_round4 import arm_summary_md
+
+        md = arm_summary_md({"e30": e30}, {"e30": seeds})
+        self.assertIn("| `fixed` | 3 | 66.7 ± ", md)
+        self.assertIn("| 2/3 |", md)
+
+
 if __name__ == "__main__":
     unittest.main()
