@@ -22,6 +22,8 @@ predicted direction; **not resolved** if the interval contains zero; **contradic
 | **P2** `fixed` stall rate (ID < 85%), 90 − 30 (predicted −) | 15 | −0.400 ± 0.281 | [−0.68, −0.12] | **supported** (11/15 → 5/15 stalled) |
 | **H1** pooled JGAR − `random_probe`, ID accuracy (predicted +) | 15 | −6.8 ± 13.9 pp | [−20.7, +7.1] pp | **not resolved — underpowered null** |
 | **H2** pooled JGAR − `random_probe`, depth ρ (predicted +) | 15 | −0.090 ± 0.140 | [−0.23, +0.05] | **not resolved — underpowered null** |
+| *Part C (exploratory):* adaptive k=3, 180 − 90 epochs (predicted +) | 5 | +4.5 ± 6.9 pp | [−2.4, +11.5] pp | not resolved |
+| *Part C (exploratory):* adaptive k=4, 180 − 90 epochs (predicted +) | 5 | +2.0 ± 2.6 pp | [−0.6, +4.6] pp | not resolved |
 
 ![Per-seed paired differences for the pre-registered tests](tier1_pointer_chase_round4_tests.png)
 
@@ -36,7 +38,7 @@ predicted direction; **not resolved** if the interval contains zero; **contradic
   - **H2 (primary):** the same for depth Spearman ρ (ID).
   - Secondary per-mode comparisons vs `random_probe` and `residual_only` (no multiplicity correction), and the E[T] compute-match check (|ΔE[T]| > 0.25 steps ⇒ not compute-matched in steps).
   - Pre-declared: if the achieved half-width exceeds 5 pp (ID) or 0.10 (ρ), a non-significant H1/H2 is an **underpowered null**, never "no effect".
-- **Part C** (exploratory): 180 vs 90 epochs, seeds 0–4 — reported separately below once run.
+- **Part C** (exploratory): adaptive k=3 and k=4 (mean of `pondernet`, `random_probe`, `jgar_fd`) still rise from 90 to 180 epochs, seeds 0–4; also report OOD and whether the OOD dip grows.
 
 ## Data (which files feed which arm)
 
@@ -208,6 +210,7 @@ paired SD of ~25 pp with n=5; it is not evidence of a trend across seed ranges.
 | `uptime` at arm B launch | `17:23 up 5:04, 1 user, load averages: 3.27 3.77 4.10` |
 | `uptime` at arm B end | `18:34 up 6:15, 1 user, load averages: 2.92 3.64 3.54` |
 | Repro2 | started 2026-12-03 17:17:38 −0500, wall 53.6 s, meta git `d617d7c`, bit-identical to PR #7 |
+| Part C | started 2026-12-03 18:37:56 −0500, wall 2451.9 s, meta git `4cb13bf` (clean); `uptime` at launch `18:37 up 6:18, load averages: 2.74 3.79 3.66`, at end `19:18 up 6:59, load averages: 2.97 4.81 4.88` |
 
 Training argv for arms A and B (only `--seeds` and `--output-json` differ):
 
@@ -217,6 +220,51 @@ Training argv for arms A and B (only `--seeds` and `--output-json` differ):
 --modes fixed,pondernet,residual_only,random_probe,jgar_dir,jgar_fd,jgar_hutch,jgar_full --epochs 90
 ```
 
-## Part C (exploratory)
+## Part C (exploratory) — 180 vs 90 epochs, seeds 0–4 (n = 5)
 
-Pending: 180 vs 90 epochs, seeds 0–4, modes `fixed`, `pondernet`, `random_probe`, `jgar_fd`.
+Everything in this section is **exploratory**, as pre-registered. Run file:
+`tier1_pointer_chase_round4_partC_e180_s0-4.json` (20 runs; `fixed`, `pondernet`, `random_probe`, `jgar_fd`; same argv as
+arms A/B except `--modes`, `--seeds 0,1,2,3,4`, `--epochs 180`). The 90-epoch comparison rows are PR #7's
+`tier1_pointer_chase_epochs90_5seed.json`. **Prefix check:** for all 20 runs, the config and the first 90 `train_log` entries are
+identical to the matching 90-epoch run (no LR schedule and no KL warmup, so the first 90 epochs follow the same trajectory).
+Analysis: [`tier1_pointer_chase_round4_analysis_with_partC.md`](tier1_pointer_chase_round4_analysis_with_partC.md)
+(its Part A/B sections are identical to the analysis above), per-seed values in
+[`tier1_pointer_chase_round4_partC_per_seed_tests.json`](tier1_pointer_chase_round4_partC_per_seed_tests.json), per-arm
+table in [`tier1_pointer_chase_round4_partC_arm_summary.md`](tier1_pointer_chase_round4_partC_arm_summary.md).
+
+Adaptive = mean of `pondernet`, `random_probe`, `jgar_fd` within each seed.
+
+| Quantity | 90 ep mean | 180 ep mean | Paired Δ (180 − 90, 95% t) | seeds up | Verdict |
+|---|---:|---:|---:|---:|---|
+| adaptive k=3 (prediction) | 63.9% | 68.5% | +4.5 ± 6.9 pp | 5/5 | not resolved |
+| adaptive k=4 (prediction) | 60.5% | 62.5% | +2.0 ± 2.6 pp | 4/5 | not resolved |
+| adaptive ID | 78.6% | 80.5% | +1.9 ± 2.2 pp | 5/5 | — |
+| adaptive OOD (k=5–8) | 28.9% | 28.8% | -0.1 ± 1.3 pp | 3/5 | — |
+| adaptive ρ | 0.676 | 0.729 | +0.053 ± 0.051 | 5/5 | — |
+| `fixed` k=3 | 68.9% | 70.7% | +1.9 ± 4.2 pp | 3/5 | — |
+| `fixed` k=4 | 65.0% | 69.6% | +4.6 ± 12.2 pp | 2/5 | — |
+| `fixed` ID | 78.3% | 80.7% | +2.4 ± 4.0 pp | 3/5 | — |
+| `fixed` OOD (k=5–8) | 25.3% | 26.5% | +1.2 ± 1.7 pp | 4/5 | — |
+
+![Part C per-seed 180 − 90 differences](tier1_pointer_chase_round4_partC_tests.png)
+
+**Prediction (adaptive k=3 and k=4 still rising, 180 − 90): not resolved.** Point estimates are positive (+4.5 pp and
++2.0 pp; 5/5 and 4/5 seeds up), but both intervals contain zero. The gains from 90 to 180 epochs are much smaller than
+the 30 → 90 gains reported in PR #7 (adaptive k=3 +19.5 ± 7.0 pp, k=4 +10.6 ± 8.1 pp; note PR #7 averaged all 7
+adaptive modes, not these 3, so the comparison is indicative only). No seed changed stall status
+between 90 and 180 epochs in any of the four modes (stalled counts 2/5, 4/5, 2/5, 2/5 at both epoch counts for
+`fixed`, `pondernet`, `random_probe`, `jgar_fd`).
+
+**OOD dip.** Mean OOD (k=5–8), seeds 0–4, at 30 → 90 → 180 epochs (30-epoch values from `tier1_pointer_chase_halt_v02_5seed.json`):
+
+| | 30 ep | 90 ep | 180 ep | 90 − 30 | 180 − 90 | 180 − 30 |
+|---|---:|---:|---:|---:|---:|---:|
+| adaptive mean | 30.6% | 28.9% | 28.8% | −1.7 ± 2.4 pp | −0.1 ± 1.3 pp | −1.7 ± 2.1 pp |
+| `fixed` | 28.1% | 25.3% | 26.5% | −2.8 ± 2.5 pp | +1.2 ± 1.7 pp | −1.6 ± 2.0 pp |
+
+The OOD dip does not grow from 90 to 180 epochs: the 180 − 90 change is −0.1 ± 1.3 pp (adaptive) and +1.2 ± 1.7 pp
+(`fixed`), both intervals containing zero. OOD stays near 25–31% throughout, in every arm, so these models do not
+extrapolate to k=5–8 at any of the three training lengths.
+
+Part C limitations: n=5 (seeds 0–4 only), four modes, exploratory; the 30-epoch row of the OOD table and the
+per-segment intervals are descriptive and were not part of the pre-registered Part C prediction.
