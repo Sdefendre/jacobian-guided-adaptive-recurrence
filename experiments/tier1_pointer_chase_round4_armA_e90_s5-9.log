@@ -1,0 +1,56 @@
+[pointer_chase | fixed         | seed=5] ID=100.0% OOD= 39.8% steps=6.00 rho=+0.000 (76.01s)
+[pointer_chase | fixed         | seed=6] ID=100.0% OOD= 31.2% steps=6.00 rho=+0.000 (76.679s)
+[pointer_chase | fixed         | seed=7] ID= 66.0% OOD= 26.8% steps=6.00 rho=+0.000 (77.65s)
+[pointer_chase | fixed         | seed=8] ID=100.0% OOD= 25.2% steps=6.00 rho=+0.000 (76.892s)
+[pointer_chase | fixed         | seed=9] ID= 99.7% OOD= 31.5% steps=6.00 rho=+0.000 (73.78s)
+[pointer_chase | pondernet     | seed=5] ID= 82.5% OOD= 33.5% steps=4.21 rho=+0.720 (75.065s)
+[pointer_chase | pondernet     | seed=6] ID= 67.5% OOD= 32.5% steps=3.73 rho=+0.685 (72.716s)
+[pointer_chase | pondernet     | seed=7] ID= 64.0% OOD= 29.7% steps=3.88 rho=+0.584 (85.882s)
+[pointer_chase | pondernet     | seed=8] ID= 64.8% OOD= 27.2% steps=4.07 rho=+0.448 (72.554s)
+[pointer_chase | pondernet     | seed=9] ID= 76.8% OOD= 30.3% steps=4.31 rho=+0.848 (75.65s)
+[pointer_chase | residual_only | seed=5] ID= 66.2% OOD= 25.5% steps=4.21 rho=+0.664 (77.462s)
+[pointer_chase | residual_only | seed=6] ID= 67.8% OOD= 29.7% steps=3.95 rho=+0.644 (83.758s)
+[pointer_chase | residual_only | seed=7] ID=100.0% OOD= 28.5% steps=3.53 rho=+0.587 (81.032s)
+[pointer_chase | residual_only | seed=8] ID= 65.2% OOD= 27.8% steps=3.74 rho=+0.704 (76.333s)
+[pointer_chase | residual_only | seed=9] ID= 99.8% OOD= 27.0% steps=4.24 rho=+0.930 (77.106s)
+[pointer_chase | random_probe  | seed=5] ID=100.0% OOD= 31.0% steps=4.30 rho=+0.933 (82.196s)
+[pointer_chase | random_probe  | seed=6] ID= 66.2% OOD= 30.7% steps=3.87 rho=+0.676 (82.894s)
+[pointer_chase | random_probe  | seed=7] ID= 99.7% OOD= 30.3% steps=4.31 rho=+0.936 (74.758s)
+[pointer_chase | random_probe  | seed=8] ID= 50.7% OOD= 26.2% steps=4.00 rho=+0.528 (76.676s)
+[pointer_chase | random_probe  | seed=9] ID=100.0% OOD= 27.3% steps=4.24 rho=+0.917 (67.816s)
+[pointer_chase | jgar_dir      | seed=5] ID= 49.5% OOD= 29.2% steps=4.05 rho=+0.346 (181.598s)
+[pointer_chase | jgar_dir      | seed=6] ID= 84.8% OOD= 28.2% steps=4.02 rho=+0.892 (177.743s)
+[pointer_chase | jgar_dir      | seed=7] ID= 53.2% OOD= 26.8% steps=4.17 rho=+0.517 (178.062s)
+[pointer_chase | jgar_dir      | seed=8] ID= 64.7% OOD= 27.2% steps=4.04 rho=+0.528 (181.887s)
+[pointer_chase | jgar_dir      | seed=9] ID=100.0% OOD= 26.8% steps=4.13 rho=+0.778 (179.415s)
+[pointer_chase | jgar_fd       | seed=5] ID= 58.5% OOD= 30.5% steps=4.33 rho=+0.497 (90.948s)
+[pointer_chase | jgar_fd       | seed=6] ID=100.0% OOD= 29.5% steps=4.12 rho=+0.901 (91.232s)
+[pointer_chase | jgar_fd       | seed=7] ID=100.0% OOD= 32.3% steps=3.51 rho=+0.629 (91.722s)
+[pointer_chase | jgar_fd       | seed=8] ID= 59.8% OOD= 28.0% steps=4.22 rho=+0.374 (91.133s)
+[pointer_chase | jgar_fd       | seed=9] ID= 82.0% OOD= 31.2% steps=4.13 rho=+0.769 (90.521s)
+[pointer_chase | jgar_hutch    | seed=5] ID= 76.8% OOD= 25.7% steps=4.12 rho=+0.817 (184.532s)
+[pointer_chase | jgar_hutch    | seed=6] ID= 47.8% OOD= 29.8% steps=4.17 rho=+0.571 (185.618s)
+[pointer_chase | jgar_hutch    | seed=7] ID= 64.0% OOD= 30.7% steps=4.11 rho=+0.508 (185.119s)
+[pointer_chase | jgar_hutch    | seed=8] ID= 63.8% OOD= 27.5% steps=4.11 rho=+0.487 (184.742s)
+[pointer_chase | jgar_hutch    | seed=9] ID=100.0% OOD= 31.0% steps=4.16 rho=+0.805 (182.733s)
+[pointer_chase | jgar_full     | seed=5] ID=100.0% OOD= 29.7% steps=4.20 rho=+0.783 (297.979s)
+[pointer_chase | jgar_full     | seed=6] ID= 67.8% OOD= 32.0% steps=3.92 rho=+0.731 (296.866s)
+[pointer_chase | jgar_full     | seed=7] ID= 64.2% OOD= 26.7% steps=3.98 rho=+0.482 (294.6s)
+[pointer_chase | jgar_full     | seed=8] ID= 62.0% OOD= 28.0% steps=3.90 rho=+0.520 (296.687s)
+[pointer_chase | jgar_full     | seed=9] ID=100.0% OOD= 29.3% steps=4.13 rho=+0.793 (291.766s)
+
+### Markdown Summary (paste into Experiment Report Issue)
+
+| Mode | Params | ID Acc (%) | OOD Acc (%) | Mean Steps (ID) | Depth Spearman ρ (ID) | Eval ms / ex |
+|---|---:|---:|---:|---:|---:|---:|
+| `fixed` | 42,377 | 93.1 ± 15.2 | 30.9 ± 5.7 | 6.00 ± 0.00 | 0.000 ± 0.000 | 0.10 ± 0.01 |
+| `pondernet` | 42,377 | 71.1 ± 8.1 | 30.6 ± 2.5 | 4.04 ± 0.24 | 0.657 ± 0.150 | 0.10 ± 0.01 |
+| `residual_only` | 42,537 | 79.8 ± 18.4 | 27.7 ± 1.6 | 3.93 ± 0.30 | 0.706 ± 0.132 | 0.10 ± 0.00 |
+| `random_probe` | 42,537 | 83.3 ± 23.4 | 29.1 ± 2.2 | 4.14 ± 0.20 | 0.798 ± 0.187 | 0.14 ± 0.08 |
+| `jgar_dir` | 42,537 | 70.4 ± 21.5 | 27.6 ± 1.0 | 4.08 ± 0.06 | 0.612 ± 0.220 | 0.45 ± 0.01 |
+| `jgar_fd` | 42,537 | 80.1 ± 20.5 | 30.3 ± 1.6 | 4.06 ± 0.32 | 0.634 ± 0.210 | 0.17 ± 0.01 |
+| `jgar_hutch` | 42,537 | 70.5 ± 19.4 | 28.9 ± 2.3 | 4.13 ± 0.03 | 0.638 ± 0.161 | 0.48 ± 0.03 |
+| `jgar_full` | 42,537 | 78.8 ± 19.5 | 29.1 ± 2.0 | 4.03 ± 0.13 | 0.662 ± 0.149 | 0.86 ± 0.12 |
+
+Saved full JSON results & trajectories to experiments/tier1_pointer_chase_round4_armA_e90_s5-9.json
+Saved run metadata to experiments/tier1_pointer_chase_round4_armA_e90_s5-9.meta.json
