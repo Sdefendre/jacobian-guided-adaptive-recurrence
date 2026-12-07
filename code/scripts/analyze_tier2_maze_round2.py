@@ -11,12 +11,6 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import numpy as np
-
 # Reuse exact Student-t critical value and power helpers from Tier 1 analysis
 _SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(_SCRIPTS_DIR) not in sys.path:
@@ -181,6 +175,12 @@ def render_figure(
     out_fig: Path,
     pilot_diag_path: Optional[Path] = None,
 ) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import numpy as np
+
     fig, axes = plt.subplots(2, 2, figsize=(13.2, 8.6), dpi=170)
     fig.patch.set_facecolor("#ffffff")
 
