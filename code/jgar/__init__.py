@@ -28,6 +28,7 @@ try:
         directional_contraction_jvp,
         finite_difference_jvp,
         hutchinson_frobenius_jvp,
+        residual_jacobian_direct_fd,
         residual_jacobian_fd,
         residual_jacobian_jvp,
     )
@@ -51,6 +52,7 @@ try:
         "finite_difference_jvp",
         "residual_jacobian_jvp",
         "residual_jacobian_fd",
+        "residual_jacobian_direct_fd",
     ]
 except ImportError:  # Allows importing pure-Python Tier 1 task generators without PyTorch
     pass

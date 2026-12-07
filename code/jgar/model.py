@@ -26,6 +26,7 @@ from .probes import (
     directional_contraction_jvp,
     finite_difference_jvp,
     hutchinson_frobenius_jvp,
+    residual_jacobian_direct_fd,
     residual_jacobian_fd,
     residual_jacobian_jvp,
 )
@@ -134,6 +135,13 @@ class RecurrentTransformerBlock(nn.Module):
         h_mid = h + self._attention(z)
         h_next = h_mid + self.ffn(self.norm2(h_mid))
         return h_next
+
+    def residual_update(self, h: Tensor, anchor: Tensor) -> Tensor:
+        """Pure residual update G_theta(h, u) = F_theta(h, u) - h without fp32 h+G-h cancellation."""
+        z = self.norm1(h + self.anchor_proj(anchor))
+        delta_attn = self._attention(z)
+        delta_ffn = self.ffn(self.norm2(h + delta_attn))
+        return delta_attn + delta_ffn
 
 
 class HaltingController(nn.Module):
@@ -262,9 +270,16 @@ class JGARTransformer(nn.Module):
         def step_fn(state: Tensor) -> Tensor:
             return self.block(state, u)
 
+        def residual_fn(state: Tensor) -> Tensor:
+            return self.block.residual_update(state, u)
+
         for t in range(t_max):
-            h_next = self.block(h, u)
-            delta_h = h_next - h
+            if self.cfg.mode == "jgar_v2_fd":
+                delta_h = self.block.residual_update(h, u)
+                h_next = h + delta_h
+            else:
+                h_next = self.block(h, u)
+                delta_h = h_next - h
             delta = delta_h.flatten(1).norm(dim=1) / (h.flatten(1).norm(dim=1) + eps)
 
             should_probe = (t % max(1, self.cfg.probe_cadence)) == 0
@@ -279,12 +294,11 @@ class JGARTransformer(nn.Module):
                         eps=eps,
                     )
                 elif self.cfg.mode == "jgar_v2_fd":
-                    cached_kappa, cached_rayleigh = residual_jacobian_fd(
-                        step_fn,
+                    cached_kappa, cached_rayleigh = residual_jacobian_direct_fd(
+                        residual_fn,
                         h,
-                        h_next,
                         delta_h,
-                        step_size=self.cfg.fd_step_size,
+                        step_size=0.5 * self.cfg.fd_step_size,
                         per_token=False,
                         eps=eps,
                     )

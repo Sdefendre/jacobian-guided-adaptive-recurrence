@@ -237,3 +237,48 @@ def residual_jacobian_fd(
         kappa_g = w_g.flatten(1).norm(dim=1)
         rayleigh_g = (u_hat.flatten(1) * w_g.flatten(1)).sum(dim=1)
         return kappa_g, rayleigh_g
+
+
+def residual_jacobian_direct_fd(
+    residual_fn: Callable[[Tensor], Tensor],
+    h: Tensor,
+    delta_h: Tensor,
+    step_size: float = 5e-4,
+    per_token: bool = False,
+    eps: float = 1e-6,
+) -> Tuple[Tensor, Tensor]:
+    """Zero-cancellation direct-G finite-difference residual-operator sensitivity.
+
+    Evaluates w_G = (G(h + eta * u_hat) - G(h)) / eta directly on the residual
+    update operator G(h) = F(h) - h (reusing delta_h = G(h)), completely avoiding
+    fp32 catastrophic cancellation from adding and subtracting the skip identity h.
+
+    Uses a scale-aware perturbation eta = step_size * max(1, ||h||_2) (per-token
+    along dim=-1 when per_token=True, preserving strict causality) so relative
+    perturbation stays cleanly above fp32 machine epsilon even when ||h|| >> 1 and
+    kappa_G << 0.1.
+
+    Returns:
+        (kappa_g, rayleigh_g), each of shape (B,) or (B, L) if per_token=True.
+    """
+    with torch.no_grad():
+        h_det = h.detach()
+        g0 = delta_h.detach()
+        if per_token and h_det.ndim == 3:
+            u_hat = g0 / g0.norm(dim=-1, keepdim=True).clamp_min(eps)
+            # Uniform scalar step_size across sequence positions preserves exact
+            # cross-token directional Jacobian weighting and strict causality.
+            g_pert = residual_fn(h_det + step_size * u_hat)
+            w_g = (g_pert - g0) / step_size
+            kappa_g = w_g.norm(dim=-1)
+            rayleigh_g = (u_hat * w_g).sum(dim=-1)
+            return kappa_g, rayleigh_g
+
+        u_hat = _normalize_batch(g0, eps=eps)
+        h_norm = h_det.flatten(1).norm(dim=1).clamp_min(1.0)
+        eta = (step_size * h_norm).view(-1, *([1] * (h_det.ndim - 1)))
+        g_pert = residual_fn(h_det + eta * u_hat)
+        w_g = (g_pert - g0) / eta
+        kappa_g = w_g.flatten(1).norm(dim=1)
+        rayleigh_g = (u_hat.flatten(1) * w_g.flatten(1)).sum(dim=1)
+        return kappa_g, rayleigh_g

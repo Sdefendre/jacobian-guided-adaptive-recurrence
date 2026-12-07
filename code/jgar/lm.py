@@ -23,6 +23,7 @@ from .model import ControllerMode, ControllerType, HaltingController
 from .probes import (
     directional_contraction_jvp,
     hutchinson_frobenius_jvp,
+    residual_jacobian_direct_fd,
     residual_jacobian_fd,
     residual_jacobian_jvp,
 )
@@ -103,6 +104,26 @@ class CausalTransformerLayer(nn.Module):
         x = x + self.ffn(self.norm2(x))
         return x
 
+    def residual_update(self, x: Tensor) -> Tensor:
+        """Pure layer residual update (attn + ffn) without fp32 skip cancellation."""
+        bsz, seq_len, dim = x.shape
+        h = self.norm1(x)
+        qkv = self.qkv(h).view(bsz, seq_len, 3, self.n_heads, self.head_dim)
+        q, k, v = qkv.unbind(dim=2)
+        q = q.transpose(1, 2)
+        k = k.transpose(1, 2)
+        v = v.transpose(1, 2)
+
+        scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(self.head_dim)
+        scores = scores.masked_fill(self._causal_mask[:seq_len, :seq_len], -1e9)
+        attn = F.softmax(scores, dim=-1)
+        if self.training and self.dropout > 0.0:
+            attn = F.dropout(attn, p=self.dropout, training=True)
+        out = torch.matmul(attn, v).transpose(1, 2).contiguous().view(bsz, seq_len, dim)
+        delta_attn = self.out_proj(out)
+        delta_ffn = self.ffn(self.norm2(x + delta_attn))
+        return delta_attn + delta_ffn
+
 
 class CausalRecurrentCore(nn.Module):
     """Multi-layer weight-tied causal recurrent block with input anchor injection."""
@@ -119,6 +140,13 @@ class CausalRecurrentCore(nn.Module):
         for layer in self.layers:
             x = layer(x)
         return x
+
+    def residual_update(self, h: Tensor, anchor: Tensor) -> Tensor:
+        """Pure multi-layer update G(h, u) = F(h, u) - h without fp32 h+G-h cancellation."""
+        delta = self.anchor_proj(anchor)
+        for layer in self.layers:
+            delta = delta + layer.residual_update(h + delta)
+        return delta
 
 
 class JGARLanguageModel(nn.Module):
@@ -234,9 +262,16 @@ class JGARLanguageModel(nn.Module):
         def step_fn(state: Tensor) -> Tensor:
             return self.core(state, u)
 
+        def residual_fn(state: Tensor) -> Tensor:
+            return self.core.residual_update(state, u)
+
         for t in range(t_max):
-            h_next = self.core(h, u)
-            delta_h = h_next - h
+            if self.cfg.mode == "jgar_v2_fd":
+                delta_h = self.core.residual_update(h, u)
+                h_next = h + delta_h
+            else:
+                h_next = self.core(h, u)
+                delta_h = h_next - h
             # Strictly causal per-token progress delta_i^(t)
             delta = delta_h.norm(dim=-1) / (h.norm(dim=-1) + eps)  # (B, L)
 
@@ -247,8 +282,8 @@ class JGARLanguageModel(nn.Module):
                         step_fn, h, delta_h, detach_inputs=self.cfg.detach_diagnostics, per_token=True, eps=eps
                     )
                 elif self.cfg.mode == "jgar_v2_fd":
-                    cached_kappa, cached_rayleigh = residual_jacobian_fd(
-                        step_fn, h, h_next, delta_h, step_size=self.cfg.fd_step_size, per_token=True, eps=eps
+                    cached_kappa, cached_rayleigh = residual_jacobian_direct_fd(
+                        residual_fn, h, delta_h, step_size=0.5 * self.cfg.fd_step_size, per_token=True, eps=eps
                     )
                 elif self.cfg.mode in ("jgar_dir", "jgar_full"):
                     cached_kappa = self._per_token_jvp_kappa(step_fn, h, delta_h, eps=eps)

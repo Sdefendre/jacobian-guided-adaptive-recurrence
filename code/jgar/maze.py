@@ -197,6 +197,7 @@ try:
         directional_contraction_jvp,
         finite_difference_jvp,
         hutchinson_frobenius_jvp,
+        residual_jacobian_direct_fd,
         residual_jacobian_fd,
         residual_jacobian_jvp,
     )
@@ -294,9 +295,16 @@ try:
             def step_fn(state: Tensor) -> Tensor:
                 return self.block(state, u)
 
+            def residual_fn(state: Tensor) -> Tensor:
+                return self.block.residual_update(state, u)
+
             for t in range(t_max):
-                h_next = self.block(h, u)
-                delta_h = h_next - h
+                if self.cfg.mode == "jgar_v2_fd":
+                    delta_h = self.block.residual_update(h, u)
+                    h_next = h + delta_h
+                else:
+                    h_next = self.block(h, u)
+                    delta_h = h_next - h
                 delta = delta_h.flatten(1).norm(dim=1) / (h.flatten(1).norm(dim=1) + eps)
 
                 should_probe = (t % max(1, self.cfg.probe_cadence)) == 0
@@ -315,15 +323,15 @@ try:
                             )
                     elif self.cfg.mode == "jgar_v2_fd":
                         if record_per_cell_sensitivity:
-                            cell_kg, cell_rq = residual_jacobian_fd(
-                                step_fn, h, h_next, delta_h, step_size=self.cfg.fd_step_size, per_token=True, eps=eps
+                            cell_kg, cell_rq = residual_jacobian_direct_fd(
+                                residual_fn, h, delta_h, step_size=0.5 * self.cfg.fd_step_size, per_token=True, eps=eps
                             )
                             per_cell_kappa_list.append(cell_kg.detach())
                             cached_kappa = (cell_kg.pow(2).mean(dim=-1) + eps).sqrt()
                             cached_rayleigh = cell_rq.mean(dim=-1)
                         else:
-                            cached_kappa, cached_rayleigh = residual_jacobian_fd(
-                                step_fn, h, h_next, delta_h, step_size=self.cfg.fd_step_size, per_token=False, eps=eps
+                            cached_kappa, cached_rayleigh = residual_jacobian_direct_fd(
+                                residual_fn, h, delta_h, step_size=0.5 * self.cfg.fd_step_size, per_token=False, eps=eps
                             )
                     elif self.cfg.mode in ("jgar_dir", "jgar_full"):
                         if record_per_cell_sensitivity:

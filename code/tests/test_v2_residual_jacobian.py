@@ -6,9 +6,10 @@ import unittest
 
 try:
     import torch
-    from jgar.lm import JGARLMConfig, JGARLanguageModel, compute_lm_loss
+    from jgar.lm import CausalRecurrentCore, JGARLMConfig, JGARLanguageModel, compute_lm_loss
     from jgar.maze import JGARGridMazeConfig, JGARGridMazeModel, compute_maze_loss, generate_maze_dataset
-    from jgar.probes import residual_jacobian_fd, residual_jacobian_jvp
+    from jgar.model import RecurrentTransformerBlock
+    from jgar.probes import residual_jacobian_direct_fd, residual_jacobian_fd, residual_jacobian_jvp
 
     HAS_TORCH = True
 except ImportError:
@@ -89,6 +90,66 @@ class TestV2ResidualJacobian(unittest.TestCase):
                 losses = compute_maze_loss(out, masks, cfg)
                 losses["loss"].backward()
                 self.assertTrue(torch.isfinite(losses["loss"]).item())
+
+    def test_direct_g_fd_eliminates_fp32_cancellation_floor(self):
+        """Verify direct-G FD matches exact JVP to <1e-4 even when ||h||>>1 and kappa_G<0.01."""
+        torch.manual_seed(0)
+        blk = RecurrentTransformerBlock(d_model=64, n_heads=4, d_ff=128).eval()
+        with torch.no_grad():
+            blk.out_proj.weight.mul_(0.05)
+            blk.ffn[2].weight.mul_(0.05)
+
+        u = torch.randn(4, 49, 64)
+        h = torch.randn(4, 49, 64) * 3.0  # large state norm (||h|| ~ 168)
+        step_fn = lambda s: blk(s, u)
+        res_fn = lambda s: blk.residual_update(s, u)
+
+        g0 = res_fn(h)
+        # Ensure h + residual_update(h, u) matches forward(h, u) identically up to fp32 ulp
+        self.assertTrue(torch.allclose(h + g0, step_fn(h), atol=1e-5))
+
+        kg_jvp, rg_jvp = residual_jacobian_jvp(step_fn, h, g0)
+        kg_dir_fd, rg_dir_fd = residual_jacobian_direct_fd(res_fn, h, g0, step_size=5e-4)
+
+        self.assertLess((kg_dir_fd - kg_jvp).abs().max().item(), 1e-4)
+        self.assertLess((rg_dir_fd - rg_jvp).abs().max().item(), 1e-4)
+
+    def test_causal_core_residual_update_matches_forward_and_per_token_direct_fd(self):
+        torch.manual_seed(0)
+        core = CausalRecurrentCore(d_model=32, n_heads=4, d_ff=64, n_layers=2, max_seq_len=16).eval()
+        u = torch.randn(2, 12, 32)
+        h = torch.randn(2, 12, 32) * 2.0
+        step_fn = lambda s: core(s, u)
+        res_fn = lambda s: core.residual_update(s, u)
+
+        g0 = res_fn(h)
+        self.assertTrue(torch.allclose(h + g0, step_fn(h), atol=1e-5))
+
+        kg_jvp, rg_jvp = residual_jacobian_jvp(step_fn, h, g0, per_token=True)
+        kg_dir_fd, rg_dir_fd = residual_jacobian_direct_fd(res_fn, h, g0, step_size=5e-4, per_token=True)
+
+        self.assertLess((kg_dir_fd - kg_jvp).abs().max().item(), 5e-3)
+        self.assertLess((rg_dir_fd - rg_jvp).abs().max().item(), 5e-3)
+
+    def test_round2_maze_analyzer_student_t_and_holm(self):
+        import sys
+        from pathlib import Path
+
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+        from analyze_tier2_maze_round2 import holm_bonferroni, paired_test, student_t_two_sided_p
+
+        # Exact textbook check: two-sided p at t_{0.975, 14} = 2.144787 is 0.05
+        self.assertAlmostEqual(student_t_two_sided_p(2.1447866879, 14), 0.05, places=4)
+        self.assertAlmostEqual(student_t_two_sided_p(0.0, 14), 1.0, places=6)
+
+        # Holm-Bonferroni check
+        hb = holm_bonferroni({"a": 0.01, "b": 0.02, "c": 0.04, "d": 0.20}, alpha=0.05)
+        self.assertEqual(hb, {"a": True, "b": False, "c": False, "d": False})
+
+        # Paired test verdict check
+        res = paired_test([95.0, 96.0, 94.0, 95.5, 96.5], [91.0, 92.0, 90.0, 91.5, 92.5], [3, 4, 5, 6, 7], target_delta=1.5)
+        self.assertEqual(res["verdict"], "supported")
+        self.assertEqual(res["wins"], 5)
 
 
 if __name__ == "__main__":

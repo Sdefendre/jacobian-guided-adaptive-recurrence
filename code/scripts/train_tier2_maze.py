@@ -285,10 +285,28 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return p.parse_args(argv)
 
 
+def _parse_seeds(spec: str) -> List[int]:
+    out: List[int] = []
+    for part in spec.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        if "-" in part:
+            lo, hi = part.split("-", 1)
+            out.extend(range(int(lo), int(hi) + 1))
+        else:
+            out.append(int(part))
+    return out
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     modes = list(ALL_MODES) if args.modes.strip().lower() == "all" else [m.strip() for m in args.modes.split(",") if m.strip()]
-    seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
+    seeds = _parse_seeds(args.seeds)
+
+    out_path = Path(args.output_json) if args.output_json else None
+    if out_path is not None:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
 
     results: List[Dict[str, object]] = []
     for mode in modes:
@@ -320,22 +338,22 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             results.append(res)
             print(
-                f"[maze_{args.grid_size}x{args.grid_size} | {mode:13s} | seed={seed}] "
+                f"[maze_{args.grid_size}x{args.grid_size} | {mode:13s} | seed={seed:2d}] "
                 f"ID_exact={res['id']['exact_match']*100:5.1f}% "  # type: ignore[index]
                 f"OOD_exact={res['ood']['exact_match']*100:5.1f}% "  # type: ignore[index]
                 f"steps={res['id']['mean_steps']:4.2f} "  # type: ignore[index]
                 f"rho={res['id']['depth_spearman']:+.3f} "  # type: ignore[index]
-                f"({res['train_seconds']}s)"
+                f"({res['train_seconds']}s)",
+                flush=True,
             )
+            if out_path is not None:
+                out_path.write_text(json.dumps(results, indent=2))
 
-    print("\n### Tier 2 Maze Markdown Summary\n")
-    print(format_maze_markdown(results))
+    print("\n### Tier 2 Maze Markdown Summary\n", flush=True)
+    print(format_maze_markdown(results), flush=True)
 
-    if args.output_json:
-        out_path = Path(args.output_json)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps(results, indent=2))
-        print(f"\nSaved full JSON results to {out_path}")
+    if out_path is not None:
+        print(f"\nSaved full JSON results to {out_path}", flush=True)
     return 0
 
 
