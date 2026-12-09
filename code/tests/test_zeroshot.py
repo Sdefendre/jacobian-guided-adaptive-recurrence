@@ -61,6 +61,58 @@ class TestZeroShotPurePython(unittest.TestCase):
         self.assertAlmostEqual(compute_frontier_auc(curve, 2.0, 4.0), 0.6, places=9)
         self.assertIsNone(compute_frontier_auc(curve, 0.5, 4.0))
 
+    def test_analyze_track_a_imports_without_matplotlib_and_computes_paired_tests(self) -> None:
+        from scripts.analyze_track_a_zeroshot import compute_track_a_tests
+
+        def _mk_rule(auc_s: float, m3: float, rho3: float = 0.2, auc_p: float = 0.8) -> dict:
+            return {
+                "auc_steps": auc_s,
+                "auc_core_passes": auc_p,
+                "auc_core_passes_m2": auc_p + 0.02,
+                "at_budget": {"3.0": {"metric_at_steps": m3, "difficulty_spearman": rho3}},
+                "curve": [{"mean_steps": 2.0, "metric": m3}, {"mean_steps": 5.0, "metric": m3}],
+            }
+
+        maze_rows = []
+        lm_rows = []
+        for s in range(1, 6):
+            jitter = 0.002 * s
+            maze_rows.append(
+                {
+                    "seed": s,
+                    "id_rules": {
+                        "fixed_step": _mk_rule(0.90 + jitter, 0.90 + jitter, 0.0),
+                        "delta": _mk_rule(0.88 + jitter, 0.87 + jitter, -0.2),
+                        "kappa_g": _mk_rule(0.91 + jitter, 0.90 + jitter, 0.1),
+                        "max_cell_entropy": _mk_rule(0.94 + jitter, 0.94 + jitter, 0.5),
+                        "entropy": _mk_rule(0.93 + jitter, 0.93 + jitter, 0.5),
+                        "logit_kl": _mk_rule(0.92 + jitter, 0.92 + jitter, 0.4),
+                        "max_cell_kappa_g": _mk_rule(0.91 + jitter, 0.90 + jitter, 0.1),
+                        "kappa_g_smooth_rho": _mk_rule(0.91 + jitter, 0.90 + jitter, 0.1),
+                    },
+                }
+            )
+            lm_rows.append(
+                {
+                    "seed": s,
+                    "rules": {
+                        "fixed_step": _mk_rule(2.250 + jitter, 2.250 + jitter, 0.0, 2.250),
+                        "delta": _mk_rule(2.255 + jitter, 2.255 + jitter, 0.1, 2.255),
+                        "kappa_g": _mk_rule(2.245 + jitter, 2.245 + jitter, 0.0, 2.290),
+                        "entropy": _mk_rule(2.290 + jitter, 2.290 + jitter, 0.5, 2.290),
+                        "logit_kl": _mk_rule(2.244 + jitter, 2.244 + jitter, 0.1, 2.244),
+                    },
+                    "causal_state_freeze_at_3": {
+                        "kappa_g": {"mean_steps": 3.0, "nll": 2.245 + jitter, "perplexity": math.exp(2.245 + jitter)}
+                    },
+                }
+            )
+        summary = compute_track_a_tests(maze_rows, lm_rows)
+        self.assertEqual(summary["maze_seeds"], [1, 2, 3, 4, 5])
+        self.assertEqual(summary["maze_primary"]["M1_kappa_vs_delta_T3"]["verdict"], "supported")
+        self.assertEqual(summary["lm_primary"]["L3_kappa_vs_entropy_nll_auc"]["verdict"], "supported")
+        self.assertIn("kappa_g", summary["lm_state_freeze_audit"])
+
 
 @unittest.skipUnless(HAS_TORCH, "PyTorch not installed in this environment")
 class TestZeroShotPyTorch(unittest.TestCase):
