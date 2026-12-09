@@ -29,7 +29,7 @@ arxiv-tar:
 		pdflatex -interaction=nonstopmode $(MAIN).tex && \
 		pdflatex -interaction=nonstopmode $(MAIN).tex; \
 	fi
-	tar -czf $(ARXIV) $(MAIN).tex arxiv.sty $(MAIN).bbl references.bib figures
+	COPYFILE_DISABLE=1 tar -czf $(ARXIV) $(MAIN).tex arxiv.sty $(MAIN).bbl references.bib figures
 	@echo "Created arXiv submission bundle: paper/$(ARXIV)"
 
 clean:

@@ -1,6 +1,6 @@
 # Jacobian-Guided Adaptive Recurrence (JGAR)
 
-> **Working Paper · Open Research Proposal & Preliminary Evaluation (v0.2)** — *Jacobian-Guided Adaptive Recurrence (JGAR)* remains an experimental architecture under active empirical testing, **not** an established or validated method. This v0.2 update incorporates multi-seed Tier 1–3 benchmarks, candid null margins, a falsified Tier 1 KL-warmup diagnosis, and our Proposition 2 residual-operator decomposition ($J_G = J_F - I$). Positive results, negative results, ablations, and mathematical critiques are all explicitly welcome.
+> **Working Paper · Open Research Preprint & Pre-Registered 3-Tier Confirmatory Evaluation (v0.3)** — *Jacobian-Guided Adaptive Recurrence (JGAR)* is an experimental open-science project tested under pre-registered, falsifiable protocols. Across **three $n=15$ confirmatory studies** (PRs [#6](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/pull/6)–[#9](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/pull/9), [Issue #10](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/10), [Issue #11](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/11)), our v0.3 findings establish a clean **empirical split**: the **residual-operator probe $J_G = J_F - I$** (with zero-cancellation direct-$G$ FD) is **validated** as a genuine internal-geometry sensor (Holm–Bonferroni confirmed on WikiText-2, $p = 0.0094$), while feeding detached sensitivity scalars into **learned PonderNet halting gates** returns **well-powered nulls** within pre-registered target margins (triggering Falsification Criterion 1). Positive results, negative results, zero-shot stopping tests, and training-time $J_G$ regularization experiments are all explicitly welcome.
 
 [![Build Paper & Run Tests](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/actions/workflows/build-paper.yml/badge.svg)](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/actions/workflows/build-paper.yml)
 [![Project Page & Simulator](https://img.shields.io/badge/Live%20Site-Simulator%20%26%20Slides-0f766e.svg)](https://sdefendre.github.io/jacobian-guided-adaptive-recurrence/)
@@ -36,26 +36,33 @@ Because materializing full state-to-state Jacobians scales as $\mathcal{O}(D^2)$
 
 | Artifact | Location | Description |
 |---|---|---|
-| **Live Project Page & Simulator** | [sdefendre.github.io/jacobian-guided-adaptive-recurrence](https://sdefendre.github.io/jacobian-guided-adaptive-recurrence/) ([`site/index.html`](site/index.html)) | Interactive 2D dynamical phase-space simulator (live exact JVP saddle escape vs. residual-only trap), inline links to slides & PDF |
-| **arXiv-Style Research Paper (PDF)** | [`paper/jgar_paper.pdf`](paper/jgar_paper.pdf) | **18-page v0.2 preprint** with 26 verified academic references, Proposition 2 ($J_G = J_F - I$), complexity bounds, and Section 7 multi-seed Tier 1–3 empirical evaluation |
+| **Live Project Page & Simulator** | [sdefendre.github.io/jacobian-guided-adaptive-recurrence](https://sdefendre.github.io/jacobian-guided-adaptive-recurrence/) ([`site/index.html`](site/index.html)) | Interactive 2D dynamical phase-space simulator with live **`v0.1 κ_F` vs. `v0.2 (κ_G, ρ_G)`** residual-operator probe toggle, inline links to slides & PDF |
+| **arXiv-Style Research Paper (PDF)** | [`paper/jgar_paper.pdf`](paper/jgar_paper.pdf) | **20-page v0.3 preprint** with 26 verified references, Proposition 2 ($J_G = J_F - I$), zero-cancellation direct-$G$ FD, and complete pre-registered $n=15$ Tier 1–3 confirmatory evaluation |
 | **LaTeX Source & arXiv Bundle** | [`paper/main.tex`](paper/main.tex), [`paper/references.bib`](paper/references.bib) | Full reproducible LaTeX + TikZ + empirical figures (`make pdf` and `make arxiv-tar` for direct arXiv upload) |
-| **Accompanying Slides (PDF & Web)** | [`slides/jgar_slides.pdf`](slides/jgar_slides.pdf) · [Live Web Deck](https://sdefendre.github.io/jacobian-guided-adaptive-recurrence/slides/index.html) | **16-slide 16:9 v0.2 deck** including preliminary Tier 1–3 results and v0.2 residual-operator plots |
-| **Tier 1 Benchmark Harness & Colab** | [`code/scripts/train_tier1.py`](code/scripts/train_tier1.py) · [`notebooks/jgar_tier1_quickstart.ipynb`](notebooks/jgar_tier1_quickstart.ipynb) | Multi-seed Tier 1 CLI, `compare_tier1_arms.py`, & Colab notebook ([Issue #1](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/1), [PR #3](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/pull/3), [PR #4](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/pull/4)) |
-| **Tier 2 Maze & Tier 3 Causal LM (GPU)** | [`code/scripts/train_tier2_maze.py`](code/scripts/train_tier2_maze.py) · [`code/scripts/train_tier3_lm.py`](code/scripts/train_tier3_lm.py) · [`notebooks/jgar_tier2_tier3_colab_gpu.ipynb`](notebooks/jgar_tier2_tier3_colab_gpu.ipynb) | Grid Maze (per-cell sensitivity wavefronts), Per-Token Adaptive Causal LM on WikiText-2, and v0.2 `jgar_v2_dir`/`jgar_v2_fd` + `diag_only`/`gated` sweeps ([Issue #2](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/2), [Issue #5](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/5)) |
-| **PyTorch Reference Code & Tests** | [`code/jgar/`](code/jgar/) · [`code/tests/`](code/tests/) | Matrix-free JVP & FD probes (`probes.py`, including v0.2 `residual_jacobian_jvp/fd`), `JGARTransformer`, `JGARGridMazeModel`, `JGARLanguageModel`, and 23 passing unit tests |
-| **Open Research Roadmap** | [`ROADMAP.md`](ROADMAP.md) | Phased experimental milestones (Tiers 1–3, v0.2 $J_G$ analysis, & v1.0 open tests) |
+| **Accompanying Slides (PDF & Web)** | [`slides/jgar_slides.pdf`](slides/jgar_slides.pdf) · [Live Web Deck](https://sdefendre.github.io/jacobian-guided-adaptive-recurrence/slides/index.html) | **17-slide 16:9 v0.3 deck** covering the 5-pillar synthesis, Proposition 2, the 3-tier empirical split, and pivoted open research tracks |
+| **Tier 1 Benchmark Harness & Colab** | [`code/scripts/train_tier1.py`](code/scripts/train_tier1.py) · [`notebooks/jgar_tier1_quickstart.ipynb`](notebooks/jgar_tier1_quickstart.ipynb) | Multi-seed Tier 1 CLI, deep-supervision & budget ablations, `compare_tier1_arms.py`, & Colab notebook ([Issue #1](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/1), [PRs #3–#8](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/pulls?q=is%3Apr+is%3Aclosed)) |
+| **Tier 2 Maze & Tier 3 Causal LM (GPU)** | [`code/scripts/train_tier2_maze.py`](code/scripts/train_tier2_maze.py) · [`code/scripts/train_tier3_lm.py`](code/scripts/train_tier3_lm.py) · [`notebooks/jgar_tier2_tier3_colab_gpu.ipynb`](notebooks/jgar_tier2_tier3_colab_gpu.ipynb) | Grid Maze & WikiText-2 Causal LM trainers, pre-registered $n=15$ paired-test analyzers (`analyze_tier2_maze_round2.py`, `analyze_tier3_lm_round2.py`), & GPU Colab ([Issue #2](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/2), [#5](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/5), [#10](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/10), [#11](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/11)) |
+| **PyTorch Reference Code & Tests** | [`code/jgar/`](code/jgar/) · [`code/tests/`](code/tests/) | Matrix-free JVP, FD, & zero-cancellation direct-$G$ FD probes (`probes.py`), `JGARTransformer`, `JGARGridMazeModel`, `JGARLanguageModel`, and 37 passing unit tests |
+| **Open Research Roadmap** | [`ROADMAP.md`](ROADMAP.md) | Completed 3-tier confirmatory milestones (v0.1–v0.3) and pivoted post-v0.3 open tracks (zero-shot stopping, contractive $J_G$ regularization, 10M–50M LM) |
 
 ---
 
-## Preliminary Empirical Snapshot (v0.2 — Candid Summary)
+## Empirical Snapshot (v0.3 — Pre-Registered 3-Tier Empirical Split)
 
-All raw multi-seed JSON logs and plots live in [`experiments/`](experiments/):
+All pre-registration protocols (`*_PREREG.md`), raw multi-seed JSON logs, paired Student-$t$ reports, and diagnostic figures live in [`experiments/`](experiments/):
 
-- **[Issue #1](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/1) & [PR #3](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/pull/3)/[#4](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/pull/4) (Tier 1 `pointer_chase`, 5 seeds + 120-run KL-warmup study):** Raw v0.1 JGAR matched `residual_only` and `random_probe` within noise (`~61%` vs `56.5%`/`60.0%`), `jgar_fd` ran `1.9×` faster than exact JVP, and the 3-arm KL-warmup follow-up cleanly **falsified** the Issue #1 hypothesis that epoch-0 KL caused early halting (removing $\beta$ collapsed halting to step 1, $\Delta\text{ID} = -12.9\text{ pp}$).
-- **[Issue #2](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/2) (Tier 2 $7\times 7$ Maze & Tier 3 WikiText-2 Byte LM, 3 seeds, M4 Pro MPS):** Adaptive controllers cut Maze steps by 51% with strong depth alignment ($\rho \approx +0.64$), but raw v0.1 probes again showed null margins over controls—exposing **residual-identity saturation ($\kappa_F \to 1.00$ under $J_F = I + J_G$)** and **hidden-state feature drowning** (`11.64` identical PPL across modes on WikiText-2).
-- **[Issue #5](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/5) (v0.2 Residual-Operator $J_G = J_F - I$ & Controller Ablations, 3 seeds, M4 Pro MPS):** Subtracting $\hat{u}$ at zero extra probe cost confirmed **Proposition 2** ($\kappa_G$ spans **$28.7\times$** on Maze and **$33.3\times$** on WikiText-2; signed $\rho_G$ separates expanding planning from pure LM damping; per-token $\rho(\kappa_G, \text{surprisal}) = -0.276$, $7\times$ stronger than v0.1). Balanced **`gated` + `jgar_v2_fd`** cut WikiText-2 PPL to **`11.27`** (`2.43` vs `2.87` steps) and led both controls across Maze ID (`93.1%`), OOD (`18.2%`), and alignment (`ρ = +0.691`), **though 3-seed variance remains too wide to claim statistical significance**—making high-power ($n \ge 10$ seed) and 10M–50M LM verification the #1 next test!
+| Study & Pre-Registration | Scope & Design | Primary Verdict |
+|---|---|---|
+| **Tier 1 `pointer_chase`** ([PR #6](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/pull/6), [#7](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/pull/7), [#8](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/pull/8)) | $n=15$ confirmatory at 90 ep (+ 180 ep exploratory); deep-supervision ablations | **Training-budget hypothesis supported** (`fixed` $k=3$: $+14.1 \pm 12.1\text{ pp}$, $k=4$: $+25.3 \pm 18.6\text{ pp}$; stall rate $11/15 \to 5/15$). Deep supervision not supported. Pooled v0.1 JGAR vs. `random_probe`: underpowered null ($-6.8 \pm 13.9\text{ pp}$); OOD flat at $25\text{–}31\%$. |
+| **Direct-$G$ FD Fix** ([`751830f`](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/commit/751830f)) | Evaluate $G(h+\eta\hat{u}) - G(h)$ directly (`residual_jacobian_direct_fd`) | **Eliminated `fp32` cancellation floor** at zero extra FLOPs: mismatch vs. exact JVP drops from $47\%$ to $<10^{-4}$; Tier 2 step-8 $\kappa_G$ matches exact JVP (`0.0481` vs. `0.0470`, **$34.4\times$ dynamic range**). |
+| **Tier 2 $7\times 7$ Grid Maze Round 2** ([Issue #10](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/10)) | $n=15$ fresh seeds (`3–17`), `gated`, `160K` params, direct-$G$ FD | **Well-powered null across all 4 endpoints** within target margin ($\Delta\text{ID}$ vs. `random_probe` $-0.57 \pm 0.68\text{ pp}$, $p=0.091$; vs. `residual_only` $-1.09 \pm 1.14\text{ pp}$, $p=0.058$; alignment $\Delta\rho \in [-0.038, +0.010]$; compute-matched $\Delta\mathbb{E}[T] \le 0.031$). |
+| **Tier 3 WikiText-2 Byte LM Round 2** ([Issue #11](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/11)) | $n=15$ fresh seeds (`3–17`), `gated`, `2.17M` params, direct-$G$ FD | **H3 SUPPORTED (Holm–Bonferroni rejected):** `jgar_v2_fd` achieves stronger $\rho(\kappa_G, \text{surprisal})$ than `random_probe` by **$-0.114 \pm 0.081$ ($p = 0.0094$, 13/15 seeds)** with strictly contractive $\rho_G < 0$ ($18.2\times$ $\kappa_G$ range). **H1 & H2 well-powered nulls:** Val PPL $\Delta = -0.015 \pm 0.073$ ($p=0.675$) and $-0.030 \pm 0.074$ ($p=0.402$); compute-matched ($\Delta\mathbb{E}[T] = -0.015$). |
 
-![v0.2 Residual-Operator Jacobian Comparison](experiments/v2_residual_jacobian_comparison.png)
+**Bottom line:** The **residual-operator sensor** $(\kappa_G, \rho_G)$ works cleanly and cheaply, confirming genuine local contraction/expansion geometry across tasks. However, **pre-committed Falsification Criterion 1 is triggered** for detached scalar inputs to learned PonderNet halting MLPs: downstream learned gates do not gain statistically significant accuracy or perplexity over matched `residual_only` and `random_probe` controls.
+
+![Tier 2 Maze Round 2 Pre-Registered n=15 Confirmatory Study](assets/tier2_maze_v2_round2_tests.png)
+
+![Tier 3 WikiText-2 LM Round 2 Pre-Registered n=15 Confirmatory Study](assets/tier3_lm_v2_round2_tests.png)
 
 ---
 
@@ -63,14 +70,14 @@ All raw multi-seed JSON logs and plots live in [`experiments/`](experiments/):
 
 This repository is intentionally developed in the open so the community can collaboratively test, sharpen, or cleanly falsify JGAR. **Negative results and counterexamples are valued just as highly as positive results.**
 
-### High-Impact Ways to Contribute
+### High-Impact Ways to Contribute (Pivoted Post-v0.3 Tracks)
 
-- **Run Tier 1–3 Benchmarks** (accessible on a single GPU or Apple Silicon Mac): Variable-Density Parity, Carry-Chain Addition, $k$-Hop Pointer Chasing, Maze/Sudoku, or small-scale LMs.
-- **Test the Two Critical Ablations**:
-  1. *Residual-Delta-Only Halting* (`mode="residual_only"`) — isolates whether JVP sensitivity adds real signal beyond $\|\Delta h^{(t)}\|$.
-  2. *Random-Probe Control* (`mode="random_probe"`) — rules out extra controller parameters or noise artifacts.
-- **Systems & Fast-JVP Engineering**: Benchmark `torch.func.jvp`, `jax.jvp`, MLX, and the finite-difference surrogate (`mode="jgar_fd"`) alongside FlashAttention.
-- **Theory & Critique**: Tighten contraction bounds for self-attention, analyze probe variance, or construct non-contractive counterexamples.
+Now that the $n=15$ confirmatory runs have closed the learned-PonderNet-gate question at small scale, the highest-leverage open tracks are:
+
+- **Track A — Zero-Shot Test-Time Stopping (No Learned Gate):** Apply $(\kappa_G^{(t)}, \rho_G^{(t)})$ directly as a threshold/hysteresis stopping rule on frozen fixed-depth recurrent models, testing Pareto compute–quality frontiers without PonderNet optimization interference.
+- **Track B — Training-Time Contractive $J_G$ Regularization:** Penalize positive $\rho_G^{(t)}$ or unbounded $\kappa_G^{(t)}$ during training (via smooth Jacobian penalties) to test whether enforcing local contractivity unlocks **OOD depth extrapolation** where Tier 1 ($25\text{–}31\%$) and Tier 2 ($18\%$) currently plateau.
+- **Track C — Subword 10M–50M Causal LM Scaling (GPU):** Evaluate per-token $(\kappa_G, \rho_G)$ with GPT-2 BPE tokenization on WikiText-2 / TinyStories / FineWeb-Edu, testing both early-exit heuristics and per-token compute routing.
+- **Track D — Systems & Fast-JVP Engineering:** Profile `torch.func.jvp`, `jax.jvp`, MLX, and direct-$G$ FD (`mode="jgar_v2_fd"`) alongside FlashAttention at sequence lengths $L \in \{256, 512, 1024\}$.
 - **Co-Authorship Policy**: Contributors who submit reproducible empirical studies (positive or negative), substantial theoretical analyses, or core architectural improvements will be invited to join as **co-authors on the v1.0 empirical revision** of the paper.
 
 Start by reading [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`ROADMAP.md`](ROADMAP.md), or open an issue using our templates:
@@ -129,8 +136,8 @@ If you reference this working paper, experimental protocol, or starter implement
   title        = {Jacobian-Guided Adaptive Recurrence: Learning to Allocate Internal Computation via Local Sensitivity Diagnostics},
   author       = {Defendre, Steve},
   year         = {2026},
-  month        = nov,
-  howpublished = {Working Paper (v0.2), GitHub},
+  month        = dec,
+  howpublished = {Working Paper (v0.3), GitHub},
   url          = {https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence}
 }
 ```

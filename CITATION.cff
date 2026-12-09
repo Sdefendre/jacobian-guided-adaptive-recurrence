@@ -8,8 +8,8 @@ authors:
     alias: Sdefendre
 repository-code: "https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence"
 url: "https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence"
-version: "0.2.0"
-date-released: "2026-11-30"
+version: "0.3.0"
+date-released: "2026-12-08"
 license: MIT
 keywords:
   - adaptive computation
@@ -19,10 +19,15 @@ keywords:
   - latent reasoning
   - machine learning
 abstract: >-
-  An open arXiv-style working paper (v0.2), 16:9 slide deck, interactive
-  phase-space simulator, and PyTorch reference implementation investigating
-  Jacobian-Guided Adaptive Recurrence (JGAR): whether a neural network can learn
-  to allocate its own internal computational resources by measuring local
-  Jacobian sensitivity (including the v0.2 identity-free residual-operator
-  decomposition J_G = J_F - I) alongside state-space refinement progress, with
-  preliminary multi-seed Tier 1-3 empirical evaluations.
+  An open arXiv-style working paper (v0.3), 17-slide 16:9 presentation deck,
+  interactive phase-space simulator, and PyTorch reference implementation
+  investigating Jacobian-Guided Adaptive Recurrence (JGAR): whether a neural
+  network can learn to allocate its own internal computational resources by
+  measuring local Jacobian sensitivity (via the identity-free residual-operator
+  decomposition J_G = J_F - I and zero-cancellation direct-G finite differences)
+  alongside state-space refinement progress. Includes pre-registered n=15
+  confirmatory studies across Tiers 1-3 establishing an empirical split:
+  residual-operator sensitivity probes are validated as genuine, compute-cheap
+  geometry sensors (Holm-Bonferroni confirmed on WikiText-2, p = 0.0094),
+  whereas supplying detached scalars to learned PonderNet halting gates yields
+  well-powered null accuracy/perplexity margins across compute-matched controls.

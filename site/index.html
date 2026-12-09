@@ -453,7 +453,7 @@
     <div class="nav-inner">
       <a class="brand" href="#">
         <span>JGAR</span>
-        <span class="brand-tag">v0.2 Working Paper</span>
+        <span class="brand-tag">v0.3 Empirical Paper</span>
       </a>
       <div class="nav-links">
         <a href="#simulator">Interactive Simulator</a>
@@ -468,26 +468,26 @@
 
   <header class="hero">
     <div class="container">
-      <div class="kicker">Working Paper (v0.2) · Conceptual Proposal, Preliminary Results &amp; J<sub>G</sub> Operator Analysis</div>
+      <div class="kicker">Working Paper (v0.3) · Operator Analysis &amp; Pre-Registered Empirical Evaluation</div>
       <h1>Jacobian-Guided Adaptive Recurrence: Learning to Allocate Internal Computation via Local Sensitivity Diagnostics</h1>
       <p class="subtitle">
         Synthesizing perceptrons, backpropagation, Transformers, depth-recurrence, and matrix-free Jacobian–vector products (JVPs) to test whether neural networks can measure their own reasoning stability.
       </p>
       <p class="author-line">
-        <strong>Steve Defendre</strong> &nbsp;·&nbsp; Independent Research · Boston, MA &nbsp;·&nbsp; November 30, 2026
+        <strong>Steve Defendre</strong> &nbsp;·&nbsp; Independent Research · Boston, MA &nbsp;·&nbsp; December 8, 2026
       </p>
 
       <div class="btn-row">
-        <a class="btn primary" href="paper/jgar_paper.pdf">Read Paper (PDF, 18 pp.)</a>
-        <a class="btn teal" href="slides/index.html">Launch Interactive Slides (16)</a>
+        <a class="btn primary" href="paper/jgar_paper.pdf">Read Paper (PDF, 20 pp.)</a>
+        <a class="btn teal" href="slides/index.html">Launch Interactive Slides (17)</a>
         <a class="btn" href="slides/jgar_slides.pdf">Slides PDF</a>
-        <a class="btn" href="https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/5">v0.2 Results (Issue #5) ↗</a>
-        <a class="btn" href="https://colab.research.google.com/github/Sdefendre/jacobian-guided-adaptive-recurrence/blob/main/notebooks/jgar_tier2_tier3_colab_gpu.ipynb">Colab GPU ↗</a>
+        <a class="btn" href="https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/11">Tier 3 Confirmatory (#11) ↗</a>
+        <a class="btn" href="https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/10">Tier 2 Confirmatory (#10) ↗</a>
         <a class="btn" href="https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence">GitHub ↗</a>
       </div>
 
       <div class="epistemic-banner">
-        <strong>Epistemic Status (v0.2):</strong> <em>Jacobian-Guided Adaptive Recurrence (JGAR)</em> remains an experimental concept—not a validated method. v0.2 adds preliminary multi-seed Tier 1–3 benchmarks (<a href="https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/1">Issue #1</a>, <a href="https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/2">#2</a>, <a href="https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/5">#5</a>), candid null margins, and the Proposition 2 residual-operator fix (<em>J</em><sub>G</sub> = <em>J</em><sub>F</sub> &minus; <em>I</em>). Positive results, negative results, and counterexamples are equally welcome.
+        <strong>Epistemic Status (v0.3 — Pre-Registered Split):</strong> Across &gt;400 runs &amp; three pre-registered <em>n</em>=15 studies (<a href="https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/pull/8">PR #8</a>, <a href="https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/10">Issue #10</a>, <a href="https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/issues/11">#11</a>), <strong>Proposition 2's residual-operator probes (&kappa;<sub>G</sub>, &rho;<sub>G</sub>) are validated as geometric sensors</strong> (<em>p</em>=0.0094 per-token surprisal correlation on WikiText-2), while <strong>learned PonderNet halting-gate gains are falsified</strong> against residual-only controls on Tiers 2–3 (Falsification Criterion 1).
       </div>
     </div>
   </header>
@@ -516,6 +516,7 @@
               <button class="pill-btn" data-preset="cycle">3. Limit Cycle (Honest Failure Mode)</button>
             </div>
             <div class="ctrl-group">
+              <button class="action-btn" id="btn-probe-mode" title="Toggle between v0.1 J_F sensitivity and v0.2 residual-operator J_G = J_F - I (Proposition 2)">Probe: v0.1 κ_F</button>
               <button class="action-btn run" id="btn-play">Pause</button>
               <button class="action-btn" id="btn-step">Step +1</button>
               <button class="action-btn" id="btn-reset">Reset</button>
@@ -536,10 +537,10 @@
 
             <div class="canvas-card">
               <div class="canvas-title">
-                <span>JGAR Diagnostic Phase Space (&delta;<sup>(t)</sup> vs. Sensitivity)</span>
-                <span style="font-size:11.5px; color:var(--teal); font-weight:600;">max(&kappa;<sup>(t)</sup>, &nu;<sub>F</sub><sup>(t)</sup>)</span>
+                <span id="phase-title">JGAR Diagnostic Phase Space (&delta;<sup>(t)</sup> vs. Sensitivity)</span>
+                <span id="phase-badge" style="font-size:11.5px; color:var(--teal); font-weight:600;">max(&kappa;<sup>(t)</sup>, &nu;<sub>F</sub><sup>(t)</sup>)</span>
               </div>
-              <div class="canvas-sub">
+              <div class="canvas-sub" id="phase-sub">
                 Halting is safe only in the bottom-left <strong>Contractive Fixed Point</strong> quadrant (&delta; &lt; &tau;<sub>&delta;</sub> and sensitivity &lt; &tau;<sub>&kappa;</sub>).
               </div>
               <canvas id="canvas-phase" class="sim-canvas" width="500" height="360"></canvas>
@@ -556,7 +557,7 @@
               <div class="stat-val" id="val-delta">—</div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">Sensitivity <span class="sym">max(&kappa;, &nu;<sub>F</sub>)</span></div>
+              <div class="stat-label" id="lbl-sens-stat">Sensitivity <span class="sym">max(&kappa;, &nu;<sub>F</sub>)</span></div>
               <div class="stat-val" id="val-kappa">—</div>
             </div>
             <div class="stat-box" id="box-res">
@@ -649,8 +650,8 @@
   title        = {Jacobian-Guided Adaptive Recurrence: Learning to Allocate Internal Computation via Local Sensitivity Diagnostics},
   author       = {Defendre, Steve},
   year         = {2026},
-  month        = nov,
-  howpublished = {Working Paper (v0.2), GitHub},
+  month        = dec,
+  howpublished = {Working Paper (v0.3), GitHub},
   url          = {https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence}
 }</pre>
       </div>
@@ -688,6 +689,10 @@
         lblTau: document.getElementById('lbl-tau'),
         lblKappa: document.getElementById('lbl-kappa'),
         lblAlpha: document.getElementById('lbl-alpha'),
+        probeBtn: document.getElementById('btn-probe-mode'),
+        phaseBadge: document.getElementById('phase-badge'),
+        phaseSub: document.getElementById('phase-sub'),
+        lblSensStat: document.getElementById('lbl-sens-stat'),
       };
 
       const PRESETS = {
@@ -763,6 +768,7 @@
 
       const MAX_STEPS = 42;
       let presetKey = 'saddle';
+      let probeMode = 'v1'; // 'v1' (kappa_F / nu_F) or 'v2' (Proposition 2 residual-operator kappa_G & signed rho_G)
       let initState = [...PRESETS.saddle.init];
       let history = [];
       let resHaltIdx = null;
@@ -792,12 +798,17 @@
         const jvx = j[0][0] * ux + j[0][1] * uy;
         const jvy = j[1][0] * ux + j[1][1] * uy;
         const kappaDir = Math.hypot(jvx, jvy);
+        // Proposition 2 zero-cost residual-operator decomposition: w_G = J_F u_hat - u_hat
+        const wgx = jvx - ux;
+        const wgy = jvy - uy;
+        const kappaG = Math.hypot(wgx, wgy);
+        const rhoG = ux * wgx + uy * wgy;
         // Exact dimension-normalized Frobenius RMS singular value (Estimator 2 limit)
         const frobSq = j[0][0] ** 2 + j[0][1] ** 2 + j[1][0] ** 2 + j[1][1] ** 2;
         const nuF = Math.sqrt(frobSq / 2.0);
         // JGAR-Full sensitivity combines directional + isotropic sensitivity
         const kappa = Math.max(kappaDir, nuF);
-        return { x: h[0], y: h[1], nx, ny, delta, kappa, kappaDir, nuF };
+        return { x: h[0], y: h[1], nx, ny, delta, kappa, kappaDir, nuF, kappaG, rhoG };
       }
 
       function resetSim(customInit) {
@@ -954,15 +965,17 @@
         const ph = H - pad.t - pad.b;
 
         const dMax = 0.36;
-        const kMin = 0.35;
-        const kMax = 1.45;
+        const isV2 = probeMode === 'v2';
+        const kMin = isV2 ? -0.60 : 0.35;
+        const kMax = isV2 ? 0.50 : 1.45;
+        const yVal = (rec) => (isV2 ? rec.rhoG : rec.kappa);
         const toX = (d) => pad.l + Math.min(1, Math.max(0, d / dMax)) * pw;
         const toY = (k) => pad.t + (1 - Math.min(1, Math.max(0, (k - kMin) / (kMax - kMin)))) * ph;
 
         pctx.clearRect(0, 0, W, H);
 
         const xCut = toX(tauDelta);
-        const yCut = toY(tauKappa);
+        const yCut = isV2 ? toY(0.0) : toY(tauKappa);
 
         // 4 quadrant fills matching Figure 2
         pctx.fillStyle = '#fef2f2'; // Saddle / unstable plateau
@@ -987,21 +1000,21 @@
         pctx.stroke();
         pctx.setLineDash([]);
 
-        // Subtle k = 1 reference line if distinct from tauKappa
-        const yOne = toY(1.0);
-        pctx.strokeStyle = 'rgba(153, 27, 27, 0.32)';
-        pctx.lineWidth = 1;
+        // Reference boundary (k = 1 in v0.1, rho_G = 0 in v0.2)
+        const yRef = toY(isV2 ? 0.0 : 1.0);
+        pctx.strokeStyle = 'rgba(153, 27, 27, 0.35)';
+        pctx.lineWidth = 1.1;
         pctx.beginPath();
-        pctx.moveTo(pad.l, yOne); pctx.lineTo(pad.l + pw, yOne);
+        pctx.moveTo(pad.l, yRef); pctx.lineTo(pad.l + pw, yRef);
         pctx.stroke();
 
         // Quadrant labels
         pctx.font = '700 11px -apple-system, sans-serif';
         pctx.textAlign = 'left';
         pctx.fillStyle = '#991b1b';
-        pctx.fillText('Saddle / Fragile', pad.l + 6, pad.t + 16);
+        pctx.fillText(isV2 ? 'Expanding Saddle (ρ_G > 0)' : 'Saddle / Fragile', pad.l + 6, pad.t + 16);
         pctx.fillStyle = '#0f766e';
-        pctx.fillText('Safe to Halt', pad.l + 6, pad.t + ph - 8);
+        pctx.fillText(isV2 ? 'Contractive Damping (ρ_G < 0)' : 'Safe to Halt', pad.l + 6, pad.t + ph - 8);
         pctx.textAlign = 'right';
         pctx.fillStyle = '#b45309';
         pctx.fillText('Active Reasoning', pad.l + pw - 6, pad.t + 16);
@@ -1026,15 +1039,15 @@
         pctx.save();
         pctx.translate(15, pad.t + ph / 2);
         pctx.rotate(-Math.PI / 2);
-        pctx.fillText('Jacobian Sensitivity max(κ, ν_F)', 0, 0);
+        pctx.fillText(isV2 ? 'Signed Rayleigh ρ_G = ⟨û, J_G û⟩' : 'Jacobian Sensitivity max(κ, ν_F)', 0, 0);
         pctx.restore();
 
         // Axis ticks
         pctx.fillStyle = '#64748b';
         pctx.font = '11px SF Mono, monospace';
         pctx.textAlign = 'right';
-        [0.5, 0.8, 1.0, 1.2, 1.4].forEach((k) => {
-          pctx.fillText(k.toFixed(1), pad.l - 6, toY(k) + 4);
+        (isV2 ? [-0.5, -0.25, 0.0, 0.25, 0.45] : [0.5, 0.8, 1.0, 1.2, 1.4]).forEach((k) => {
+          pctx.fillText(k.toFixed(isV2 ? 2 : 1), pad.l - 6, toY(k) + 4);
         });
         pctx.textAlign = 'center';
         [0.0, 0.08, 0.16, 0.24, 0.32].forEach((d) => {
@@ -1048,14 +1061,14 @@
         pctx.lineWidth = 2.4;
         pctx.beginPath();
         history.forEach((p, idx) => {
-          const px = toX(p.delta), py = toY(p.kappa);
+          const px = toX(p.delta), py = toY(yVal(p));
           if (idx === 0) pctx.moveTo(px, py);
           else pctx.lineTo(px, py);
         });
         pctx.stroke();
 
         history.forEach((p, idx) => {
-          const px = toX(p.delta), py = toY(p.kappa);
+          const px = toX(p.delta), py = toY(yVal(p));
           pctx.fillStyle = idx === history.length - 1 ? '#0f766e' : '#1e3a8a';
           pctx.beginPath();
           pctx.arc(px, py, idx === history.length - 1 ? 5 : 2.7, 0, Math.PI * 2);
@@ -1065,7 +1078,7 @@
         // Mark Residual-Only halt in phase space
         if (resHaltIdx !== null) {
           const rp = history[resHaltIdx];
-          const rx = toX(rp.delta), ry = toY(rp.kappa);
+          const rx = toX(rp.delta), ry = toY(yVal(rp));
           pctx.strokeStyle = '#991b1b';
           pctx.lineWidth = 2.6;
           pctx.beginPath();
@@ -1077,7 +1090,7 @@
         // Mark JGAR halt in phase space
         if (jgarHaltIdx !== null) {
           const jp = history[jgarHaltIdx];
-          const jx = toX(jp.delta), jy = toY(jp.kappa);
+          const jx = toX(jp.delta), jy = toY(yVal(jp));
           pctx.strokeStyle = '#0f766e';
           pctx.lineWidth = 2.8;
           pctx.beginPath();
@@ -1091,7 +1104,12 @@
         if (!last) return;
         ui.t.textContent = String(last.t);
         ui.delta.textContent = last.delta.toFixed(3);
-        ui.kappa.textContent = last.kappa.toFixed(3);
+        if (probeMode === 'v2') {
+          const sgn = last.rhoG >= 0 ? '+' : '';
+          ui.kappa.textContent = `${last.kappaG.toFixed(2)} | ${sgn}${last.rhoG.toFixed(2)}`;
+        } else {
+          ui.kappa.textContent = last.kappa.toFixed(3);
+        }
 
         ui.boxRes.classList.remove('bad', 'good');
         ui.boxJgar.classList.remove('bad', 'good');
@@ -1147,6 +1165,24 @@
           ui.play.textContent = 'Pause';
           resetSim([...PRESETS[presetKey].init]);
         });
+      });
+
+      // Probe mode toggle: v0.1 kappa_F vs v0.2 Proposition 2 (kappa_G, signed rho_G)
+      ui.probeBtn.addEventListener('click', () => {
+        probeMode = probeMode === 'v1' ? 'v2' : 'v1';
+        const isV2 = probeMode === 'v2';
+        ui.probeBtn.textContent = isV2 ? 'Probe: v0.2 (κ_G, ρ_G)' : 'Probe: v0.1 κ_F';
+        ui.probeBtn.style.background = isV2 ? 'var(--teal-soft)' : '';
+        ui.probeBtn.style.color = isV2 ? 'var(--teal)' : '';
+        ui.probeBtn.style.borderColor = isV2 ? '#99f6e4' : '';
+        ui.phaseBadge.innerHTML = isV2 ? 'Prop. 2: &kappa;<sub>G</sub>, &rho;<sub>G</sub> (J<sub>G</sub> = J<sub>F</sub> &minus; I)' : 'max(&kappa;<sup>(t)</sup>, &nu;<sub>F</sub><sup>(t)</sup>)';
+        ui.phaseSub.innerHTML = isV2
+          ? 'Proposition 2 removes the skip-identity floor: <strong>&rho;<sub>G</sub> &gt; 0</strong> flags local saddle expansion; <strong>&rho;<sub>G</sub> &lt; 0</strong> confirms contractive damping.'
+          : 'Halting is safe only in the bottom-left <strong>Contractive Fixed Point</strong> quadrant (&delta; &lt; &tau;<sub>&delta;</sub> and sensitivity &lt; &tau;<sub>&kappa;</sub>).';
+        ui.lblSensStat.innerHTML = isV2
+          ? 'v0.2 <span class="sym">&kappa;<sub>G</sub> | &rho;<sub>G</sub></span>'
+          : 'Sensitivity <span class="sym">max(&kappa;, &nu;<sub>F</sub>)</span>';
+        renderAll();
       });
 
       // Play / Step / Reset
