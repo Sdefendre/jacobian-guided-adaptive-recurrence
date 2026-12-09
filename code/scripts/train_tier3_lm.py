@@ -355,19 +355,37 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return p.parse_args(argv)
 
 
+def _parse_seeds(spec: str) -> List[int]:
+    out: List[int] = []
+    for part in spec.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        if "-" in part:
+            lo, hi = part.split("-", 1)
+            out.extend(range(int(lo), int(hi) + 1))
+        else:
+            out.append(int(part))
+    return out
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     modes = [m.strip() for m in args.modes.split(",") if m.strip()]
-    seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
+    seeds = _parse_seeds(args.seeds)
 
-    print(f"Loading dataset '{args.dataset}' (tokenizer={args.tokenizer})...")
+    print(f"Loading dataset '{args.dataset}' (tokenizer={args.tokenizer})...", flush=True)
     train_stream, val_stream, vocab_size, tokenizer = load_lm_tokens(
         args.dataset,
         max_train_tokens=args.max_train_tokens,
         max_val_tokens=args.max_val_tokens,
         tokenizer_type=args.tokenizer,
     )
-    print(f"Loaded {train_stream.numel():,} train tokens, {val_stream.numel():,} val tokens (vocab={vocab_size:,}).")
+    print(f"Loaded {train_stream.numel():,} train tokens, {val_stream.numel():,} val tokens (vocab={vocab_size:,}).", flush=True)
+
+    out_path = Path(args.output_json) if args.output_json else None
+    if out_path is not None:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
 
     results: List[Dict[str, object]] = []
     for mode in modes:
@@ -399,22 +417,22 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             results.append(res)
             print(
-                f"[{args.dataset} | {mode:13s} | seed={seed}] "
+                f"[{args.dataset} | {mode:13s} | seed={seed:2d}] "
                 f"PPL={res['val']['perplexity']:6.2f} "  # type: ignore[index]
                 f"steps={res['val']['mean_steps']:4.2f} "  # type: ignore[index]
                 f"rho(T,surp)={res['val']['steps_surprisal_spearman']:+.3f} "  # type: ignore[index]
                 f"rho(k,surp)={res['val']['kappa_surprisal_spearman']:+.3f} "  # type: ignore[index]
-                f"({res['train_tok_per_sec']:.0f} tok/s)"
+                f"({res['train_tok_per_sec']:.0f} tok/s, {res['train_seconds']}s)",
+                flush=True,
             )
+            if out_path is not None:
+                out_path.write_text(json.dumps(results, indent=2))
 
-    print("\n### Tier 3 Causal LM Markdown Summary\n")
-    print(format_lm_markdown(results))
+    print("\n### Tier 3 Causal LM Markdown Summary\n", flush=True)
+    print(format_lm_markdown(results), flush=True)
 
-    if args.output_json:
-        out_path = Path(args.output_json)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps(results, indent=2))
-        print(f"\nSaved full JSON results to {out_path}")
+    if out_path is not None:
+        print(f"\nSaved full JSON results to {out_path}", flush=True)
     return 0
 
 

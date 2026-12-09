@@ -146,10 +146,32 @@ class TestV2ResidualJacobian(unittest.TestCase):
         hb = holm_bonferroni({"a": 0.01, "b": 0.02, "c": 0.04, "d": 0.20}, alpha=0.05)
         self.assertEqual(hb, {"a": True, "b": False, "c": False, "d": False})
 
-        # Paired test verdict check
+        # Paired test verdict check (+ and - directions, incl. target_delta null sub-labeling)
         res = paired_test([95.0, 96.0, 94.0, 95.5, 96.5], [91.0, 92.0, 90.0, 91.5, 92.5], [3, 4, 5, 6, 7], target_delta=1.5)
         self.assertEqual(res["verdict"], "supported")
         self.assertEqual(res["wins"], 5)
+
+        res_neg_null = paired_test(
+            [11.20, 11.22, 11.19, 11.21, 11.20],
+            [11.21, 11.20, 11.20, 11.20, 11.21],
+            [3, 4, 5, 6, 7],
+            direction="-",
+            target_delta=0.10,
+        )
+        self.assertEqual(res_neg_null["verdict"], "not resolved — null within target margin")
+
+        res_neg_sup = paired_test(
+            [-0.25, -0.30, -0.22, -0.28, -0.26],
+            [0.01, -0.01, 0.00, 0.02, -0.01],
+            [3, 4, 5, 6, 7],
+            direction="-",
+            target_delta=0.10,
+        )
+        self.assertEqual(res_neg_sup["verdict"], "supported")
+        self.assertEqual(res_neg_sup["wins"], 5)
+
+        # Ensure Tier 3 analyzer imports cleanly without matplotlib loaded at module import time
+        import analyze_tier3_lm_round2  # noqa: F401
 
 
 if __name__ == "__main__":

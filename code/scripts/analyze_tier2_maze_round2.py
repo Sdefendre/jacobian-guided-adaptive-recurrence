@@ -119,7 +119,12 @@ def paired_test(
         elif lo > 0:
             verdict = "contradicted"
         else:
-            verdict = "not resolved"
+            if target_delta is not None and hw > target_delta:
+                verdict = "not resolved — underpowered null"
+            elif target_delta is not None:
+                verdict = "not resolved — null within target margin"
+            else:
+                verdict = "not resolved"
 
     req_n = required_n(sd_d, target_delta) if (target_delta is not None and sd_d > 0) else None
     return {
