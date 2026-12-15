@@ -100,7 +100,7 @@ make arxiv-tar  # Packages main.tex + arxiv.sty + main.bbl + references.bib for 
 
 ### 2. Run Reference Unit Tests & Tier 1 Benchmarks
 
-Pure-Python Tier 1 task & mathematical identity tests require zero external packages:
+Run these commands from the repository root. Use Python 3.11 to match [CI](.github/workflows/build-paper.yml). The Tier 1 task and mathematical identity tests run with the standard library. Tests that require PyTorch are skipped until its dependencies are installed.
 
 ```bash
 PYTHONPATH=code python3 -m unittest discover -s code/tests -v
