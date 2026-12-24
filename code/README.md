@@ -9,15 +9,20 @@ This directory provides a minimal, modular PyTorch reference implementation of *
   - `hutchinson_frobenius_jvp` (Estimator 2: dimension-normalized $K$-JVP $\hat{\nu}_F^{(t)}$)
   - `amortized_power_iteration_step` (Estimator 3: amortized 1-JVP + 1-VJP spectral estimate)
   - `finite_difference_jvp` (FlashAttention-compatible directional surrogate)
-- [`jgar/model.py`](./jgar/model.py) — `JGARTransformer` + `compute_jgar_loss` with built-in ablation switches (`jgar_dir`, `jgar_hutch`, `jgar_full`, `jgar_fd`, `residual_only`, `random_probe`, `pondernet`, `fixed`).
+  - `residual_jacobian_jvp`, `residual_jacobian_fd`, `residual_jacobian_direct_fd` (v0.2 identity-free residual-operator $J_G = J_F - I$ sensitivity $\kappa_G^{(t)}$ and signed Rayleigh $\rho_G^{(t)}$, including zero-cancellation direct-$G$ FD)
+- [`jgar/model.py`](./jgar/model.py) — `JGARTransformer`, `HaltingController` (`concat`, `diag_only`, `gated`), and `compute_jgar_loss` with built-in ablation switches (`jgar_dir`, `jgar_hutch`, `jgar_full`, `jgar_fd`, `jgar_v2_dir`, `jgar_v2_fd`, `residual_only`, `random_probe`, `pondernet`, `fixed`).
 - [`jgar/tasks.py`](./jgar/tasks.py) — Pure-Python Tier 1 variable-depth benchmark generators with exact ground-truth depth $d^*(x)$:
   - Variable-Density Binary Parity
   - Multi-Digit Addition stratified by carry-chain length
   - Iterative $k$-Hop Pointer Chasing
 - [`jgar/maze.py`](./jgar/maze.py) — Tier 2 solvable $H \times W$ Grid Maze generator (exact BFS shortest path $d^*(x)$) + `JGARGridMazeModel` with per-cell sensitivity wavefront recording.
 - [`jgar/lm.py`](./jgar/lm.py) — Tier 3 strictly causal `JGARLanguageModel` with **per-token adaptive halting** and per-token causal JVP/FD sensitivity probes.
-- [`scripts/train_tier1.py`](./scripts/train_tier1.py), [`scripts/train_tier2_maze.py`](./scripts/train_tier2_maze.py), [`scripts/train_tier3_lm.py`](./scripts/train_tier3_lm.py), [`scripts/plot_tier1.py`](./scripts/plot_tier1.py) — Reproducible multi-seed training, ablation, and plotting CLIs with KL warmup.
-- [`tests/`](./tests/) — Unit tests verifying task generators, BFS exactness, mathematical JVP identities, **strict LM causality under JVP/FD probes**, and end-to-end smoke tests across Tier 1, Tier 2, and Tier 3.
+- [`jgar/zeroshot.py`](./jgar/zeroshot.py) — Track A zero-shot test-time stopping engine (pure-Python Pareto frontier interpolation/AUC & FLOP-adjusted core-pass accounting, plus anytime Maze/LM trainers, trace collectors, and true causal state-freezing audit).
+- [`scripts/`](./scripts/) — Training, evaluation, analysis, and plotting CLIs:
+  - Training & evaluation: [`train_tier1.py`](./scripts/train_tier1.py), [`train_tier2_maze.py`](./scripts/train_tier2_maze.py), [`train_tier3_lm.py`](./scripts/train_tier3_lm.py), [`run_track_a_zeroshot.py`](./scripts/run_track_a_zeroshot.py)
+  - Statistical analysis & exports: [`compare_tier1_arms.py`](./scripts/compare_tier1_arms.py), [`analyze_tier1_round4.py`](./scripts/analyze_tier1_round4.py), [`export_tier1_round4.py`](./scripts/export_tier1_round4.py), [`analyze_tier2_maze_round2.py`](./scripts/analyze_tier2_maze_round2.py), [`analyze_tier3_lm_round2.py`](./scripts/analyze_tier3_lm_round2.py), [`analyze_track_a_zeroshot.py`](./scripts/analyze_track_a_zeroshot.py)
+  - Plotting: [`plot_tier1.py`](./scripts/plot_tier1.py), [`plot_tier2_tier3.py`](./scripts/plot_tier2_tier3.py), [`plot_v2_results.py`](./scripts/plot_v2_results.py)
+- [`tests/`](./tests/) — Unit tests (`test_jgar.py`, `test_tier2_tier3.py`, `test_v2_residual_jacobian.py`, `test_zeroshot.py`) verifying task generators, BFS exactness, mathematical JVP and residual-$J_G$ identities, **strict LM causality under JVP/FD probes**, Track A zero-shot stopping, and end-to-end smoke tests across Tier 1, Tier 2, and Tier 3.
 
 ## Running a Tier 1 Experiment
 
