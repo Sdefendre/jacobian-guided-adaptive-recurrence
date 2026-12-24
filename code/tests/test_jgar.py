@@ -287,6 +287,36 @@ class TestPyTorchJGAR(unittest.TestCase):
         self.assertEqual(res["task_loss"]["type"], "mix")
         self.assertIn("uniform_task_loss", res["train_log"][0])
 
+    def test_early_stop_final_step_preserves_probability_mass(self):
+        torch.manual_seed(0)
+        cfg = JGARConfig(
+            vocab_size=16,
+            num_classes=2,
+            d_model=16,
+            n_heads=2,
+            d_ff=32,
+            max_seq_len=8,
+            max_steps=3,
+            mode="jgar_dir",
+            halting_threshold=0.5,
+        )
+        model = JGARTransformer(cfg).eval()
+        with torch.no_grad():
+            for p in model.controller.parameters():
+                p.zero_()
+            # Trigger halting threshold only on the final step t == t_max - 1 via step_frac channel.
+            model.controller.net[0].weight[0, -1] = 10.0
+            model.controller.net[0].bias[0] = -6.5
+            model.controller.net[2].weight[0, 0] = 1.0
+            model.controller.net[2].bias[0] = -1.5
+
+        tokens = torch.randint(0, 16, (2, 8))
+        out_early = model(tokens, early_stop=True)
+        out_full = model(tokens, early_stop=False)
+        self.assertTrue(torch.allclose(out_early.halting_probs.sum(dim=1), torch.ones(2), atol=1e-6))
+        self.assertTrue(torch.allclose(out_early.halting_probs, out_full.halting_probs, atol=1e-6))
+        self.assertTrue((out_early.expected_steps <= cfg.max_steps + 1e-6).all().item())
+
 
 class TestKLWarmupSchedule(unittest.TestCase):
     def test_default_is_constant(self):

@@ -379,7 +379,7 @@ class JGARTransformer(nn.Module):
 
             h = h_next
 
-            if early_stop and not self.training and self.cfg.mode != "fixed":
+            if early_stop and not self.training and self.cfg.mode != "fixed" and t < t_max - 1:
                 if (1.0 - c_rem).min().item() >= (1.0 - 1e-2) or lam.min().item() >= self.cfg.halting_threshold:
                     # Re-normalize remaining mass onto the halting step
                     halt_probs_list[-1] = halt_probs_list[-1] + c_rem
