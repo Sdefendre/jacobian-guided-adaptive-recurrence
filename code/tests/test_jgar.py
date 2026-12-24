@@ -287,6 +287,44 @@ class TestPyTorchJGAR(unittest.TestCase):
         self.assertEqual(res["task_loss"]["type"], "mix")
         self.assertIn("uniform_task_loss", res["train_log"][0])
 
+    def test_jacobian_stability_penalty_backpropagates_to_block(self):
+        torch.manual_seed(0)
+        tokens = torch.randint(0, 16, (2, 8))
+        targets = torch.randint(0, 2, (2,))
+        cfg = JGARConfig(
+            vocab_size=16,
+            num_classes=2,
+            d_model=16,
+            n_heads=2,
+            d_ff=32,
+            max_seq_len=8,
+            max_steps=4,
+            mode="jgar_hutch",
+            probe_cadence=2,
+            jac_gamma=0.5,
+            jac_max_nu=0.0,
+        )
+        model = JGARTransformer(cfg)
+        out = model(tokens)
+        losses = compute_jgar_loss(out, targets, cfg)
+        self.assertTrue(losses["jac_loss"].requires_grad)
+        losses["jac_loss"].backward()
+        block_grad_norm = sum(
+            p.grad.abs().sum().item() for p in model.block.parameters() if p.grad is not None
+        )
+        self.assertGreater(block_grad_norm, 0.0)
+
+        # Full composite loss backward also succeeds and zero jac_gamma keeps nu_f detached.
+        model.zero_grad()
+        out2 = model(tokens)
+        compute_jgar_loss(out2, targets, cfg)["loss"].backward()
+
+        cfg_no_jac = JGARConfig(
+            vocab_size=16, num_classes=2, d_model=16, n_heads=2, d_ff=32, max_seq_len=8, max_steps=3, mode="jgar_hutch", jac_gamma=0.0
+        )
+        out_no_jac = JGARTransformer(cfg_no_jac)(tokens)
+        self.assertFalse(any(t.requires_grad for t in out_no_jac.diagnostics["nu_f"]))
+
 
 class TestKLWarmupSchedule(unittest.TestCase):
     def test_default_is_constant(self):

@@ -373,7 +373,7 @@ class JGARTransformer(nn.Module):
 
             diag_trace["delta"].append(delta.detach())
             diag_trace["kappa"].append(cached_kappa.detach())
-            diag_trace["nu_f"].append(cached_nu.detach())
+            diag_trace["nu_f"].append(cached_nu if self.cfg.jac_gamma > 0.0 else cached_nu.detach())
             diag_trace["rayleigh"].append(cached_rayleigh.detach())
             diag_trace["lambda"].append(lam.detach())
 
