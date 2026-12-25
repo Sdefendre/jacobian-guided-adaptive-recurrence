@@ -1,10 +1,13 @@
 """Correctness gates for the unoptimized attention prototype."""
 import unittest
+from importlib.util import find_spec
 
-import torch
+HAS_TORCH = find_spec("torch") is not None
+if HAS_TORCH:
+    import torch
 
-from jgar.block_attention import BlockAttentionConfig, block_summary_attention
-from jgar.lm import JGARLanguageModel, JGARLMConfig, compute_lm_loss
+    from jgar.block_attention import BlockAttentionConfig, block_summary_attention
+    from jgar.lm import JGARLanguageModel, JGARLMConfig, compute_lm_loss
 
 
 def dense(q, k, v):
@@ -13,6 +16,7 @@ def dense(q, k, v):
     return scores.masked_fill(mask, -torch.inf).softmax(-1) @ v
 
 
+@unittest.skipUnless(HAS_TORCH, "PyTorch not installed in this environment")
 class TestBlockAttention(unittest.TestCase):
     def setUp(self):
         torch.manual_seed(19)
