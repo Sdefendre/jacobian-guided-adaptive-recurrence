@@ -1,4 +1,5 @@
 // Packed 11x11 D1.7 tick used only to count exact training matches.
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <vector>
