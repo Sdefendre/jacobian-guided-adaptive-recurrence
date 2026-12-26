@@ -43,6 +43,8 @@ For endpoints separated by d moves, the first event came at **3d + 1** in every 
 
 The [development runs and locked protocol](protocol.md) document two less successful pilot designs. The reported study used all seeds 91601–91608, with no discarded fits or retries. Both arms found every solution through conditional enumeration. Neither produced a winning direct sample first. Each arm kept the same cap of 128 rounds and stopped at its first complete fit. Frozen means no distribution updates. Within-round ranking, rejection and conditional enumeration still use training answers.
 
+A packaging audit regenerated all 32,000 official training layouts and confirmed that they are distinct up to rotation and reflection. The earlier 4,000-example development set was sampled separately, without excluding its layouts from subsequent training. Of those layouts, 581 also occur in official training, with only one matching the ordered endpoints as well. The pilot therefore provides no independent validation. The larger 101×101 transfer panel was generated only after freezing the fits. The pilot array SHA-256 is `2578eb7e016d33c13a05283ccc47dac3073afabf06852049799146193ca54b28`.
+
 | Per fit, mean ± sample SD | Adaptive | Frozen |
 |---|---:|---:|
 | Training masks at learned stop | 4,000 ± 0 | 4,000 ± 0 |
