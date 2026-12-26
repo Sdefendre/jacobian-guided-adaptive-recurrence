@@ -24,6 +24,7 @@ This directory provides a minimal, modular PyTorch reference implementation of *
   - Plotting: [`plot_tier1.py`](./scripts/plot_tier1.py), [`plot_tier2_tier3.py`](./scripts/plot_tier2_tier3.py), [`plot_v2_results.py`](./scripts/plot_v2_results.py)
   - The [D1.6 scripts](scripts/d16/) learn memory roles and stopping rules from maze answers. See the [results and reproduction steps](../experiments/d16/README.md).
   - The [D1.7 scripts](scripts/d17/) search for a cell-only solution to tied routes. See the [comparison and derivation](../experiments/d17/README.md).
+  - The [D1.8 scripts](scripts/d18/) try local search and gradients on that family. See the [plan](../experiments/d18/plan.md).
 - [`tests/`](./tests/) — Unit tests (`test_jgar.py`, `test_tier2_tier3.py`, `test_v2_residual_jacobian.py`, `test_zeroshot.py`) verifying task generators, BFS exactness, mathematical JVP and residual-$J_G$ identities, **strict LM causality under JVP/FD probes**, Track A zero-shot stopping, and end-to-end smoke tests across Tier 1, Tier 2, and Tier 3.
 
 ## Running a Tier 1 Experiment
