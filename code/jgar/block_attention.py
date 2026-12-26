@@ -19,8 +19,12 @@ class BlockAttentionConfig:
     sink_tokens: int = 4
     recent_blocks: int = 1  # preceding full blocks, plus the current block
     retrieved_blocks: int = 2
+    query_group_size: int = 1
+    variance_correction: bool = True
 
     def __post_init__(self) -> None:
+        if self.query_group_size < 1:
+            raise ValueError("query_group_size must be positive")
         if self.block_size < 1 or min(self.sink_tokens, self.recent_blocks, self.retrieved_blocks) < 0:
             raise ValueError("block_size must be positive and other counts nonnegative")
 

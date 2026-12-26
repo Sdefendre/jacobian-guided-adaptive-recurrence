@@ -348,8 +348,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--dataset", choices=("wikitext2", "tinystories", "synthetic"), default="wikitext2")
     p.add_argument("--tokenizer", choices=("gpt2", "byte"), default="gpt2")
     p.add_argument("--modes", default="fixed,pondernet,residual_only,random_probe,jgar_fd,jgar_dir")
-    p.add_argument("--attention-modes", default="dense", help="dense,block_summary for paired comparison")
+    p.add_argument("--attention-modes", default="dense", help="dense,block_summary,dense_rope,local_rope,hierarchical")
     p.add_argument("--attention-block-size", type=int, default=16)
+    p.add_argument("--query-group-size", type=int, default=1)
+    p.add_argument("--no-variance-correction", action="store_true")
     p.add_argument("--attention-sinks", type=int, default=4)
     p.add_argument("--attention-recent-blocks", type=int, default=1)
     p.add_argument("--attention-retrieved-blocks", type=int, default=2)
@@ -395,10 +397,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     modes = [m.strip() for m in args.modes.split(",") if m.strip()]
     seeds = _parse_seeds(args.seeds)
     attention_modes = [a.strip() for a in args.attention_modes.split(",") if a.strip()]
-    if not attention_modes or any(a not in ("dense", "block_summary") for a in attention_modes):
-        raise ValueError("attention modes must be dense or block_summary")
+    if not attention_modes or any(a not in ("dense", "block_summary", "dense_rope", "local_rope", "hierarchical") for a in attention_modes):
+        raise ValueError("unknown attention mode")
     block_config = BlockAttentionConfig(args.attention_block_size, args.attention_sinks,
-                                        args.attention_recent_blocks, args.attention_retrieved_blocks)
+                                        args.attention_recent_blocks, args.attention_retrieved_blocks,
+                                        args.query_group_size, not args.no_variance_correction)
 
     print(f"Loading dataset '{args.dataset}' (tokenizer={args.tokenizer})...", flush=True)
     train_stream, val_stream, vocab_size, tokenizer = load_lm_tokens(
