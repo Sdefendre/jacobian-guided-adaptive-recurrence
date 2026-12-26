@@ -5,6 +5,7 @@ import hashlib
 import json
 import tempfile
 import time
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -25,19 +26,28 @@ else:
     from .neural import score as neural_score
 
 
-def survivors():
-    codes = []
+@lru_cache(maxsize=1)
+def _d17_index():
+    stops = {}
+    codes = set()
     for run in json.loads((D17 / "fits.json").read_bytes())["runs"]:
-        codes.extend(tuple(row) for row in run["survivors"])
-        codes.append(tuple(run["code"]))
-    return set(codes)
+        stop = run["stop"]["state"]["condition"]
+        chosen = tuple(run["code"])
+        codes.add(chosen)
+        stops[chosen] = stop
+        for row in run["survivors"]:
+            key = tuple(row)
+            codes.add(key)
+            stops.setdefault(key, stop)
+    return codes, stops
+
+
+def survivors():
+    return _d17_index()[0]
 
 
 def known_stop(code):
-    for run in json.loads((D17 / "fits.json").read_bytes())["runs"]:
-        if tuple(run["code"]) == tuple(code):
-            return run["stop"]["state"]["condition"]
-    return None
+    return _d17_index()[1].get(tuple(int(v) for v in code))
 
 
 def transfer(engine, rows, code):

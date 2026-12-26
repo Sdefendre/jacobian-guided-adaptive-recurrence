@@ -107,12 +107,13 @@ class StraightThroughRule(nn.Module):
                         * qn[:, recipient : recipient + 1]
                     )
             elig.append(p * dot)
-        valid = torch.stack([(e.detach() > 0.5) for e in elig], dim=0)
-        scores = self.priority.view(DIRS, 1, 1, 1, 1).expand_as(valid)
-        scores = scores.masked_fill(~valid, -1e4)
+        elig_st = torch.stack([(e > 0.5).float() - e.detach() + e for e in elig], 0)
+        hard = elig_st.detach() > 0.5
+        scores = self.priority.view(DIRS, 1, 1, 1, 1).expand_as(elig_st)
+        scores = scores.masked_fill(~hard, -1e4)
         att_soft = F.softmax(scores / temp, dim=0)
         att_hard = torch.zeros_like(att_soft).scatter_(0, scores.argmax(dim=0, keepdim=True), 1.0)
-        att = (att_hard - att_soft.detach() + att_soft) * valid.any(0).unsqueeze(0).float()
+        att = (att_hard - att_soft.detach() + att_soft) * elig_st
         recvs = [gather(att[d] * p, OPP[d]) for d in range(DIRS)]
         recv = 1.0 - torch.stack([1.0 - r for r in recvs], 0).prod(0)
         seed_mark = st_cat(self.mark_seed_logit, temp, dim=0)
@@ -176,10 +177,9 @@ def train(model, x, y, seed, epochs=80, lr=0.05, device=None):
             loss = 0.0
             for tick in range(steps):
                 q, p = model.step(q, p, xb, temp=temp)
-                if tick >= steps - 4:
-                    mark = p[:, 0].clamp(1e-6, 1 - 1e-6)
-                    cell = -(yb * mark.log() + (1 - yb) * (1 - mark).log())
-                    loss = loss + (cell * walk).sum() / walk.sum().clamp_min(1.0) / 4.0
+                mark = p[:, 0] * (1 - 2e-6) + 1e-6
+                cell = -(yb * mark.log() + (1 - yb) * (1 - mark).log())
+                loss = loss + (cell * walk).sum() / walk.sum().clamp_min(1.0) / steps
             opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)

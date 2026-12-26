@@ -110,18 +110,21 @@ def climb(engine, rows, seed, budget=BUDGET):
             j = int(better[0])
             current = cand[order][j].copy()
             current_hits = int(hits[j])
+            hit_at = used - take + j + 1
             if current_hits > best_hits:
                 best, best_hits = current.copy(), current_hits
-                history.append(dict(evaluations=used, hits=best_hits))
+                history.append(dict(evaluations=hit_at, hits=best_hits))
             if current_hits == n:
-                first = used
+                first = hit_at
                 break
             continue
         if (hits == n).any():
-            current = cand[order][hits == n][0].copy()
+            j = int(np.argmax(hits == n))
+            current = cand[order][j].copy()
             current_hits = n
-            best, best_hits, first = current.copy(), n, used
-            history.append(dict(evaluations=used, hits=n))
+            first = used - take + j + 1
+            best, best_hits = current.copy(), n
+            history.append(dict(evaluations=first, hits=n))
             break
         current = draw(rng)
         current_hits = int(engine.score(rows, current)[0])

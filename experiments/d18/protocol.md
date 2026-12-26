@@ -22,7 +22,7 @@ The labelled `oracle` arm is the first D1.7 survivor `[3, 3, 2, 30, 140, 1]`. It
 
 ## Straight-through arm
 
-`ste` is a hard-forward copy of the D1.7 tick. Softmax/sigmoid straight-through estimators carry gradients. The only loss is walkable-cell binary cross-entropy on the mark bit at the last four ticks of an unroll of 22–32 steps. Temperature anneals from 1.0 to 0.15. Eight Adam runs, 80 epochs, batch 64, learning rate 0.05. After the last epoch, decode tables by argmax / 0.5-threshold into a D1.7 code and score that code with the packed simulator. Partial-table ablations that freeze known-correct fields are mechanism checks on seed 91801 only.
+`ste` is a hard-forward copy of the D1.7 tick. Softmax/sigmoid straight-through estimators carry gradients. The only target is the final walkable mask. Because marks are monotone, the loss is binary cross-entropy on the mark bit **at every tick** of an unroll of 22–32 steps, so a cell that first turns on still receives a gradient. Temperature anneals from 1.0 to 0.15. Eight Adam runs, 80 epochs, batch 64, learning rate 0.05. After the last epoch, decode tables by argmax / 0.5-threshold into a D1.7 code and score that code with the packed simulator. Partial-table ablations that freeze known-correct fields are mechanism checks on seed 91801 only.
 
 ## Neural cellular automaton
 
