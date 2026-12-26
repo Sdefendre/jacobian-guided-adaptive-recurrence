@@ -1,10 +1,10 @@
 # D1.8 · Can local search recover the D1.7 maze solver?
 
-**Hill-climbing found a D1.7 survivor on every official split, using at most 14,683 program checks, and then matched 384/384 unseen 101×101 mazes.** Random sampling did that on 3/8 splits. A learned sampler (REINFORCE) did it on 1/8. Straight-through training of the same tables scored **0/4,000** on every split. Those three arms miss the locked rule that **every** one of eight fits must succeed. The unrestricted neural cellular automaton is not scored yet.
+**Hill-climbing found a D1.7 survivor on every official split, using at most 14,683 program checks, and then matched 384/384 unseen 101×101 mazes.** Random sampling did that on 3/8 splits. A learned sampler (REINFORCE) did it on 1/8. Straight-through training of the same tables scored **0/4,000** on every split. An unrestricted neural cellular automaton scored **0/310** exact long routes (`d > 16`) on every split. Only hill-climb passes the locked rule that every one of eight fits must succeed.
 
 D1.7 already proved that 16 programs in a 3,276,800-member family fit short answers and then solve the large mazes. This experiment asks whether a method that never lists the family can still find one. The search language, labels, and test panels are unchanged. No Jacobian probe is involved.
 
-[Plan](plan.md) · [Locked protocol](protocol.md) · [Frozen discrete fits](fits.json) · [Discrete test results](transfer.json) · [Straight-through fits](ste.json)
+[Plan](plan.md) · [Locked protocol](protocol.md) · [Frozen discrete fits](fits.json) · [Discrete test results](transfer.json) · [Straight-through fits](ste.json) · [Neural fits](neural.json) · [Neural length test](neural-transfer.json)
 
 ## Decision
 
@@ -16,6 +16,7 @@ A discrete method passes only if all eight seeds (91801–91808) match 4,000/4,0
 | Uniform random | 3/8 | 384/384 on those three | no |
 | Factorized REINFORCE | 1/8 | 384/384 on that one | no |
 | Straight-through tables | 0/8 | not scored (none perfect) | no |
+| Neural CA (locked test is `d > 16`) | n/a | 0/310 long routes on every split | no |
 | Labelled D1.7 oracle `[3, 3, 2, 30, 140, 1]` | 8/8 (not searched) | not a discovery arm | no |
 
 Every program that reached 4,000/4,000 was one of the 16 recorded D1.7 survivors. Transfer used that survivor's write-cycle stop (writer 30 or 39). Mean updates on the 384 mazes were 735.22, the same figure D1.7 reported for those programs.
@@ -49,15 +50,23 @@ All eight seeds decoded to `[3, 3, 2, 0, 0, 1]`, which is the blank initializati
 
 A unit test checks that those tables receive a nonzero gradient. The official result is that 80 epochs of answer-only training from this initialization did not move the discrete readout off the blank program.
 
+## Neural cellular automaton
+
+The network is a write-once 4-state simplex with 13,733 parameters. It never sees D1.7 tables. After 80 epochs the mark logit is thresholded at 0. The locked test is exact whole-mask agreement on unseen 21×21 and 31×31 mazes whose shortest path is longer than 16. Matching the training horizon `d ≤ 8` on a larger grid does not count.
+
+All eight fits scored **0/310** exact on `d > 16` (310 long mazes per seed across the six panels). They also scored 1/46 or 0/46 on `9 ≤ d ≤ 16`, except seed 91804 which matched 1/46. Short routes copied the training horizon on some seeds: 91804 matched 27/28 of `d ≤ 8`, 91802 matched 25/28, and 91807 matched 0/28. No fit is scored on the 101×101 D1.7 panels, because none passed the length test.
+
+Training used MPS, 113.5 ± 5.0 s per seed, 914.24 s for the eight fits. Length-test scoring took 10.61 s. Weights froze at `bbb1711` before those panels were generated.
+
 ## What this does not show
 
-Hill-climbing still searches inside the family D1.7 enumerated. It does not invent the three-symbol write-once rule language, and it does not replace the exhaustive proof that only 16 programs fit. Random sampling and REINFORCE can stumble on a survivor, but 100,000 evaluations (about 3% of the family) is not enough for every split. Capacity checks that start from a known solution are labelled and cannot count as discovery. The neural cellular automaton is still running. Development pilots used seeds 718xx and are not these scores.
+Hill-climbing still searches inside the family D1.7 enumerated. It does not invent the three-symbol write-once rule language, and it does not replace the exhaustive proof that only 16 programs fit. Random sampling and REINFORCE can stumble on a survivor, but 100,000 evaluations (about 3% of the family) is not enough for every split. Gradients through that family, and an unrestricted network with the same short answers, did not recover a long-horizon solver. Capacity checks that start from a known solution are labelled and cannot count as discovery. Development pilots used seeds 718xx and are not these scores.
 
 ## Reproduction
 
-The plan, protocol and discrete implementation locked at `0406a1f`. Discrete fits froze at `1dddc8e` before any D1.8 101×101 scoring. Discrete transfer is `89c6fa3`. Straight-through fits froze in this commit. Later commits fixed a Linux compile include, the straight-through gradient path, and the write-cycle stop map; those changes do not alter the frozen climb/random/REINFORCE codes.
+The plan, protocol and discrete implementation locked at `0406a1f`. Discrete fits froze at `1dddc8e` before any D1.8 101×101 scoring. Discrete transfer is `89c6fa3`. Straight-through fits froze at `211881b`. Neural weights froze at `bbb1711` before the 21×21 and 31×31 panels. Neural length scores are this commit. Later commits fixed a Linux compile include, the straight-through gradient path, and the write-cycle stop map; those changes do not alter the frozen climb/random/REINFORCE codes.
 
-The Apple M4 Pro run used Python 3.11.15, NumPy 2.4.6 and Apple Clang 21.0.0. Fitting the three discrete arms on eight seeds took 1,840.65 s on CPU. Transfer of the 12 perfect programs took 10.01 s. Straight-through training used MPS and took 4,288.81 s.
+The Apple M4 Pro run used Python 3.11.15, NumPy 2.4.6 and Apple Clang 21.0.0. Fitting the three discrete arms on eight seeds took 1,840.65 s on CPU. Transfer of the 12 perfect programs took 10.01 s. Straight-through training used MPS and took 4,288.81 s. Neural training used MPS and took 914.24 s.
 
 Use Python 3.11, the repository requirements, and a C++17 compiler. Run from the repository root. The drivers refuse to replace saved records.
 
@@ -68,4 +77,6 @@ python -m pytest code/tests/test_d18.py -q
 python -m scripts.d18.fit --out experiments/d18/fits.json --cache experiments/d18/arrays --arm random,climb,reinforce
 python -m scripts.d18.evaluate --fits experiments/d18/fits.json --out experiments/d18/transfer.json
 python -m scripts.d18.fit --out experiments/d18/ste.json --cache experiments/d18/arrays --arm ste
+python -m scripts.d18.fit --out experiments/d18/neural.json --cache experiments/d18/arrays --arm neural
+python -m scripts.d18.evaluate --fits experiments/d18/neural.json --out experiments/d18/neural-transfer.json
 ```
