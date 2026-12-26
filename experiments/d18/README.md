@@ -1,10 +1,54 @@
-# D1.8 · Gradient discovery of the D1.7 maze solver
+# D1.8 · Can local search recover the D1.7 maze solver?
 
-Official scores are not written yet. The [plan](plan.md) and [locked protocol](protocol.md) are frozen before fitting.
+**Hill-climbing found a D1.7 survivor on every official split, using at most 14,683 program checks, and then matched 384/384 unseen 101×101 mazes.** Random sampling did that on 3/8 splits. A learned sampler (REINFORCE) did it on 1/8. Both miss the locked rule that **every** one of eight fits must succeed. Straight-through table training and the unrestricted neural cellular automaton are not scored yet.
 
-D1.7 enumerated every three-symbol program and found 16 that matched short final answers, then solved 384/384 unseen 101×101 mazes. This experiment asks whether random sampling, hill-climbing, a learned sampler, straight-through gradients through that same family, or an unrestricted neural cellular automaton can recover a solver from the same kind of answers without enumerating the family.
+D1.7 already proved that 16 programs in a 3,276,800-member family fit short answers and then solve the large mazes. This experiment asks whether a method that never lists the family can still find one. The search language, labels, and test panels are unchanged. No Jacobian probe is involved.
+
+[Plan](plan.md) · [Locked protocol](protocol.md) · [Frozen discrete fits](fits.json) · [Test results](transfer.json)
+
+## Decision
+
+A discrete method passes only if all eight seeds (91801–91808) match 4,000/4,000 training masks within 100,000 scored programs **and** then exceed 90% exact masks on each frozen D1.7 panel (128 DFS, 128 Prim, 128 tied).
+
+| Arm | Train perfect | 101×101 exact | Passes |
+|---|---:|---:|---|
+| Hill-climb `(1+λ)` | 8/8 | 384/384 on every perfect fit | yes |
+| Uniform random | 3/8 | 384/384 on those three | no |
+| Factorized REINFORCE | 1/8 | 384/384 on that one | no |
+| Labelled D1.7 oracle `[3, 3, 2, 30, 140, 1]` | 8/8 (not searched) | not a discovery arm | no |
+
+Every program that reached 4,000/4,000 was one of the 16 recorded D1.7 survivors. Transfer used that survivor's write-cycle stop (writer 30 or 39). Mean updates on the 384 mazes were 735.22, the same figure D1.7 reported for those programs.
+
+## What local search did
+
+Each hill-climb starts from a random three-symbol program. A neighbor changes one field: the source or mark seed, one write-table entry, one permission bit, or the compass order. The first neighbor that matches more training masks is accepted. If the whole neighborhood is worse, the search draws a new start.
+
+| Seed | Climb first perfect | Recovered code | Writer |
+|---:|---:|---|---:|
+| 91801 | 2,388 | `[3, 3, 2, 39, 115, 1]` | 39 |
+| 91802 | 2,519 | `[3, 3, 2, 39, 98, 1]` | 39 |
+| 91803 | 11,585 | `[3, 3, 2, 39, 354, 1]` | 39 |
+| 91804 | 3,005 | `[3, 3, 2, 39, 370, 1]` | 39 |
+| 91805 | 6,010 | `[3, 3, 2, 39, 370, 1]` | 39 |
+| 91806 | 265 | `[3, 3, 2, 39, 354, 1]` | 39 |
+| 91807 | 14,683 | `[3, 3, 2, 30, 397, 1]` | 30 |
+| 91808 | 6,412 | `[3, 3, 2, 39, 115, 1]` | 39 |
+
+First-hit index 5,858 ± 4,980 (mean ± sample SD). The largest climb used 0.45% of the three-symbol family. These climbs started before the in-batch first-hit fix, so a recorded index can be up to 44 later than the true evaluation. That offset cannot change the pass/fail decision.
+
+Random search scored 3,969.5 ± 33.5 training hits after 100,000 draws. Its three successes were survivors `[3, 3, 2, 30, 396, 1]`, `[3, 3, 2, 39, 114, 1]`, and `[3, 3, 2, 39, 371, 1]`, first found at 24,010, 963, and 70,731 draws. REINFORCE scored 3,987.1 ± 5.7 hits; the single success was `[3, 3, 2, 39, 99, 1]` at 27,480 samples. Near-miss programs were often a D1.7 table with the wrong source/mark seeds or compass order, so they matched almost every short mask and failed the rest.
+
+Nine of the 16 D1.7 survivors appeared at least once. Both write-cycle orientations appeared.
+
+## What this does not show
+
+Hill-climbing still searches inside the family D1.7 enumerated. It does not invent the three-symbol write-once rule language, and it does not replace the exhaustive proof that only 16 programs fit. Random sampling and REINFORCE can stumble on a survivor, but 100,000 evaluations (about 3% of the family) is not enough for every split. Capacity checks that start from a known solution, straight-through training, and the neural cellular automaton are separate arms. Development pilots used seeds 718xx and are not these scores.
 
 ## Reproduction
+
+The plan, protocol and discrete implementation locked at `0406a1f`. Discrete fits froze at `1dddc8e` before any D1.8 101×101 scoring. Transfer is this commit. Later commits fixed a Linux compile include, the straight-through gradient path, and the write-cycle stop map; those changes do not alter the frozen climb/random/REINFORCE codes.
+
+The Apple M4 Pro CPU run used Python 3.11.15, NumPy 2.4.6 and Apple Clang 21.0.0. Fitting the three discrete arms on eight seeds took 1,840.65 s. Transfer of the 12 perfect programs took 10.01 s. No GPU was used for these arms.
 
 Use Python 3.11, the repository requirements, and a C++17 compiler. Run from the repository root. The drivers refuse to replace saved records.
 
@@ -15,5 +59,3 @@ python -m pytest code/tests/test_d18.py -q
 python -m scripts.d18.fit --out experiments/d18/fits.json --cache experiments/d18/arrays --arm random,climb,reinforce
 python -m scripts.d18.evaluate --fits experiments/d18/fits.json --out experiments/d18/transfer.json
 ```
-
-Straight-through and neural arms need PyTorch. They are separate fits (`--arm ste` or `--arm neural`) and write `neural_<seed>.pt` next to the study file. Development pilots that used seeds 718xx live outside this folder and are not official scores.
