@@ -31,6 +31,7 @@ _CODE_DIR = Path(__file__).resolve().parents[1]
 if str(_CODE_DIR) not in sys.path:
     sys.path.insert(0, str(_CODE_DIR))
 
+from jgar.block_attention import BlockAttentionConfig  # noqa: E402
 from jgar.lm import JGARLMConfig, JGARLanguageModel, compute_lm_loss  # noqa: E402
 from scripts.train_tier1 import resolve_device, spearman_rank_corr  # noqa: E402
 
@@ -162,6 +163,8 @@ def run_lm_experiment(
     prior_lambda: float = 0.25,
     detach_diagnostics: bool = True,
     device_str: str = "auto",
+    attention_mode: str = "dense",
+    block_attention: Optional[BlockAttentionConfig] = None,
 ) -> Dict[str, object]:
     torch.manual_seed(seed)
     device = torch.device(resolve_device(device_str))
@@ -181,6 +184,8 @@ def run_lm_experiment(
         detach_diagnostics=detach_diagnostics,
         kl_beta=kl_beta,
         prior_lambda=prior_lambda,
+        attention_mode=attention_mode,  # type: ignore[arg-type]
+        block_attention=block_attention or BlockAttentionConfig(),
     )
     model = JGARLanguageModel(cfg).to(device)
     param_count = sum(p.numel() for p in model.parameters())
@@ -190,6 +195,8 @@ def run_lm_experiment(
     model.train()
     if device.type == "cuda":
         torch.cuda.synchronize()
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
     t0 = time.perf_counter()
 
     for step in range(train_steps):
@@ -213,6 +220,7 @@ def run_lm_experiment(
     if device.type == "cuda":
         torch.cuda.synchronize()
     train_seconds = time.perf_counter() - t0
+    train_peak_bytes = torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None
     train_tok_per_sec = (train_steps * batch_size * seq_len) / max(1e-6, train_seconds)
 
     # Validation pass: compute PPL, per-token depth, surprisal correlation, and sample text heatmap
@@ -229,6 +237,8 @@ def run_lm_experiment(
 
     if device.type == "cuda":
         torch.cuda.synchronize()
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
     t_eval = time.perf_counter()
 
     n_val_chunks = max(1, min(eval_batches, (val_stream.shape[0] - 1) // (batch_size * seq_len)))
@@ -273,12 +283,18 @@ def run_lm_experiment(
     if device.type == "cuda":
         torch.cuda.synchronize()
     eval_seconds = time.perf_counter() - t_eval
+    eval_peak_bytes = torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None
     val_nll = nll_sum / max(1, tok_total)
     val_ppl = math.exp(min(20.0, val_nll))
 
     return {
         "dataset": dataset_name,
         "mode": mode,
+        "attention_mode": attention_mode,
+        "torch_version": torch.__version__,
+        "executed_recurrent_steps": max_steps,
+        "train_peak_cuda_allocated_bytes": train_peak_bytes,
+        "eval_peak_cuda_allocated_bytes": eval_peak_bytes,
         "seed": seed,
         "device": str(device),
         "params": param_count,
@@ -301,22 +317,22 @@ def run_lm_experiment(
 
 
 def format_lm_markdown(results: List[Dict[str, object]]) -> str:
-    grouped: Dict[str, List[Dict[str, object]]] = {}
+    grouped: Dict[Tuple[str, str], List[Dict[str, object]]] = {}
     for r in results:
-        grouped.setdefault(str(r["mode"]), []).append(r)
+        grouped.setdefault((str(r["mode"]), str(r.get("attention_mode", "dense"))), []).append(r)
 
     def fmt(vals: List[float], dec: int = 2) -> str:
         m = statistics.mean(vals)
         return f"{m:.{dec}f}" if len(vals) < 2 else f"{m:.{dec}f} ± {statistics.stdev(vals):.{dec}f}"
 
     lines = [
-        "| Mode | Params | Val PPL ↓ | Mean Steps $\\bar{T}$ | $\\rho(\\mathbb{E}[T_i], \\text{surprisal})$ | $\\rho(\\kappa_i, \\text{surprisal})$ | Train tok/s | Eval tok/s |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| Mode | Attention | Params | Val PPL ↓ | Mean Steps $\\bar{T}$ | $\\rho(\\mathbb{E}[T_i], \\text{surprisal})$ | $\\rho(\\kappa_i, \\text{surprisal})$ | Train tok/s | Eval tok/s |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
-    for mode, rows in grouped.items():
+    for (mode, attention), rows in grouped.items():
         params = int(rows[0]["params"])  # type: ignore[arg-type]
         lines.append(
-            f"| `{mode}` | {params:,} | "
+            f"| `{mode}` | `{attention}` | {params:,} | "
             f"{fmt([float(r['val']['perplexity']) for r in rows], 2)} | "  # type: ignore[index]
             f"{fmt([float(r['val']['mean_steps']) for r in rows], 2)} | "  # type: ignore[index]
             f"{fmt([float(r['val']['steps_surprisal_spearman']) for r in rows], 3)} | "  # type: ignore[index]
@@ -332,6 +348,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--dataset", choices=("wikitext2", "tinystories", "synthetic"), default="wikitext2")
     p.add_argument("--tokenizer", choices=("gpt2", "byte"), default="gpt2")
     p.add_argument("--modes", default="fixed,pondernet,residual_only,random_probe,jgar_fd,jgar_dir")
+    p.add_argument("--attention-modes", default="dense", help="dense,block_summary,dense_rope,local_rope,hierarchical")
+    p.add_argument("--attention-block-size", type=int, default=16)
+    p.add_argument("--query-group-size", type=int, default=1)
+    p.add_argument("--no-variance-correction", action="store_true")
+    p.add_argument("--attention-sinks", type=int, default=4)
+    p.add_argument("--attention-recent-blocks", type=int, default=1)
+    p.add_argument("--attention-retrieved-blocks", type=int, default=2)
     p.add_argument("--controller-type", default="concat", choices=("concat", "diag_only", "gated"))
     p.add_argument("--seeds", default="0,1")
     p.add_argument("--d-model", type=int, default=256)
@@ -373,6 +396,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     modes = [m.strip() for m in args.modes.split(",") if m.strip()]
     seeds = _parse_seeds(args.seeds)
+    attention_modes = [a.strip() for a in args.attention_modes.split(",") if a.strip()]
+    if not attention_modes or any(a not in ("dense", "block_summary", "dense_rope", "local_rope", "hierarchical") for a in attention_modes):
+        raise ValueError("unknown attention mode")
+    block_config = BlockAttentionConfig(args.attention_block_size, args.attention_sinks,
+                                        args.attention_recent_blocks, args.attention_retrieved_blocks,
+                                        args.query_group_size, not args.no_variance_correction)
 
     print(f"Loading dataset '{args.dataset}' (tokenizer={args.tokenizer})...", flush=True)
     train_stream, val_stream, vocab_size, tokenizer = load_lm_tokens(
@@ -388,45 +417,48 @@ def main(argv: Sequence[str] | None = None) -> int:
         out_path.parent.mkdir(parents=True, exist_ok=True)
 
     results: List[Dict[str, object]] = []
-    for mode in modes:
-        for seed in seeds:
-            res = run_lm_experiment(
-                mode=mode,
-                seed=seed,
-                train_stream=train_stream,
-                val_stream=val_stream,
-                vocab_size=vocab_size,
-                tokenizer=tokenizer,
-                dataset_name=args.dataset,
-                controller_type=args.controller_type,
-                d_model=args.d_model,
-                n_heads=args.n_heads,
-                d_ff=args.d_ff,
-                seq_len=args.seq_len,
-                n_prelude_layers=args.n_prelude_layers,
-                n_recurrent_layers=args.n_recurrent_layers,
-                max_steps=args.max_steps,
-                train_steps=args.train_steps,
-                kl_warmup_steps=args.kl_warmup_steps,
-                batch_size=args.batch_size,
-                lr=args.lr,
-                probe_cadence=args.probe_cadence,
-                kl_beta=args.kl_beta,
-                prior_lambda=args.prior_lambda,
-                device_str=args.device,
-            )
-            results.append(res)
-            print(
-                f"[{args.dataset} | {mode:13s} | seed={seed:2d}] "
-                f"PPL={res['val']['perplexity']:6.2f} "  # type: ignore[index]
-                f"steps={res['val']['mean_steps']:4.2f} "  # type: ignore[index]
-                f"rho(T,surp)={res['val']['steps_surprisal_spearman']:+.3f} "  # type: ignore[index]
-                f"rho(k,surp)={res['val']['kappa_surprisal_spearman']:+.3f} "  # type: ignore[index]
-                f"({res['train_tok_per_sec']:.0f} tok/s, {res['train_seconds']}s)",
-                flush=True,
-            )
-            if out_path is not None:
-                out_path.write_text(json.dumps(results, indent=2))
+    for attention_mode in attention_modes:
+        for mode in modes:
+            for seed in seeds:
+                res = run_lm_experiment(
+                    mode=mode,
+                    seed=seed,
+                    train_stream=train_stream,
+                    val_stream=val_stream,
+                    vocab_size=vocab_size,
+                    tokenizer=tokenizer,
+                    dataset_name=args.dataset,
+                    controller_type=args.controller_type,
+                    d_model=args.d_model,
+                    n_heads=args.n_heads,
+                    d_ff=args.d_ff,
+                    seq_len=args.seq_len,
+                    n_prelude_layers=args.n_prelude_layers,
+                    n_recurrent_layers=args.n_recurrent_layers,
+                    max_steps=args.max_steps,
+                    train_steps=args.train_steps,
+                    kl_warmup_steps=args.kl_warmup_steps,
+                    batch_size=args.batch_size,
+                    lr=args.lr,
+                    probe_cadence=args.probe_cadence,
+                    kl_beta=args.kl_beta,
+                    prior_lambda=args.prior_lambda,
+                    device_str=args.device,
+                    attention_mode=attention_mode,
+                    block_attention=block_config,
+                )
+                results.append(res)
+                print(
+                    f"[{args.dataset} | {attention_mode} | {mode:13s} | seed={seed:2d}] "
+                    f"PPL={res['val']['perplexity']:6.2f} "  # type: ignore[index]
+                    f"steps={res['val']['mean_steps']:4.2f} "  # type: ignore[index]
+                    f"rho(T,surp)={res['val']['steps_surprisal_spearman']:+.3f} "  # type: ignore[index]
+                    f"rho(k,surp)={res['val']['kappa_surprisal_spearman']:+.3f} "  # type: ignore[index]
+                    f"({res['train_tok_per_sec']:.0f} tok/s, {res['train_seconds']}s)",
+                    flush=True,
+                )
+                if out_path is not None:
+                    out_path.write_text(json.dumps(results, indent=2))
 
     print("\n### Tier 3 Causal LM Markdown Summary\n", flush=True)
     print(format_lm_markdown(results), flush=True)

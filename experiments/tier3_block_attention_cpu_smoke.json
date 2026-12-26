@@ -1,0 +1,2522 @@
+[
+  {
+    "dataset": "synthetic",
+    "mode": "fixed",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 0,
+    "device": "cpu",
+    "params": 8177,
+    "train_seconds": 0.09,
+    "train_tok_per_sec": 20901.8,
+    "eval_tok_per_sec": 58875.2,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "fixed",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.8019,
+      "perplexity": 121.74,
+      "mean_steps": 2.0,
+      "steps_surprisal_spearman": 0.0,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.0953,
+        0.0928
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "fixed",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 1,
+    "device": "cpu",
+    "params": 8177,
+    "train_seconds": 0.09,
+    "train_tok_per_sec": 20811.3,
+    "eval_tok_per_sec": 63380.3,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "fixed",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.8076,
+      "perplexity": 122.44,
+      "mean_steps": 2.0,
+      "steps_surprisal_spearman": 0.0,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.0867,
+        0.0856
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "fixed",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 2,
+    "device": "cpu",
+    "params": 8177,
+    "train_seconds": 0.09,
+    "train_tok_per_sec": 21162.8,
+    "eval_tok_per_sec": 57922.2,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "fixed",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.7974,
+      "perplexity": 121.2,
+      "mean_steps": 2.0,
+      "steps_surprisal_spearman": 0.0,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.0882,
+        0.0856
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "residual_only",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 0,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.11,
+    "train_tok_per_sec": 17996.7,
+    "eval_tok_per_sec": 58456.4,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "residual_only",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.8185,
+      "perplexity": 123.78,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.0677,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.0808,
+        0.0795
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "residual_only",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 1,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.1,
+    "train_tok_per_sec": 18810.8,
+    "eval_tok_per_sec": 52698.4,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "residual_only",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.812,
+      "perplexity": 122.98,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.3061,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.086,
+        0.0856
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "residual_only",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 2,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.11,
+    "train_tok_per_sec": 17884.8,
+    "eval_tok_per_sec": 59823.2,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "residual_only",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.7841,
+      "perplexity": 119.6,
+      "mean_steps": 1.816,
+      "steps_surprisal_spearman": 0.2802,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.0901,
+        0.0885
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "random_probe",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 0,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.09,
+    "train_tok_per_sec": 20528.6,
+    "eval_tok_per_sec": 62207.7,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "random_probe",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.8183,
+      "perplexity": 123.76,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.079,
+      "kappa_surprisal_spearman": -0.0182,
+      "trajectory_delta": [
+        0.0807,
+        0.0796
+      ],
+      "trajectory_kappa": [
+        1.0351,
+        1.0356
+      ],
+      "trajectory_rayleigh": [
+        -0.0078,
+        -0.0096
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "random_probe",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 1,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.14,
+    "train_tok_per_sec": 13383.7,
+    "eval_tok_per_sec": 51057.1,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "random_probe",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.8112,
+      "perplexity": 122.88,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.316,
+      "kappa_surprisal_spearman": -0.0246,
+      "trajectory_delta": [
+        0.0879,
+        0.0873
+      ],
+      "trajectory_kappa": [
+        1.033,
+        1.022
+      ],
+      "trajectory_rayleigh": [
+        -0.0075,
+        -0.0013
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "random_probe",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 2,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.11,
+    "train_tok_per_sec": 16942.4,
+    "eval_tok_per_sec": 51881.2,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "random_probe",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.7798,
+      "perplexity": 119.08,
+      "mean_steps": 1.816,
+      "steps_surprisal_spearman": 0.2473,
+      "kappa_surprisal_spearman": 0.0236,
+      "trajectory_delta": [
+        0.0947,
+        0.0927
+      ],
+      "trajectory_kappa": [
+        1.0426,
+        1.0264
+      ],
+      "trajectory_rayleigh": [
+        -0.0001,
+        0.0043
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "jgar_fd",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 0,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.12,
+    "train_tok_per_sec": 15511.1,
+    "eval_tok_per_sec": 36213.2,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "jgar_fd",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.8185,
+      "perplexity": 123.78,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.0678,
+      "kappa_surprisal_spearman": -0.1421,
+      "trajectory_delta": [
+        0.0808,
+        0.0795
+      ],
+      "trajectory_kappa": [
+        1.0014,
+        1.0012
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "jgar_fd",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 1,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.13,
+    "train_tok_per_sec": 15177.0,
+    "eval_tok_per_sec": 40385.0,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "jgar_fd",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.812,
+      "perplexity": 122.98,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.3061,
+      "kappa_surprisal_spearman": 0.0808,
+      "trajectory_delta": [
+        0.086,
+        0.0856
+      ],
+      "trajectory_kappa": [
+        1.0002,
+        1.0001
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "jgar_fd",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 2,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.12,
+    "train_tok_per_sec": 16150.7,
+    "eval_tok_per_sec": 40697.6,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "jgar_fd",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.7841,
+      "perplexity": 119.6,
+      "mean_steps": 1.816,
+      "steps_surprisal_spearman": 0.2802,
+      "kappa_surprisal_spearman": -0.1523,
+      "trajectory_delta": [
+        0.0901,
+        0.0885
+      ],
+      "trajectory_kappa": [
+        1.0018,
+        1.0015
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "fixed",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 0,
+    "device": "cpu",
+    "params": 8177,
+    "train_seconds": 0.46,
+    "train_tok_per_sec": 4132.2,
+    "eval_tok_per_sec": 13930.7,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "fixed",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.8019,
+      "perplexity": 121.74,
+      "mean_steps": 2.0,
+      "steps_surprisal_spearman": 0.0,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.0953,
+        0.0928
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "fixed",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 1,
+    "device": "cpu",
+    "params": 8177,
+    "train_seconds": 0.36,
+    "train_tok_per_sec": 5310.3,
+    "eval_tok_per_sec": 13265.9,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "fixed",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.8076,
+      "perplexity": 122.44,
+      "mean_steps": 2.0,
+      "steps_surprisal_spearman": 0.0,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.0867,
+        0.0856
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "fixed",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 2,
+    "device": "cpu",
+    "params": 8177,
+    "train_seconds": 0.36,
+    "train_tok_per_sec": 5354.5,
+    "eval_tok_per_sec": 13839.9,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "fixed",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.7974,
+      "perplexity": 121.2,
+      "mean_steps": 2.0,
+      "steps_surprisal_spearman": 0.0,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.0882,
+        0.0856
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "residual_only",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 0,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.31,
+    "train_tok_per_sec": 6223.5,
+    "eval_tok_per_sec": 13651.7,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "residual_only",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.8185,
+      "perplexity": 123.78,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.0677,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.0808,
+        0.0795
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "residual_only",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 1,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.38,
+    "train_tok_per_sec": 5097.2,
+    "eval_tok_per_sec": 11508.3,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "residual_only",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.812,
+      "perplexity": 122.98,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.3061,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.086,
+        0.0856
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "residual_only",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 2,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.38,
+    "train_tok_per_sec": 5001.6,
+    "eval_tok_per_sec": 10457.5,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "residual_only",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.7841,
+      "perplexity": 119.6,
+      "mean_steps": 1.816,
+      "steps_surprisal_spearman": 0.2802,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.0901,
+        0.0885
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "random_probe",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 0,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.4,
+    "train_tok_per_sec": 4830.8,
+    "eval_tok_per_sec": 11240.9,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "random_probe",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.8183,
+      "perplexity": 123.76,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.0791,
+      "kappa_surprisal_spearman": -0.0182,
+      "trajectory_delta": [
+        0.0807,
+        0.0796
+      ],
+      "trajectory_kappa": [
+        1.0351,
+        1.0356
+      ],
+      "trajectory_rayleigh": [
+        -0.0078,
+        -0.0096
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "random_probe",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 1,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.38,
+    "train_tok_per_sec": 5000.1,
+    "eval_tok_per_sec": 10264.0,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "random_probe",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.8112,
+      "perplexity": 122.88,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.316,
+      "kappa_surprisal_spearman": -0.0246,
+      "trajectory_delta": [
+        0.0879,
+        0.0873
+      ],
+      "trajectory_kappa": [
+        1.033,
+        1.022
+      ],
+      "trajectory_rayleigh": [
+        -0.0075,
+        -0.0013
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "random_probe",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 2,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.38,
+    "train_tok_per_sec": 5080.9,
+    "eval_tok_per_sec": 12373.3,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "random_probe",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.7798,
+      "perplexity": 119.08,
+      "mean_steps": 1.816,
+      "steps_surprisal_spearman": 0.2473,
+      "kappa_surprisal_spearman": 0.0236,
+      "trajectory_delta": [
+        0.0947,
+        0.0927
+      ],
+      "trajectory_kappa": [
+        1.0426,
+        1.0264
+      ],
+      "trajectory_rayleigh": [
+        -0.0001,
+        0.0043
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "jgar_fd",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 0,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.44,
+    "train_tok_per_sec": 4332.7,
+    "eval_tok_per_sec": 8037.5,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "jgar_fd",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.8185,
+      "perplexity": 123.78,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.0678,
+      "kappa_surprisal_spearman": -0.1416,
+      "trajectory_delta": [
+        0.0808,
+        0.0795
+      ],
+      "trajectory_kappa": [
+        1.0014,
+        1.0012
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "jgar_fd",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 1,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.47,
+    "train_tok_per_sec": 4108.0,
+    "eval_tok_per_sec": 8497.1,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "jgar_fd",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.812,
+      "perplexity": 122.98,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.3061,
+      "kappa_surprisal_spearman": 0.0819,
+      "trajectory_delta": [
+        0.086,
+        0.0856
+      ],
+      "trajectory_kappa": [
+        1.0001,
+        1.0001
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "jgar_fd",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 2,
+    "device": "cpu",
+    "params": 8337,
+    "train_seconds": 0.45,
+    "train_tok_per_sec": 4287.8,
+    "eval_tok_per_sec": 8806.3,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 16,
+      "n_heads": 2,
+      "d_ff": 32,
+      "max_seq_len": 48,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "jgar_fd",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 8,
+        "sink_tokens": 2,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.7841,
+      "perplexity": 119.6,
+      "mean_steps": 1.816,
+      "steps_surprisal_spearman": 0.2801,
+      "kappa_surprisal_spearman": -0.1535,
+      "trajectory_delta": [
+        0.0901,
+        0.0885
+      ],
+      "trajectory_kappa": [
+        1.0018,
+        1.0015
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "jgar_fd",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 0,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 0.71,
+    "train_tok_per_sec": 21657.2,
+    "eval_tok_per_sec": 48920.5,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "jgar_fd",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6129,
+      "perplexity": 100.77,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.0768,
+      "kappa_surprisal_spearman": 0.4784,
+      "trajectory_delta": [
+        0.2763,
+        0.2228
+      ],
+      "trajectory_kappa": [
+        1.0071,
+        1.0032
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "jgar_fd",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 1,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 0.7,
+    "train_tok_per_sec": 21958.4,
+    "eval_tok_per_sec": 49006.4,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "jgar_fd",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6144,
+      "perplexity": 100.92,
+      "mean_steps": 1.802,
+      "steps_surprisal_spearman": 0.3141,
+      "kappa_surprisal_spearman": 0.2585,
+      "trajectory_delta": [
+        0.2053,
+        0.176
+      ],
+      "trajectory_kappa": [
+        1.0039,
+        1.0012
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "jgar_fd",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 2,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 0.63,
+    "train_tok_per_sec": 24264.5,
+    "eval_tok_per_sec": 43448.1,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "jgar_fd",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6465,
+      "perplexity": 104.22,
+      "mean_steps": 1.809,
+      "steps_surprisal_spearman": 0.1617,
+      "kappa_surprisal_spearman": 0.3465,
+      "trajectory_delta": [
+        0.1803,
+        0.1579
+      ],
+      "trajectory_kappa": [
+        1.0013,
+        0.9993
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "residual_only",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 0,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 0.55,
+    "train_tok_per_sec": 27823.6,
+    "eval_tok_per_sec": 64529.3,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "residual_only",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6129,
+      "perplexity": 100.77,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.0764,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.2763,
+        0.2228
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "residual_only",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 1,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 0.52,
+    "train_tok_per_sec": 29342.5,
+    "eval_tok_per_sec": 74444.4,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "residual_only",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6144,
+      "perplexity": 100.92,
+      "mean_steps": 1.802,
+      "steps_surprisal_spearman": 0.3145,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.2053,
+        0.176
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "residual_only",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 2,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 0.53,
+    "train_tok_per_sec": 29078.2,
+    "eval_tok_per_sec": 70180.7,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "residual_only",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6465,
+      "perplexity": 104.22,
+      "mean_steps": 1.809,
+      "steps_surprisal_spearman": 0.1617,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.1803,
+        0.1579
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "random_probe",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 0,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 0.46,
+    "train_tok_per_sec": 33053.6,
+    "eval_tok_per_sec": 75810.2,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "random_probe",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6236,
+      "perplexity": 101.86,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.1357,
+      "kappa_surprisal_spearman": -0.0026,
+      "trajectory_delta": [
+        0.2563,
+        0.2103
+      ],
+      "trajectory_kappa": [
+        1.0431,
+        1.0343
+      ],
+      "trajectory_rayleigh": [
+        0.0036,
+        -0.0001
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "random_probe",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 1,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 0.55,
+    "train_tok_per_sec": 27677.9,
+    "eval_tok_per_sec": 62430.5,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "random_probe",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6078,
+      "perplexity": 100.27,
+      "mean_steps": 1.803,
+      "steps_surprisal_spearman": 0.2705,
+      "kappa_surprisal_spearman": -0.0078,
+      "trajectory_delta": [
+        0.2154,
+        0.183
+      ],
+      "trajectory_kappa": [
+        1.0368,
+        1.0246
+      ],
+      "trajectory_rayleigh": [
+        -0.0015,
+        0.0012
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "random_probe",
+    "attention_mode": "dense",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 2,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 0.55,
+    "train_tok_per_sec": 28061.7,
+    "eval_tok_per_sec": 80747.4,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "random_probe",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "dense",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6421,
+      "perplexity": 103.77,
+      "mean_steps": 1.809,
+      "steps_surprisal_spearman": 0.1967,
+      "kappa_surprisal_spearman": 0.0001,
+      "trajectory_delta": [
+        0.1892,
+        0.1647
+      ],
+      "trajectory_kappa": [
+        1.0311,
+        1.0416
+      ],
+      "trajectory_rayleigh": [
+        -0.0061,
+        -0.007
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "jgar_fd",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 0,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 2.21,
+    "train_tok_per_sec": 6949.5,
+    "eval_tok_per_sec": 13489.3,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "jgar_fd",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6129,
+      "perplexity": 100.77,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.0765,
+      "kappa_surprisal_spearman": 0.4777,
+      "trajectory_delta": [
+        0.2763,
+        0.2227
+      ],
+      "trajectory_kappa": [
+        1.0071,
+        1.0032
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "jgar_fd",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 1,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 2.15,
+    "train_tok_per_sec": 7154.4,
+    "eval_tok_per_sec": 13817.7,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "jgar_fd",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6144,
+      "perplexity": 100.92,
+      "mean_steps": 1.802,
+      "steps_surprisal_spearman": 0.3137,
+      "kappa_surprisal_spearman": 0.2589,
+      "trajectory_delta": [
+        0.2053,
+        0.176
+      ],
+      "trajectory_kappa": [
+        1.0039,
+        1.0012
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "jgar_fd",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 2,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 2.4,
+    "train_tok_per_sec": 6392.2,
+    "eval_tok_per_sec": 10909.8,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "jgar_fd",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6465,
+      "perplexity": 104.22,
+      "mean_steps": 1.809,
+      "steps_surprisal_spearman": 0.1616,
+      "kappa_surprisal_spearman": 0.3459,
+      "trajectory_delta": [
+        0.1803,
+        0.1579
+      ],
+      "trajectory_kappa": [
+        1.0013,
+        0.9993
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "residual_only",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 0,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 2.0,
+    "train_tok_per_sec": 7663.2,
+    "eval_tok_per_sec": 21077.1,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "residual_only",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6129,
+      "perplexity": 100.77,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.0761,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.2763,
+        0.2227
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "residual_only",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 1,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 1.91,
+    "train_tok_per_sec": 8028.6,
+    "eval_tok_per_sec": 19846.1,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "residual_only",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6144,
+      "perplexity": 100.92,
+      "mean_steps": 1.802,
+      "steps_surprisal_spearman": 0.3141,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.2053,
+        0.176
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "residual_only",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 2,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 1.86,
+    "train_tok_per_sec": 8280.3,
+    "eval_tok_per_sec": 19223.8,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "residual_only",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6465,
+      "perplexity": 104.22,
+      "mean_steps": 1.809,
+      "steps_surprisal_spearman": 0.1616,
+      "kappa_surprisal_spearman": 0.0,
+      "trajectory_delta": [
+        0.1803,
+        0.1579
+      ],
+      "trajectory_kappa": [
+        1.0,
+        1.0
+      ],
+      "trajectory_rayleigh": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "random_probe",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 0,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 1.81,
+    "train_tok_per_sec": 8468.0,
+    "eval_tok_per_sec": 18389.9,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "random_probe",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6236,
+      "perplexity": 101.86,
+      "mean_steps": 1.815,
+      "steps_surprisal_spearman": 0.1353,
+      "kappa_surprisal_spearman": -0.0026,
+      "trajectory_delta": [
+        0.2563,
+        0.2103
+      ],
+      "trajectory_kappa": [
+        1.0431,
+        1.0343
+      ],
+      "trajectory_rayleigh": [
+        0.0036,
+        -0.0001
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "random_probe",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 1,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 1.88,
+    "train_tok_per_sec": 8183.8,
+    "eval_tok_per_sec": 17672.0,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "random_probe",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6078,
+      "perplexity": 100.27,
+      "mean_steps": 1.803,
+      "steps_surprisal_spearman": 0.2704,
+      "kappa_surprisal_spearman": -0.0078,
+      "trajectory_delta": [
+        0.2154,
+        0.183
+      ],
+      "trajectory_kappa": [
+        1.0368,
+        1.0246
+      ],
+      "trajectory_rayleigh": [
+        -0.0015,
+        0.0012
+      ]
+    }
+  },
+  {
+    "dataset": "synthetic",
+    "mode": "random_probe",
+    "attention_mode": "block_summary",
+    "torch_version": "2.7.1+cpu",
+    "executed_recurrent_steps": 2,
+    "train_peak_cuda_allocated_bytes": null,
+    "eval_peak_cuda_allocated_bytes": null,
+    "seed": 2,
+    "device": "cpu",
+    "params": 19113,
+    "train_seconds": 1.98,
+    "train_tok_per_sec": 7751.6,
+    "eval_tok_per_sec": 16413.7,
+    "config": {
+      "vocab_size": 128,
+      "d_model": 24,
+      "n_heads": 2,
+      "d_ff": 48,
+      "max_seq_len": 192,
+      "n_prelude_layers": 1,
+      "n_recurrent_layers": 1,
+      "max_steps": 2,
+      "mode": "random_probe",
+      "controller_type": "concat",
+      "probe_cadence": 1,
+      "hutchinson_probes": 1,
+      "detach_diagnostics": true,
+      "prior_lambda": 0.25,
+      "kl_beta": 0.02,
+      "fd_step_size": 0.001,
+      "dropout": 0.0,
+      "attention_mode": "block_summary",
+      "block_attention": {
+        "block_size": 16,
+        "sink_tokens": 4,
+        "recent_blocks": 1,
+        "retrieved_blocks": 1
+      }
+    },
+    "val": {
+      "nll": 4.6422,
+      "perplexity": 103.77,
+      "mean_steps": 1.809,
+      "steps_surprisal_spearman": 0.1966,
+      "kappa_surprisal_spearman": 0.0001,
+      "trajectory_delta": [
+        0.1892,
+        0.1647
+      ],
+      "trajectory_kappa": [
+        1.0311,
+        1.0416
+      ],
+      "trajectory_rayleigh": [
+        -0.0061,
+        -0.007
+      ]
+    }
+  }
+]
