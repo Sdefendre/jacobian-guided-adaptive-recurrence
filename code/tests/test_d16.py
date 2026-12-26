@@ -1,5 +1,7 @@
 """Semantic checks for the D1.6 search engine and transfer evaluator."""
 
+import hashlib
+import json
 import shutil
 import tempfile
 import unittest
@@ -10,10 +12,11 @@ try:
 except ImportError:
     np = None
 else:
-    from scripts.d16.data import dataset, key
-    from scripts.d16.evaluate import Simulator
+    from scripts.d16.audit import decode
+    from scripts.d16.data import BASE, SEEDS, dataset, key
+    from scripts.d16.evaluate import Simulator, settings
     from scripts.d16.search import RULES, SLOTS, Engine
-    from scripts.d16.stop import CONDITIONS, select, trace
+    from scripts.d16.stop import CONDITIONS, fit_stop, select, trace
 
 
 @unittest.skipUnless(
@@ -87,6 +90,35 @@ class D16Tests(unittest.TestCase):
         self.assertEqual(chosen["hits"], 2)
         self.assertEqual(chosen["steps"], 4)
         self.assertEqual(chosen["condition"], CONDITIONS[6].tolist())
+
+    def test_frozen_rules(self):
+        raw = (BASE / "fits.json").read_bytes()
+        transfer = json.loads((BASE / "transfer.json").read_bytes())
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), transfer["fits_sha256"])
+        runs = json.loads(raw)["runs"]
+        self.assertEqual(
+            [(r["seed"], r["arm"]) for r in runs],
+            [(s, a) for s in SEEDS for a in ("adaptive", "frozen")],
+        )
+        for run, result in zip(runs, transfer["runs"], strict=True):
+            decode(run)
+            rule, tests = settings(run)
+            self.assertEqual(result["seed"], run["seed"])
+            self.assertEqual(result["arm"], run["arm"])
+            for kind, panel in transfer["panels"].items():
+                d = np.array(panel["distances"])
+                np.testing.assert_array_equal(result[kind]["state_ticks"], 3 * d + 1)
+                self.assertEqual(
+                    result[kind]["metrics"]["fixed404"]["hits"],
+                    int((3 * d + 1 <= 404).sum()),
+                )
+            # Independent short data with all 7 lengths, including cycle candidates.
+            fitted = fit_stop(self.rows, rule, run["seed"])["state"]
+            self.assertEqual(fitted["hits"], len(self.rows))
+            for x, y in self.rows.reshape(-1, 2, 11, 11):
+                ticks, masks = self.sim(x, rule, tests, 0, 32, 32)
+                self.assertEqual(ticks[0], 3 * int(y.sum()) - 2)
+                np.testing.assert_array_equal(masks[0], y)
 
     def test_invalid(self):
         invalid = self.rows.copy()

@@ -1,0 +1,357 @@
+{
+  "runs": [
+    {
+      "seed": 91601,
+      "arm": "adaptive",
+      "from_start": true,
+      "direction_slot": 0,
+      "verified_pairs": 256,
+      "median_saved": 1.0,
+      "saved_one": 180,
+      "max_saved": 1942,
+      "corridor": {
+        "distance": 4998,
+        "tick": 14995,
+        "cells": 4999,
+        "union_exact": true,
+        "single": true
+      },
+      "square": {
+        "distance": 200,
+        "tick": 601,
+        "cells": 10201,
+        "union_exact": true,
+        "single": false
+      },
+      "no_link_retention": {
+        "hits": 0,
+        "signals": 256,
+        "convergence_hits": 0
+      },
+      "no_cell_retention": {
+        "hits": 256,
+        "signals": 256,
+        "convergence_hits": 256
+      }
+    },
+    {
+      "seed": 91601,
+      "arm": "frozen",
+      "from_start": true,
+      "direction_slot": 0,
+      "verified_pairs": 256,
+      "median_saved": 1.0,
+      "saved_one": 180,
+      "max_saved": 1942
+    },
+    {
+      "seed": 91602,
+      "arm": "adaptive",
+      "from_start": true,
+      "direction_slot": 1,
+      "verified_pairs": 256,
+      "median_saved": 1.0,
+      "saved_one": 180,
+      "max_saved": 1942,
+      "corridor": {
+        "distance": 4998,
+        "tick": 14995,
+        "cells": 4999,
+        "union_exact": true,
+        "single": true
+      },
+      "square": {
+        "distance": 200,
+        "tick": 601,
+        "cells": 10201,
+        "union_exact": true,
+        "single": false
+      },
+      "no_link_retention": {
+        "hits": 0,
+        "signals": 256,
+        "convergence_hits": 0
+      },
+      "no_cell_retention": {
+        "hits": 256,
+        "signals": 256,
+        "convergence_hits": 256
+      }
+    },
+    {
+      "seed": 91602,
+      "arm": "frozen",
+      "from_start": true,
+      "direction_slot": 1,
+      "verified_pairs": 256,
+      "median_saved": 1.0,
+      "saved_one": 180,
+      "max_saved": 1942
+    },
+    {
+      "seed": 91603,
+      "arm": "adaptive",
+      "from_start": false,
+      "direction_slot": 1,
+      "verified_pairs": 256,
+      "median_saved": 1.0,
+      "saved_one": 181,
+      "max_saved": 1927,
+      "corridor": {
+        "distance": 4998,
+        "tick": 14995,
+        "cells": 4999,
+        "union_exact": true,
+        "single": true
+      },
+      "square": {
+        "distance": 200,
+        "tick": 601,
+        "cells": 10201,
+        "union_exact": true,
+        "single": false
+      },
+      "no_link_retention": {
+        "hits": 0,
+        "signals": 256,
+        "convergence_hits": 0
+      },
+      "no_cell_retention": {
+        "hits": 256,
+        "signals": 256,
+        "convergence_hits": 256
+      }
+    },
+    {
+      "seed": 91603,
+      "arm": "frozen",
+      "from_start": false,
+      "direction_slot": 1,
+      "verified_pairs": 256,
+      "median_saved": 1.0,
+      "saved_one": 181,
+      "max_saved": 1927
+    },
+    {
+      "seed": 91604,
+      "arm": "adaptive",
+      "from_start": true,
+      "direction_slot": 1,
+      "verified_pairs": 256,
+      "median_saved": 1.0,
+      "saved_one": 180,
+      "max_saved": 1942,
+      "corridor": {
+        "distance": 4998,
+        "tick": 14995,
+        "cells": 4999,
+        "union_exact": true,
+        "single": true
+      },
+      "square": {
+        "distance": 200,
+        "tick": 601,
+        "cells": 10201,
+        "union_exact": true,
+        "single": false
+      },
+      "no_link_retention": {
+        "hits": 0,
+        "signals": 256,
+        "convergence_hits": 0
+      },
+      "no_cell_retention": {
+        "hits": 256,
+        "signals": 256,
+        "convergence_hits": 256
+      }
+    },
+    {
+      "seed": 91604,
+      "arm": "frozen",
+      "from_start": false,
+      "direction_slot": 1,
+      "verified_pairs": 256,
+      "median_saved": 1.0,
+      "saved_one": 181,
+      "max_saved": 1927
+    },
+    {
+      "seed": 91605,
+      "arm": "adaptive",
+      "from_start": false,
+      "direction_slot": 1,
+      "verified_pairs": 256,
+      "median_saved": 1.0,
+      "saved_one": 181,
+      "max_saved": 1927,
+      "corridor": {
+        "distance": 4998,
+        "tick": 14995,
+        "cells": 4999,
+        "union_exact": true,
+        "single": true
+      },
+      "square": {
+        "distance": 200,
+        "tick": 601,
+        "cells": 10201,
+        "union_exact": true,
+        "single": false
+      },
+      "no_link_retention": {
+        "hits": 0,
+        "signals": 256,
+        "convergence_hits": 0
+      },
+      "no_cell_retention": {
+        "hits": 256,
+        "signals": 256,
+        "convergence_hits": 256
+      }
+    },
+    {
+      "seed": 91605,
+      "arm": "frozen",
+      "from_start": false,
+      "direction_slot": 1,
+      "verified_pairs": 256,
+      "median_saved": 1.0,
+      "saved_one": 181,
+      "max_saved": 1927
+    },
+    {
+      "seed": 91606,
+      "arm": "adaptive",
+      "from_start": true,
+      "direction_slot": 0,
+      "verified_pairs": 256,
+      "median_saved": 1.0,
+      "saved_one": 180,
+      "max_saved": 1942,
+      "corridor": {
+        "distance": 4998,
+        "tick": 14995,
+        "cells": 4999,
+        "union_exact": true,
+        "single": true
+      },
+      "square": {
+        "distance": 200,
+        "tick": 601,
+        "cells": 10201,
+        "union_exact": true,
+        "single": false
+      },
+      "no_link_retention": {
+        "hits": 0,
+        "signals": 256,
+        "convergence_hits": 0
+      },
+      "no_cell_retention": {
+        "hits": 256,
+        "signals": 256,
+        "convergence_hits": 256
+      }
+    },
+    {
+      "seed": 91606,
+      "arm": "frozen",
+      "from_start": false,
+      "direction_slot": 1,
+      "verified_pairs": 256,
+      "median_saved": 1.0,
+      "saved_one": 181,
+      "max_saved": 1927
+    },
+    {
+      "seed": 91607,
+      "arm": "adaptive",
+      "from_start": true,
+      "direction_slot": 1,
+      "verified_pairs": 256,
+      "median_saved": 1.0,
+      "saved_one": 180,
+      "max_saved": 1942,
+      "corridor": {
+        "distance": 4998,
+        "tick": 14995,
+        "cells": 4999,
+        "union_exact": true,
+        "single": true
+      },
+      "square": {
+        "distance": 200,
+        "tick": 601,
+        "cells": 10201,
+        "union_exact": true,
+        "single": false
+      },
+      "no_link_retention": {
+        "hits": 0,
+        "signals": 256,
+        "convergence_hits": 0
+      },
+      "no_cell_retention": {
+        "hits": 256,
+        "signals": 256,
+        "convergence_hits": 256
+      }
+    },
+    {
+      "seed": 91607,
+      "arm": "frozen",
+      "from_start": false,
+      "direction_slot": 1,
+      "verified_pairs": 256,
+      "median_saved": 1.0,
+      "saved_one": 181,
+      "max_saved": 1927
+    },
+    {
+      "seed": 91608,
+      "arm": "adaptive",
+      "from_start": true,
+      "direction_slot": 1,
+      "verified_pairs": 256,
+      "median_saved": 1.0,
+      "saved_one": 180,
+      "max_saved": 1942,
+      "corridor": {
+        "distance": 4998,
+        "tick": 14995,
+        "cells": 4999,
+        "union_exact": true,
+        "single": true
+      },
+      "square": {
+        "distance": 200,
+        "tick": 601,
+        "cells": 10201,
+        "union_exact": true,
+        "single": false
+      },
+      "no_link_retention": {
+        "hits": 0,
+        "signals": 256,
+        "convergence_hits": 0
+      },
+      "no_cell_retention": {
+        "hits": 256,
+        "signals": 256,
+        "convergence_hits": 256
+      }
+    },
+    {
+      "seed": 91608,
+      "arm": "frozen",
+      "from_start": true,
+      "direction_slot": 0,
+      "verified_pairs": 256,
+      "median_saved": 1.0,
+      "saved_one": 180,
+      "max_saved": 1942
+    }
+  ],
+  "seconds": 25.5522
+}
