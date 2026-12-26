@@ -1,0 +1,1758 @@
+{
+  "python": "3.11.15",
+  "numpy": "2.4.6",
+  "arch": "arm64",
+  "budget": 100000,
+  "arms": [
+    "random",
+    "climb",
+    "reinforce"
+  ],
+  "seconds": 1840.6501,
+  "runs": [
+    {
+      "seed": 91801,
+      "sha256": "c7a96f247d1ca5a1255ac6f83b00b3a344c6ae88140383491b9059d57ca8f426",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {
+        "random": {
+          "arm": "random",
+          "seed": 91801,
+          "code": [
+            3,
+            2,
+            3,
+            30,
+            156,
+            17
+          ],
+          "hits": 3982,
+          "n": 4000,
+          "evaluations": 100000,
+          "first_perfect": null,
+          "perfect": false,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 256,
+              "hits": 3386
+            },
+            {
+              "evaluations": 4352,
+              "hits": 3918
+            },
+            {
+              "evaluations": 70656,
+              "hits": 3940
+            },
+            {
+              "evaluations": 93952,
+              "hits": 3982
+            }
+          ],
+          "seconds": 52.7444
+        },
+        "climb": {
+          "arm": "climb",
+          "seed": 91801,
+          "code": [
+            3,
+            3,
+            2,
+            39,
+            115,
+            1
+          ],
+          "hits": 4000,
+          "n": 4000,
+          "evaluations": 2388,
+          "first_perfect": 2388,
+          "perfect": true,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 1,
+              "hits": 0
+            },
+            {
+              "evaluations": 45,
+              "hits": 56
+            },
+            {
+              "evaluations": 89,
+              "hits": 60
+            },
+            {
+              "evaluations": 133,
+              "hits": 77
+            },
+            {
+              "evaluations": 177,
+              "hits": 78
+            },
+            {
+              "evaluations": 221,
+              "hits": 80
+            },
+            {
+              "evaluations": 265,
+              "hits": 83
+            },
+            {
+              "evaluations": 531,
+              "hits": 104
+            },
+            {
+              "evaluations": 575,
+              "hits": 114
+            },
+            {
+              "evaluations": 664,
+              "hits": 560
+            },
+            {
+              "evaluations": 708,
+              "hits": 584
+            },
+            {
+              "evaluations": 752,
+              "hits": 587
+            },
+            {
+              "evaluations": 2124,
+              "hits": 939
+            },
+            {
+              "evaluations": 2168,
+              "hits": 2976
+            },
+            {
+              "evaluations": 2212,
+              "hits": 2984
+            },
+            {
+              "evaluations": 2256,
+              "hits": 3033
+            },
+            {
+              "evaluations": 2300,
+              "hits": 3390
+            },
+            {
+              "evaluations": 2344,
+              "hits": 3940
+            },
+            {
+              "evaluations": 2388,
+              "hits": 4000
+            }
+          ],
+          "seconds": 1.9304
+        },
+        "reinforce": {
+          "arm": "reinforce",
+          "seed": 91801,
+          "code": [
+            3,
+            2,
+            3,
+            30,
+            141,
+            17
+          ],
+          "hits": 3982,
+          "n": 4000,
+          "evaluations": 100000,
+          "first_perfect": null,
+          "perfect": false,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 1,
+              "hits": 0
+            },
+            {
+              "evaluations": 4,
+              "hits": 64
+            },
+            {
+              "evaluations": 8,
+              "hits": 77
+            },
+            {
+              "evaluations": 28,
+              "hits": 80
+            },
+            {
+              "evaluations": 42,
+              "hits": 140
+            },
+            {
+              "evaluations": 46,
+              "hits": 558
+            },
+            {
+              "evaluations": 63,
+              "hits": 2989
+            },
+            {
+              "evaluations": 6278,
+              "hits": 3451
+            },
+            {
+              "evaluations": 15545,
+              "hits": 3853
+            },
+            {
+              "evaluations": 21470,
+              "hits": 3925
+            },
+            {
+              "evaluations": 22460,
+              "hits": 3982
+            }
+          ],
+          "seconds": 213.1267
+        }
+      }
+    },
+    {
+      "seed": 91802,
+      "sha256": "7e76d579c637a7598b9347bf248a6822fa08488d4fb8059e688e14e54b978c3f",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {
+        "random": {
+          "arm": "random",
+          "seed": 91802,
+          "code": [
+            3,
+            2,
+            3,
+            30,
+            412,
+            17
+          ],
+          "hits": 3984,
+          "n": 4000,
+          "evaluations": 100000,
+          "first_perfect": null,
+          "perfect": false,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 256,
+              "hits": 589
+            },
+            {
+              "evaluations": 2816,
+              "hits": 906
+            },
+            {
+              "evaluations": 3840,
+              "hits": 2090
+            },
+            {
+              "evaluations": 5632,
+              "hits": 2466
+            },
+            {
+              "evaluations": 6144,
+              "hits": 3512
+            },
+            {
+              "evaluations": 30720,
+              "hits": 3984
+            }
+          ],
+          "seconds": 53.3098
+        },
+        "climb": {
+          "arm": "climb",
+          "seed": 91802,
+          "code": [
+            3,
+            3,
+            2,
+            39,
+            98,
+            1
+          ],
+          "hits": 4000,
+          "n": 4000,
+          "evaluations": 2519,
+          "first_perfect": 2519,
+          "perfect": true,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 1,
+              "hits": 0
+            },
+            {
+              "evaluations": 45,
+              "hits": 56
+            },
+            {
+              "evaluations": 89,
+              "hits": 60
+            },
+            {
+              "evaluations": 133,
+              "hits": 81
+            },
+            {
+              "evaluations": 177,
+              "hits": 103
+            },
+            {
+              "evaluations": 221,
+              "hits": 585
+            },
+            {
+              "evaluations": 265,
+              "hits": 589
+            },
+            {
+              "evaluations": 1503,
+              "hits": 618
+            },
+            {
+              "evaluations": 1547,
+              "hits": 910
+            },
+            {
+              "evaluations": 1591,
+              "hits": 1175
+            },
+            {
+              "evaluations": 1635,
+              "hits": 1195
+            },
+            {
+              "evaluations": 1679,
+              "hits": 1221
+            },
+            {
+              "evaluations": 1723,
+              "hits": 1231
+            },
+            {
+              "evaluations": 1767,
+              "hits": 2997
+            },
+            {
+              "evaluations": 1811,
+              "hits": 3872
+            },
+            {
+              "evaluations": 1855,
+              "hits": 3920
+            },
+            {
+              "evaluations": 1899,
+              "hits": 3984
+            },
+            {
+              "evaluations": 2519,
+              "hits": 4000
+            }
+          ],
+          "seconds": 2.0229
+        },
+        "reinforce": {
+          "arm": "reinforce",
+          "seed": 91802,
+          "code": [
+            3,
+            2,
+            3,
+            30,
+            141,
+            17
+          ],
+          "hits": 3984,
+          "n": 4000,
+          "evaluations": 100000,
+          "first_perfect": null,
+          "perfect": false,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 1,
+              "hits": 0
+            },
+            {
+              "evaluations": 6,
+              "hits": 270
+            },
+            {
+              "evaluations": 158,
+              "hits": 811
+            },
+            {
+              "evaluations": 774,
+              "hits": 2000
+            },
+            {
+              "evaluations": 15636,
+              "hits": 3398
+            },
+            {
+              "evaluations": 19240,
+              "hits": 3920
+            },
+            {
+              "evaluations": 32936,
+              "hits": 3984
+            }
+          ],
+          "seconds": 204.7818
+        }
+      }
+    },
+    {
+      "seed": 91803,
+      "sha256": "4ef40b9c1ffba6c1e02fdafcab2eb76c18298a3b8897bc8835d023d1e4e2c27a",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {
+        "random": {
+          "arm": "random",
+          "seed": 91803,
+          "code": [
+            3,
+            3,
+            2,
+            39,
+            99,
+            2
+          ],
+          "hits": 3928,
+          "n": 4000,
+          "evaluations": 100000,
+          "first_perfect": null,
+          "perfect": false,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 256,
+              "hits": 350
+            },
+            {
+              "evaluations": 768,
+              "hits": 572
+            },
+            {
+              "evaluations": 1280,
+              "hits": 604
+            },
+            {
+              "evaluations": 1792,
+              "hits": 3023
+            },
+            {
+              "evaluations": 4352,
+              "hits": 3928
+            }
+          ],
+          "seconds": 52.4263
+        },
+        "climb": {
+          "arm": "climb",
+          "seed": 91803,
+          "code": [
+            3,
+            3,
+            2,
+            39,
+            354,
+            1
+          ],
+          "hits": 4000,
+          "n": 4000,
+          "evaluations": 11585,
+          "first_perfect": 11585,
+          "perfect": true,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 1,
+              "hits": 0
+            },
+            {
+              "evaluations": 45,
+              "hits": 56
+            },
+            {
+              "evaluations": 89,
+              "hits": 93
+            },
+            {
+              "evaluations": 133,
+              "hits": 115
+            },
+            {
+              "evaluations": 177,
+              "hits": 1211
+            },
+            {
+              "evaluations": 221,
+              "hits": 3011
+            },
+            {
+              "evaluations": 265,
+              "hits": 3870
+            },
+            {
+              "evaluations": 309,
+              "hits": 3921
+            },
+            {
+              "evaluations": 353,
+              "hits": 3986
+            },
+            {
+              "evaluations": 11585,
+              "hits": 4000
+            }
+          ],
+          "seconds": 9.6225
+        },
+        "reinforce": {
+          "arm": "reinforce",
+          "seed": 91803,
+          "code": [
+            3,
+            2,
+            3,
+            30,
+            156,
+            17
+          ],
+          "hits": 3986,
+          "n": 4000,
+          "evaluations": 100000,
+          "first_perfect": null,
+          "perfect": false,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 1,
+              "hits": 0
+            },
+            {
+              "evaluations": 7,
+              "hits": 87
+            },
+            {
+              "evaluations": 67,
+              "hits": 95
+            },
+            {
+              "evaluations": 71,
+              "hits": 206
+            },
+            {
+              "evaluations": 84,
+              "hits": 287
+            },
+            {
+              "evaluations": 234,
+              "hits": 2033
+            },
+            {
+              "evaluations": 1333,
+              "hits": 2519
+            },
+            {
+              "evaluations": 6016,
+              "hits": 3921
+            },
+            {
+              "evaluations": 15875,
+              "hits": 3986
+            }
+          ],
+          "seconds": 208.482
+        }
+      }
+    },
+    {
+      "seed": 91804,
+      "sha256": "2bc5c7b9f039241a6d96a246d01a9a7809b5e1f7f0a68e2e47920a4c39c8cedd",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {
+        "random": {
+          "arm": "random",
+          "seed": 91804,
+          "code": [
+            3,
+            3,
+            2,
+            30,
+            396,
+            1
+          ],
+          "hits": 4000,
+          "n": 4000,
+          "evaluations": 24064,
+          "first_perfect": 24010,
+          "perfect": true,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 256,
+              "hits": 502
+            },
+            {
+              "evaluations": 768,
+              "hits": 606
+            },
+            {
+              "evaluations": 2304,
+              "hits": 3917
+            },
+            {
+              "evaluations": 2560,
+              "hits": 3982
+            },
+            {
+              "evaluations": 24064,
+              "hits": 4000
+            }
+          ],
+          "seconds": 12.3814
+        },
+        "climb": {
+          "arm": "climb",
+          "seed": 91804,
+          "code": [
+            3,
+            3,
+            2,
+            39,
+            370,
+            1
+          ],
+          "hits": 4000,
+          "n": 4000,
+          "evaluations": 3005,
+          "first_perfect": 3005,
+          "perfect": true,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 1,
+              "hits": 0
+            },
+            {
+              "evaluations": 90,
+              "hits": 59
+            },
+            {
+              "evaluations": 134,
+              "hits": 68
+            },
+            {
+              "evaluations": 178,
+              "hits": 86
+            },
+            {
+              "evaluations": 222,
+              "hits": 89
+            },
+            {
+              "evaluations": 266,
+              "hits": 101
+            },
+            {
+              "evaluations": 310,
+              "hits": 110
+            },
+            {
+              "evaluations": 532,
+              "hits": 349
+            },
+            {
+              "evaluations": 576,
+              "hits": 512
+            },
+            {
+              "evaluations": 620,
+              "hits": 560
+            },
+            {
+              "evaluations": 664,
+              "hits": 606
+            },
+            {
+              "evaluations": 2387,
+              "hits": 692
+            },
+            {
+              "evaluations": 2431,
+              "hits": 918
+            },
+            {
+              "evaluations": 2475,
+              "hits": 961
+            },
+            {
+              "evaluations": 2519,
+              "hits": 1022
+            },
+            {
+              "evaluations": 2829,
+              "hits": 1175
+            },
+            {
+              "evaluations": 2873,
+              "hits": 3490
+            },
+            {
+              "evaluations": 2917,
+              "hits": 3501
+            },
+            {
+              "evaluations": 2961,
+              "hits": 3920
+            },
+            {
+              "evaluations": 3005,
+              "hits": 4000
+            }
+          ],
+          "seconds": 2.0873
+        },
+        "reinforce": {
+          "arm": "reinforce",
+          "seed": 91804,
+          "code": [
+            3,
+            3,
+            2,
+            39,
+            99,
+            1
+          ],
+          "hits": 4000,
+          "n": 4000,
+          "evaluations": 27480,
+          "first_perfect": 27480,
+          "perfect": true,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 1,
+              "hits": 0
+            },
+            {
+              "evaluations": 7,
+              "hits": 58
+            },
+            {
+              "evaluations": 8,
+              "hits": 59
+            },
+            {
+              "evaluations": 15,
+              "hits": 101
+            },
+            {
+              "evaluations": 22,
+              "hits": 178
+            },
+            {
+              "evaluations": 125,
+              "hits": 436
+            },
+            {
+              "evaluations": 397,
+              "hits": 502
+            },
+            {
+              "evaluations": 577,
+              "hits": 573
+            },
+            {
+              "evaluations": 890,
+              "hits": 634
+            },
+            {
+              "evaluations": 910,
+              "hits": 2982
+            },
+            {
+              "evaluations": 22515,
+              "hits": 3422
+            },
+            {
+              "evaluations": 27480,
+              "hits": 4000
+            }
+          ],
+          "seconds": 46.8844
+        }
+      }
+    },
+    {
+      "seed": 91805,
+      "sha256": "5e53ed31c442afb5a9002bfa837b40af6dd472c641dec934fe300d257ea7cb22",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {
+        "random": {
+          "arm": "random",
+          "seed": 91805,
+          "code": [
+            3,
+            3,
+            2,
+            39,
+            114,
+            1
+          ],
+          "hits": 4000,
+          "n": 4000,
+          "evaluations": 1024,
+          "first_perfect": 963,
+          "perfect": true,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 256,
+              "hits": 182
+            },
+            {
+              "evaluations": 512,
+              "hits": 423
+            },
+            {
+              "evaluations": 1024,
+              "hits": 4000
+            }
+          ],
+          "seconds": 0.538
+        },
+        "climb": {
+          "arm": "climb",
+          "seed": 91805,
+          "code": [
+            3,
+            3,
+            2,
+            39,
+            370,
+            1
+          ],
+          "hits": 4000,
+          "n": 4000,
+          "evaluations": 6010,
+          "first_perfect": 6010,
+          "perfect": true,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 1,
+              "hits": 0
+            },
+            {
+              "evaluations": 90,
+              "hits": 77
+            },
+            {
+              "evaluations": 134,
+              "hits": 90
+            },
+            {
+              "evaluations": 178,
+              "hits": 92
+            },
+            {
+              "evaluations": 222,
+              "hits": 107
+            },
+            {
+              "evaluations": 266,
+              "hits": 127
+            },
+            {
+              "evaluations": 399,
+              "hits": 183
+            },
+            {
+              "evaluations": 443,
+              "hits": 210
+            },
+            {
+              "evaluations": 487,
+              "hits": 342
+            },
+            {
+              "evaluations": 531,
+              "hits": 387
+            },
+            {
+              "evaluations": 575,
+              "hits": 390
+            },
+            {
+              "evaluations": 619,
+              "hits": 584
+            },
+            {
+              "evaluations": 3315,
+              "hits": 881
+            },
+            {
+              "evaluations": 3359,
+              "hits": 2969
+            },
+            {
+              "evaluations": 3403,
+              "hits": 2980
+            },
+            {
+              "evaluations": 3447,
+              "hits": 3474
+            },
+            {
+              "evaluations": 3491,
+              "hits": 3516
+            },
+            {
+              "evaluations": 3535,
+              "hits": 3984
+            },
+            {
+              "evaluations": 6010,
+              "hits": 4000
+            }
+          ],
+          "seconds": 5.1161
+        },
+        "reinforce": {
+          "arm": "reinforce",
+          "seed": 91805,
+          "code": [
+            3,
+            2,
+            3,
+            30,
+            396,
+            17
+          ],
+          "hits": 3984,
+          "n": 4000,
+          "evaluations": 100000,
+          "first_perfect": null,
+          "perfect": false,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 1,
+              "hits": 0
+            },
+            {
+              "evaluations": 9,
+              "hits": 76
+            },
+            {
+              "evaluations": 17,
+              "hits": 84
+            },
+            {
+              "evaluations": 22,
+              "hits": 127
+            },
+            {
+              "evaluations": 61,
+              "hits": 171
+            },
+            {
+              "evaluations": 279,
+              "hits": 205
+            },
+            {
+              "evaluations": 382,
+              "hits": 451
+            },
+            {
+              "evaluations": 480,
+              "hits": 567
+            },
+            {
+              "evaluations": 652,
+              "hits": 1114
+            },
+            {
+              "evaluations": 1488,
+              "hits": 1218
+            },
+            {
+              "evaluations": 3321,
+              "hits": 2504
+            },
+            {
+              "evaluations": 5158,
+              "hits": 2519
+            },
+            {
+              "evaluations": 11060,
+              "hits": 3054
+            },
+            {
+              "evaluations": 16442,
+              "hits": 3918
+            },
+            {
+              "evaluations": 21745,
+              "hits": 3935
+            },
+            {
+              "evaluations": 22955,
+              "hits": 3984
+            }
+          ],
+          "seconds": 208.9093
+        }
+      }
+    },
+    {
+      "seed": 91806,
+      "sha256": "0932af0bee5d5ca67ce59e16a5cff926f62f28a308848d1bf9cb7a19b6970ce5",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {
+        "random": {
+          "arm": "random",
+          "seed": 91806,
+          "code": [
+            3,
+            2,
+            3,
+            30,
+            141,
+            23
+          ],
+          "hits": 3929,
+          "n": 4000,
+          "evaluations": 100000,
+          "first_perfect": null,
+          "perfect": false,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 256,
+              "hits": 491
+            },
+            {
+              "evaluations": 512,
+              "hits": 633
+            },
+            {
+              "evaluations": 1024,
+              "hits": 2559
+            },
+            {
+              "evaluations": 1792,
+              "hits": 2903
+            },
+            {
+              "evaluations": 3840,
+              "hits": 3863
+            },
+            {
+              "evaluations": 10752,
+              "hits": 3929
+            }
+          ],
+          "seconds": 52.6013
+        },
+        "climb": {
+          "arm": "climb",
+          "seed": 91806,
+          "code": [
+            3,
+            3,
+            2,
+            39,
+            354,
+            1
+          ],
+          "hits": 4000,
+          "n": 4000,
+          "evaluations": 265,
+          "first_perfect": 265,
+          "perfect": true,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 1,
+              "hits": 0
+            },
+            {
+              "evaluations": 45,
+              "hits": 118
+            },
+            {
+              "evaluations": 89,
+              "hits": 336
+            },
+            {
+              "evaluations": 133,
+              "hits": 572
+            },
+            {
+              "evaluations": 177,
+              "hits": 3863
+            },
+            {
+              "evaluations": 221,
+              "hits": 3936
+            },
+            {
+              "evaluations": 265,
+              "hits": 4000
+            }
+          ],
+          "seconds": 0.1902
+        },
+        "reinforce": {
+          "arm": "reinforce",
+          "seed": 91806,
+          "code": [
+            3,
+            2,
+            3,
+            39,
+            370,
+            17
+          ],
+          "hits": 3987,
+          "n": 4000,
+          "evaluations": 100000,
+          "first_perfect": null,
+          "perfect": false,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 1,
+              "hits": 0
+            },
+            {
+              "evaluations": 3,
+              "hits": 104
+            },
+            {
+              "evaluations": 25,
+              "hits": 124
+            },
+            {
+              "evaluations": 46,
+              "hits": 354
+            },
+            {
+              "evaluations": 108,
+              "hits": 393
+            },
+            {
+              "evaluations": 550,
+              "hits": 586
+            },
+            {
+              "evaluations": 779,
+              "hits": 633
+            },
+            {
+              "evaluations": 2783,
+              "hits": 721
+            },
+            {
+              "evaluations": 4674,
+              "hits": 1043
+            },
+            {
+              "evaluations": 5104,
+              "hits": 3426
+            },
+            {
+              "evaluations": 12860,
+              "hits": 3536
+            },
+            {
+              "evaluations": 18790,
+              "hits": 3864
+            },
+            {
+              "evaluations": 27008,
+              "hits": 3987
+            }
+          ],
+          "seconds": 200.9649
+        }
+      }
+    },
+    {
+      "seed": 91807,
+      "sha256": "20fafb68e5fa6e7e07f6980eafd02040fc25ee3cfe7135d0cf6b3abc4a035ca3",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {
+        "random": {
+          "arm": "random",
+          "seed": 91807,
+          "code": [
+            3,
+            3,
+            2,
+            39,
+            371,
+            1
+          ],
+          "hits": 4000,
+          "n": 4000,
+          "evaluations": 70912,
+          "first_perfect": 70731,
+          "perfect": true,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 256,
+              "hits": 499
+            },
+            {
+              "evaluations": 1024,
+              "hits": 507
+            },
+            {
+              "evaluations": 1280,
+              "hits": 543
+            },
+            {
+              "evaluations": 2304,
+              "hits": 571
+            },
+            {
+              "evaluations": 2816,
+              "hits": 572
+            },
+            {
+              "evaluations": 3072,
+              "hits": 877
+            },
+            {
+              "evaluations": 3840,
+              "hits": 2493
+            },
+            {
+              "evaluations": 19712,
+              "hits": 3990
+            },
+            {
+              "evaluations": 70912,
+              "hits": 4000
+            }
+          ],
+          "seconds": 37.0076
+        },
+        "climb": {
+          "arm": "climb",
+          "seed": 91807,
+          "code": [
+            3,
+            3,
+            2,
+            30,
+            397,
+            1
+          ],
+          "hits": 4000,
+          "n": 4000,
+          "evaluations": 14683,
+          "first_perfect": 14683,
+          "perfect": true,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 1,
+              "hits": 0
+            },
+            {
+              "evaluations": 45,
+              "hits": 59
+            },
+            {
+              "evaluations": 89,
+              "hits": 63
+            },
+            {
+              "evaluations": 133,
+              "hits": 90
+            },
+            {
+              "evaluations": 177,
+              "hits": 95
+            },
+            {
+              "evaluations": 221,
+              "hits": 118
+            },
+            {
+              "evaluations": 1505,
+              "hits": 144
+            },
+            {
+              "evaluations": 1549,
+              "hits": 169
+            },
+            {
+              "evaluations": 3408,
+              "hits": 214
+            },
+            {
+              "evaluations": 3452,
+              "hits": 560
+            },
+            {
+              "evaluations": 3496,
+              "hits": 626
+            },
+            {
+              "evaluations": 10087,
+              "hits": 682
+            },
+            {
+              "evaluations": 10131,
+              "hits": 990
+            },
+            {
+              "evaluations": 10440,
+              "hits": 2966
+            },
+            {
+              "evaluations": 10484,
+              "hits": 3940
+            },
+            {
+              "evaluations": 10528,
+              "hits": 3990
+            },
+            {
+              "evaluations": 14683,
+              "hits": 4000
+            }
+          ],
+          "seconds": 11.2741
+        },
+        "reinforce": {
+          "arm": "reinforce",
+          "seed": 91807,
+          "code": [
+            3,
+            2,
+            3,
+            30,
+            412,
+            17
+          ],
+          "hits": 3990,
+          "n": 4000,
+          "evaluations": 100000,
+          "first_perfect": null,
+          "perfect": false,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 1,
+              "hits": 0
+            },
+            {
+              "evaluations": 3,
+              "hits": 65
+            },
+            {
+              "evaluations": 4,
+              "hits": 70
+            },
+            {
+              "evaluations": 21,
+              "hits": 164
+            },
+            {
+              "evaluations": 71,
+              "hits": 166
+            },
+            {
+              "evaluations": 77,
+              "hits": 615
+            },
+            {
+              "evaluations": 1807,
+              "hits": 1176
+            },
+            {
+              "evaluations": 1907,
+              "hits": 1201
+            },
+            {
+              "evaluations": 6180,
+              "hits": 3012
+            },
+            {
+              "evaluations": 13862,
+              "hits": 3940
+            },
+            {
+              "evaluations": 22594,
+              "hits": 3990
+            }
+          ],
+          "seconds": 201.2834
+        }
+      }
+    },
+    {
+      "seed": 91808,
+      "sha256": "108d0009c2dcaa135fa0575d9bbd62db64e62c0d7c8ac72510e4e30ac5107efa",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {
+        "random": {
+          "arm": "random",
+          "seed": 91808,
+          "code": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            2
+          ],
+          "hits": 3933,
+          "n": 4000,
+          "evaluations": 100000,
+          "first_perfect": null,
+          "perfect": false,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 256,
+              "hits": 573
+            },
+            {
+              "evaluations": 1024,
+              "hits": 3933
+            }
+          ],
+          "seconds": 51.6527
+        },
+        "climb": {
+          "arm": "climb",
+          "seed": 91808,
+          "code": [
+            3,
+            3,
+            2,
+            39,
+            115,
+            1
+          ],
+          "hits": 4000,
+          "n": 4000,
+          "evaluations": 6412,
+          "first_perfect": 6412,
+          "perfect": true,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 1,
+              "hits": 0
+            },
+            {
+              "evaluations": 45,
+              "hits": 89
+            },
+            {
+              "evaluations": 266,
+              "hits": 90
+            },
+            {
+              "evaluations": 310,
+              "hits": 102
+            },
+            {
+              "evaluations": 354,
+              "hits": 103
+            },
+            {
+              "evaluations": 398,
+              "hits": 116
+            },
+            {
+              "evaluations": 663,
+              "hits": 133
+            },
+            {
+              "evaluations": 707,
+              "hits": 150
+            },
+            {
+              "evaluations": 3006,
+              "hits": 166
+            },
+            {
+              "evaluations": 3095,
+              "hits": 606
+            },
+            {
+              "evaluations": 3139,
+              "hits": 634
+            },
+            {
+              "evaluations": 4510,
+              "hits": 972
+            },
+            {
+              "evaluations": 4554,
+              "hits": 978
+            },
+            {
+              "evaluations": 6148,
+              "hits": 1217
+            },
+            {
+              "evaluations": 6192,
+              "hits": 1250
+            },
+            {
+              "evaluations": 6236,
+              "hits": 3004
+            },
+            {
+              "evaluations": 6280,
+              "hits": 3489
+            },
+            {
+              "evaluations": 6324,
+              "hits": 3553
+            },
+            {
+              "evaluations": 6368,
+              "hits": 3933
+            },
+            {
+              "evaluations": 6412,
+              "hits": 4000
+            }
+          ],
+          "seconds": 4.8724
+        },
+        "reinforce": {
+          "arm": "reinforce",
+          "seed": 91808,
+          "code": [
+            3,
+            2,
+            3,
+            30,
+            141,
+            17
+          ],
+          "hits": 3984,
+          "n": 4000,
+          "evaluations": 100000,
+          "first_perfect": null,
+          "perfect": false,
+          "oracle": [
+            3,
+            3,
+            2,
+            30,
+            140,
+            1
+          ],
+          "history": [
+            {
+              "evaluations": 1,
+              "hits": 0
+            },
+            {
+              "evaluations": 3,
+              "hits": 338
+            },
+            {
+              "evaluations": 14,
+              "hits": 3984
+            }
+          ],
+          "seconds": 201.405
+        }
+      }
+    }
+  ]
+}
