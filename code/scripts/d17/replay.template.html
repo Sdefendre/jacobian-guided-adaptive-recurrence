@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D1.7 · Choosing a single shortest route</title>
+<style>
+*{box-sizing:border-box}body{background:#101727;color:#f1f5fe;max-width:1000px;margin:auto;padding:24px;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1{font-size:clamp(21px,4vw,31px);letter-spacing:-.03em;margin:4px 0}
+p,small{color:#b7c6df}p{margin:4px 0 16px}small{letter-spacing:.08em;font-size:12px}
+main,.labels{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+h2{font-size:16px;margin:0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:8px;margin:8px 0}
+button{font:inherit;cursor:pointer;background:#253450;color:inherit;border:1px solid #41516b;border-radius:8px;padding:7px 13px}button:hover{background:#314566}button:first-child{background:#8ff2d5;color:#101727}
+input{width:100%;margin:16px 0;accent-color:#8ff2d5}output{font-weight:600}
+footer{color:#b7c6df;font-size:13px;margin-top:18px}
+@media(max-width:600px){body{padding:12px}main{gap:9px}.row{font-size:13px}h2{font-size:14px}button{padding:6px 8px}}
+</style>
+</head>
+<body>
+<small>MAZE STUDY &nbsp; / &nbsp; 101 × 101</small>
+<h1>Many shortest routes, one answer</h1>
+<p id="case"></p>
+<main>
+<section>
+<h2>D1.6 · All shortest routes</h2>
+<canvas width="505" height="505" id="old" aria-label="D1.6 union mask"></canvas>
+<div class="row"><output id="oldTotal"></output><span id="oldState"></span></div>
+</section>
+<section>
+<h2>D1.7 · One route</h2>
+<canvas width="505" height="505" id="current" aria-label="D1.7 chosen route"></canvas>
+<div class="row"><output id="currentTotal"></output><span id="currentState"></span></div>
+</section>
+</main>
+<input type="range" id="time" aria-label="Shared update number" min="0" step="1">
+<div class="row"><div class="row"><button id="play">Replay</button><button id="early">D1.7 stop</button><button id="end">Both finished</button></div><output id="tick"></output></div>
+<footer>Blue marks exploration. Gold and mint mark the two outputs. Each solver freezes at its own first completion signal. This example has the most extra cells in the shortest-path union among the 128 tied cases.</footer>
+<script>
+const run=__DATA__;
+const el=id=>document.getElementById(id);
+const slider=el("time"), end=Math.max(run.old.end,run.current.end);
+slider.max=end;
+el("case").textContent="Tied maze "+(run.index+1)+" · "+run.distance+" moves · A single route contains "+(run.distance+1)+" cells.";
+const panels=["old","current"].map(id=>{
+ const raw=Uint8Array.from(atob(run[id].data),x=>x.charCodeAt(0));
+ const view=new DataView(raw.buffer);
+ const ticks=Array.from({length:20402},(_,i)=>view.getUint16(2*i,true));
+ return {id,ticks,ctx:el(id).getContext("2d"),stop:run[id].end};
+});
+function show(t){
+ slider.value=t;el("tick").textContent="Update "+t+" / "+end;
+ for(const {id,ticks,ctx,stop} of panels){
+  let count=0;
+  ctx.fillStyle="#080f1b";ctx.fillRect(0,0,505,505);
+  for(let i=0;i<10201;i++){
+   if(run.tokens[i]==="0")continue;
+   const marked=ticks[i+10201]&&ticks[i+10201]<=t;
+   if(marked)count++;
+   ctx.fillStyle=marked?(id==="old"?"#ffc45c":"#7cffe0"):ticks[i]&&ticks[i]<=t?"#406390":"#202f49";
+   ctx.fillRect(i%101*5,Math.floor(i/101)*5,5,5);
+  }
+  el(id+"Total").textContent=count+" marked";
+  el(id+"State").textContent=t>=stop?"Stopped at "+stop:"Running";
+ }
+}
+let frame=null;
+function pause(){
+ if(frame!==null)cancelAnimationFrame(frame);
+ frame=null;el("play").textContent=+slider.value===end?"Replay":"Play";
+}
+function jump(t){show(t);pause()}
+slider.oninput=()=>jump(+slider.value);
+el("early").onclick=()=>jump(run.current.end);
+el("end").onclick=()=>jump(end);
+el("play").onclick=()=>{
+ if(frame!==null){pause();return}
+ const base=+slider.value===end?0:+slider.value;
+ const start=performance.now();
+ el("play").textContent="Pause";
+ function step(now){
+  const t=Math.min(end,base+Math.floor(Math.max(0,now-start)*end/8500));
+  show(t);
+  if(t<end)frame=requestAnimationFrame(step);else pause();
+ }
+ frame=requestAnimationFrame(step);
+};
+show(end);
+</script>
+</body>
+</html>
