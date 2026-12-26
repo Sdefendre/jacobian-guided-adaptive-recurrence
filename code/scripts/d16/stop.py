@@ -44,15 +44,15 @@ def trace(tokens, rule, cap):
             incoming[:, :, :-1] |= v[2, :, :, 1:]
             summary.append(incoming)
         c = [apply(rule[h], local, summary, cell[h], floor) for h in range(2)]
-        l = [
+        updated_links = [
             apply(rule[h + 2], local, [*remote, *links], links[h], floor)
             for h in range(2)
         ]
         changes = [a ^ b for a, b in zip(cell, c)] + [
-            (a ^ b).any(0) for a, b in zip(links, l)
+            (a ^ b).any(0) for a, b in zip(links, updated_links)
         ]
-        cell, links = c, l
-        yield c[0], [*c, *(v.any(0) for v in l)], changes
+        cell, links = c, updated_links
+        yield c[0], [*c, *(v.any(0) for v in updated_links)], changes
 
 
 def random_times(rng, condition, rates, counts, cap):

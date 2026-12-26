@@ -21,3 +21,7 @@ Given a fitted program, train a separate rule on the same training split. Consid
 ## Locked transfer
 
 Generate the test set after all fits. Use DFS and Prim trees (seeds 91901, 91902), 128 per group, random distinct endpoints, no length filtering. Compare first signal against unchanged full state, each at a ceiling of 3 × area + 4. A missing signal is a failure. Report the fixed 404-step score and reset interventions at that same cutoff, shortest-route unions and single-path failures on ties, per-seed timing and mean ± sample standard deviation. The headline criterion in plan.md applies to the learned policy under each of the eight primary runs, with identical test cases shared across fits.
+
+## Implementation details
+
+The first-event controls use seed +200 for training noise and seed +300 or +400 for DFS or Prim noise. Score a missed event as zero accuracy and charge the whole cap. An unchanged state allows copying its mask forward for the fixed and random policies while charging their scheduled tick. Convergence is the first unchanged update across every cell and directed port. Clamp cell one, port zero, port one, or both port channels separately to zero after each update and read at 404. The challenge enumerates all binary 3×3 layouts with all ordered distinct walkable endpoints. Score the signal against the shortest-path union, check for a valid single path on ties, and count false signals on disconnected pairs. Record equality to 3d + 1 as a diagnostic motivated by development runs. The simulator never receives d.

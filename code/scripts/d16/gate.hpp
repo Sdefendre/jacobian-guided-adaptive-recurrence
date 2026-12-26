@@ -1,6 +1,6 @@
 #pragma once
-#include <cstdint>
 #include <array>
+#include <cstdint>
 
 using Word = __uint128_t;
 using Pair = std::array<Word, 2>;
@@ -13,4 +13,3 @@ struct Gate {
   }
 };
 using Rule = std::array<Gate, 4>;
-
