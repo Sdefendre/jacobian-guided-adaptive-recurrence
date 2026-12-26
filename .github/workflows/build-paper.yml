@@ -48,7 +48,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install --index-url https://download.pytorch.org/whl/cpu torch
-          pip install pytest
+          pip install pytest numpy
 
       - name: Run full PyTorch JVP & 8-mode ablation tests
         run: PYTHONPATH=code pytest code/tests -v
