@@ -1,6 +1,8 @@
 """Compare two independent D1.7 implementations, including all one-symbol gates."""
 
+import hashlib
 import itertools
+import json
 import shutil
 import tempfile
 import unittest
@@ -10,8 +12,11 @@ try:
 except ImportError:
     np = None
 else:
-    from scripts.d17.data import training, valid
+    from jgar.maze import _bfs_shortest_path
+    from scripts.d17.audit import check_family, graph, target
+    from scripts.d17.data import BASE, SEEDS, training, valid
     from scripts.d17.engine import Engine
+    from scripts.d17.evaluate import setup, variants
     from scripts.d17.rules import CONDITIONS, RULE_COUNT, trace
 
 
@@ -79,6 +84,53 @@ class D17Tests(unittest.TestCase):
                 for mask, tick in zip(masks, times):
                     if tick:
                         np.testing.assert_array_equal(mask, frames[tick - 1][0][0])
+
+    def test_tie_convention(self):
+        x = np.array([[2, 1], [1, 3]], np.uint8)
+        reference = np.array([[1, 0], [1, 1]])
+        self.assertEqual(
+            _bfs_shortest_path(x, (0, 0), (1, 1)), [(0, 0), (1, 0), (1, 1)]
+        )
+        start, d = graph(x)
+        np.testing.assert_array_equal(target(x, d, start, (0, 1, 2, 3)), reference)
+        run = json.loads((BASE / "fits.json").read_bytes())["runs"][0]
+        code, tests = setup(run)
+        choices = variants(code)
+        _, m = self.engine(x, code, tests, cap=16, fixed=16)
+        np.testing.assert_array_equal(m[0], reference)
+        _, opposite = self.engine(x, choices["reverse"], tests, cap=16, fixed=16)
+        self.assertTrue(valid(x, opposite[3], 2))
+        self.assertFalse(np.array_equal(opposite[3], reference))
+        _, union = self.engine(x, choices["broadcast"], tests, cap=16, fixed=16)
+        np.testing.assert_array_equal(union[3], np.ones_like(x))
+        self.assertFalse(valid(x, union[3], 2))
+
+    def test_recorded_rules(self):
+        raw = (BASE / "fits.json").read_bytes()
+        study = json.loads((BASE / "transfer.json").read_bytes())
+        runs = json.loads(raw)["runs"]
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), study["fits_sha256"])
+        self.assertEqual(tuple(r["seed"] for r in runs), SEEDS)
+        for run, test in zip(runs, study["runs"][1:], strict=True):
+            self.assertEqual(run["seed"], test["seed"])
+            check_family(run)
+            code, tests = setup(run)
+            self.assertEqual(sum(s["candidates"] for s in run["by_k"]), RULE_COUNT)
+            for name, panel in study["panels"].items():
+                ticks = np.array(test[name]["state_and_stable"])
+                np.testing.assert_array_equal(
+                    ticks[:, 0], 2 * np.array(panel["lengths"]) + 1
+                )
+                self.assertTrue((ticks[:, 0] < ticks[:, 1]).all())
+            for x, y in self.rows.reshape(-1, 2, 11, 11):
+                t, m = self.engine(x, code, tests, cap=32, fixed=32)
+                self.assertEqual(t[0], 2 * int(y.sum()) - 1)
+                np.testing.assert_array_equal(m[0], y)
+        audit = json.loads((BASE / "audit.json").read_bytes())
+        self.assertEqual(
+            [r["order_ids"] for r in audit["orders"]], [[j] for j in range(1, 25)]
+        )
+        self.assertTrue(all(not r["failed"] for r in audit["orders"]))
 
     def test_masks(self):
         x = np.array([[2, 1], [1, 3]])

@@ -1,0 +1,478 @@
+{
+  "timing": {
+    "dfs": {
+      "verified": 1024,
+      "one_tick": 61,
+      "max_saved": 1821
+    },
+    "prim": {
+      "verified": 1024,
+      "one_tick": 75,
+      "max_saved": 259
+    },
+    "tied": {
+      "verified": 1024,
+      "one_tick": 74,
+      "max_saved": 151
+    }
+  },
+  "orders": [
+    {
+      "order": 1,
+      "directions": "NSWE",
+      "survivors": 16,
+      "order_ids": [
+        1
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        1
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 2,
+      "directions": "NSEW",
+      "survivors": 16,
+      "order_ids": [
+        2
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        2
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 3,
+      "directions": "NWSE",
+      "survivors": 16,
+      "order_ids": [
+        3
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        3
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 4,
+      "directions": "NWES",
+      "survivors": 16,
+      "order_ids": [
+        4
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        4
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 5,
+      "directions": "NESW",
+      "survivors": 16,
+      "order_ids": [
+        5
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        5
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 6,
+      "directions": "NEWS",
+      "survivors": 16,
+      "order_ids": [
+        6
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        6
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 7,
+      "directions": "SNWE",
+      "survivors": 16,
+      "order_ids": [
+        7
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        7
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 8,
+      "directions": "SNEW",
+      "survivors": 16,
+      "order_ids": [
+        8
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        8
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 9,
+      "directions": "SWNE",
+      "survivors": 16,
+      "order_ids": [
+        9
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        9
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 10,
+      "directions": "SWEN",
+      "survivors": 16,
+      "order_ids": [
+        10
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        10
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 11,
+      "directions": "SENW",
+      "survivors": 16,
+      "order_ids": [
+        11
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        11
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 12,
+      "directions": "SEWN",
+      "survivors": 16,
+      "order_ids": [
+        12
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        12
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 13,
+      "directions": "WNSE",
+      "survivors": 16,
+      "order_ids": [
+        13
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        13
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 14,
+      "directions": "WNES",
+      "survivors": 16,
+      "order_ids": [
+        14
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        14
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 15,
+      "directions": "WSNE",
+      "survivors": 16,
+      "order_ids": [
+        15
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        15
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 16,
+      "directions": "WSEN",
+      "survivors": 16,
+      "order_ids": [
+        16
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        16
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 17,
+      "directions": "WENS",
+      "survivors": 16,
+      "order_ids": [
+        17
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        17
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 18,
+      "directions": "WESN",
+      "survivors": 16,
+      "order_ids": [
+        18
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        18
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 19,
+      "directions": "ENSW",
+      "survivors": 16,
+      "order_ids": [
+        19
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        19
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 20,
+      "directions": "ENWS",
+      "survivors": 16,
+      "order_ids": [
+        20
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        20
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 21,
+      "directions": "ESNW",
+      "survivors": 16,
+      "order_ids": [
+        21
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        21
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 22,
+      "directions": "ESWN",
+      "survivors": 16,
+      "order_ids": [
+        22
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        22
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 23,
+      "directions": "EWNS",
+      "survivors": 16,
+      "order_ids": [
+        23
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        23
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    },
+    {
+      "order": 24,
+      "directions": "EWSN",
+      "survivors": 16,
+      "order_ids": [
+        24
+      ],
+      "code": [
+        3,
+        3,
+        2,
+        30,
+        140,
+        24
+      ],
+      "same_tables": true,
+      "exact": 128,
+      "failed": false
+    }
+  ],
+  "seconds": 22.5784
+}
