@@ -64,10 +64,12 @@ class D18Tests(unittest.TestCase):
         self.assertGreaterEqual(climb_hit["hits"], 0)
 
     def test_survivor_stop(self):
-        chosen = known_stop(ORACLE)
-        sibling = known_stop([3, 3, 2, 30, 141, 1])
-        self.assertEqual(chosen, sibling)
-        self.assertIsNotNone(sibling)
+        writer30 = [1, 1, 0, -1, -1, 0]
+        writer39 = [1, 1, -1, -1, 0, 1]
+        self.assertEqual(known_stop(ORACLE), writer30)
+        self.assertEqual(known_stop([3, 3, 2, 30, 141, 1]), writer30)
+        self.assertEqual(known_stop([3, 3, 2, 39, 98, 1]), writer39)
+        self.assertEqual(known_stop([3, 3, 2, 39, 99, 1]), writer39)
         self.assertIsNone(known_stop([3, 2, 3, 0, 0, 0]))
 
 

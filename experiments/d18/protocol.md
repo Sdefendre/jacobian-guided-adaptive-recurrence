@@ -30,7 +30,7 @@ The labelled `oracle` arm is the first D1.7 survivor `[3, 3, 2, 30, 140, 1]`. It
 
 ## Transfer for discrete programs
 
-After freezing every discrete code, including failures, score perfect training fits on the published D1.7 panels in `experiments/d17/` (seeds 93701–93703, 128 mazes each). Use D1.7's learned stop when the decoded program equals a recorded D1.7 survivor; otherwise read the mask at first unchanged state. Do not generate new 101×101 labels before the codes are written.
+After freezing every discrete code, including failures, score perfect training fits on the published D1.7 panels in `experiments/d17/` (seeds 93701–93703, 128 mazes each). Use D1.7's learned stop for that program's write-cycle (writer 30 or 39) when the decoded program equals a recorded D1.7 survivor; otherwise read the mask at first unchanged state. Do not generate new 101×101 labels before the codes are written.
 
 ## Reporting
 

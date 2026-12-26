@@ -28,17 +28,27 @@ else:
 
 @lru_cache(maxsize=1)
 def _d17_index():
-    stops = {}
+    # Each D1.7 run lists all 16 survivors, but the stop belongs to the
+    # chosen write-cycle (writer 30 vs 39). Copy that stop onto siblings
+    # with the same writer, not onto the first listing run's opposite cycle.
     codes = set()
+    chosen_stop = {}
+    writer_stop = {}
     for run in json.loads((D17 / "fits.json").read_bytes())["runs"]:
         stop = run["stop"]["state"]["condition"]
         chosen = tuple(run["code"])
         codes.add(chosen)
-        stops[chosen] = stop
+        chosen_stop[chosen] = stop
+        writer_stop[chosen[3]] = stop
         for row in run["survivors"]:
-            key = tuple(row)
-            codes.add(key)
-            stops.setdefault(key, stop)
+            codes.add(tuple(row))
+    stops = dict(chosen_stop)
+    for code in codes:
+        if code in stops:
+            continue
+        stop = writer_stop.get(code[3])
+        if stop is not None:
+            stops[code] = stop
     return codes, stops
 
 
