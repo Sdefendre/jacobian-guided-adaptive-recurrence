@@ -1,0 +1,28 @@
+# Structured gradient follow-up protocol
+
+This addition follows [the original results](README.md) and [follow-up question](followup.md). Its objective is to isolate a trainable, structured neural solution. It receives substantial help from the architecture. It cannot count as a successful unrestricted neural CA or discovery of a stopping mechanism.
+
+## Development and assumptions
+
+Pilots used 512 or 4,000 short examples generated with seed 77221. Soft transition matrices sometimes stored short-range information in probabilities that disappeared under argmax. Perturbed straight-through transition choices sometimes yielded cycles but the learned endpoint orientation was unreliable. On the larger pilot, joint training of two orientation heads with sampled transitions and a score-function gradient produced a three-cycle on eight of eight development seeds with 170 updates. A further four 300-update development runs checked the direction and transition margins. No test accuracy was used to choose the following settings. The D1.7 algorithm and both original neural failures were known when designing this experiment.
+
+Supply a wave that writes a three-way symbol at first arrival, then a moving token that marks the path. The first wave cell is symbol one. One endpoint launches the wave, the other launches the token. Supply both possible endpoint orientations during training. Supply a fixed stay action with score zero, a learned scalar preference per compass direction per orientation, and antisymmetry of the learned compatibility between two symbols. The program has no symbol-per-edge state. These choices explicitly favor a directional path. They leave the symbol transitions, pair scores, compass order and orientation to learn. Stopping is by unchanged output after the wave settles.
+
+## Fits
+
+Generate fresh 11×11 layouts for seeds 96101–96108 with the D1.7 generator and 2,000 unique plus 2,000 tied examples per seed. Exclude both development splits and duplicate layouts modulo square symmetries within and across the eight splits. Reuse the same rows for both arms. Only tokens and whole terminal masks enter training.
+
+A bias-free linear layer maps three one-hot inputs to three sets of categorical logits. A 3 → 12 → 3 tanh MLP evaluated on the same inputs gives S. The score for a move from i to j is S[i,j] − S[j,i] plus that direction's bias. Train both orientations jointly. Use ten first-arrival propagation rounds after seeding and ten steps of differentiable probability flow. Form the soft mask as one minus the product of per-step non-occupancy. It is a surrogate, not the exact probability of ever visiting a cell. Use binary cross entropy with weight five on positive cells, one elsewhere.
+
+* **Sampled writer.** Per input draw a categorical choice for each of three writer rows by Gumbel noise. Reuse that draw across the lattice, orientations and steps. Backpropagate through the routing network. Update the writer by a score-function gradient with a batch-mean loss baseline. This samples local transition maps, with only 27 possible maps. It does not list complete programs or score them with a discrete search oracle.
+* **Continuous writer control.** Replace the sample with row-wise softmax and differentiate through the wave. Keep the same losses, architecture, batch indices, optimizer and number of updates.
+
+Use CPU PyTorch, seed each model at its split number. Adam at 0.09 for 300 updates, 48 examples drawn with replacement per update. Clip gradient norm at two. Routing temperature and continuous writer temperature are max(0.4, 1 − update/300) with zero-based updates. Fit the final orientation logit from zero by 80 steps of Adam at 0.12 on the full training split, using BCE on a sigmoid mixture of the two frozen soft heads at temperature 0.1. Save the last weights only. No restarts, oracle initializations, intermediate supervision or best-checkpoint selection. Report both arms regardless of performance.
+
+## Transfer and controls
+
+Freeze all weights before generating new panels. Use D1.8's generator with seeds 98401–98409 in size order 21, 31, 101 and family order DFS, Prim, tied. Use 64 examples per small panel and 128 per large panel. Include all connected random endpoint choices on the tree distributions and require multiple shortest paths on the tied distribution. Also replay the original D1.8 length panel and D1.7 101×101 panel for comparison.
+
+For the decision use the network's hard readout. Choose the higher-probability orientation and symbol updates. Fill until the wave settles. Start at the other endpoint and move to the highest scoring neighboring symbol when its score exceeds zero. Stop when the mask no longer changes (stay or revisit). Ties use input order. Report recurrent rounds separately from wall time. Count the initial write and both unchanged checks. Require the [follow-up thresholds](followup.md) on every seed. Compare a constant symbol, reversed compass preferences, and a zero pair-score matrix on the fresh 101×101 cases. For the soft diagnostic, retain the full probability matrices, routing softmax and orientation mixture at temperature 0.1, threshold the final mask at 0.5 and report both length buckets on the six fresh small panels. Give each soft phase 4 × side rounds. This diagnostic has a different compute budget from both the hard solver and the original CA.
+
+Separately verify the original records, compare initialization gradients with the oracle-initialized test, and report the two original cutoffs. There are no Jacobian probes. This is a maze learning experiment, not a test of the continuous JGAR halting hypothesis.
