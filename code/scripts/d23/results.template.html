@@ -62,6 +62,7 @@ footer{margin:18px 0 0;max-width:930px}
 <label>Test set<select id="set"><option value="A">Set A</option><option value="B">Set B</option></select></label>
 <label>Batch counts · 33 × 33 then 65 × 65<select id="shape">
 <option value="primary">512 + 128 · Primary</option>
+<option value="retest">512 + 128 · Later retest</option>
 <option value="grouped">512 + 128 · Grouped by family</option>
 <option value="short">128 + 128 · Equal small batches</option>
 <option value="reverse">128 + 512 · Reversed counts</option>
@@ -95,7 +96,7 @@ footer{margin:18px 0 0;max-width:930px}
 <p class="note">Each entry counts paired fits with at least 10% lower caller time than every listed alternative. A primary decision requires 8 of 8 on both sets. These counts always use all fits for the current set and workload.</p>
 <div class="tiles"></div>
 </section>
-<footer>All timings include staging, dispatch, output assembly and waiting. The Mac was running other jobs. Grouped uses the same cases as Primary in family blocks. Other workloads reuse subsets, interleaving the four maze families. Each tick count covers all mazes in a request. All strategies use full sharpening with learned stay and zero extra probes.</footer>
+<footer>All timings include staging, dispatch, output assembly and waiting. The Mac was running other jobs. The retest repeats Primary in reverse block order at a later time. Grouped uses the same cases in family blocks. Other workloads reuse subsets, interleaving the four maze families. Each tick count covers all mazes in a request. All strategies use full sharpening with learned stay and zero extra probes.</footer>
 </main>
 <script>
 const data=/* RECORDS */;
@@ -153,6 +154,12 @@ function refresh(){
  el("sub").textContent=(i<0?"Fits 110201–110208. ":"Trials in measurement order. ")+"All "+raw.length+" calls ranged from "+Math.min(...raw).toFixed(2)+" to "+Math.max(...raw).toFixed(2)+" ms.";
  const device=fits.flatMap(f=>f.device[k].map(v=>v/1e6));
  el("facts").textContent=block.refs.reduce((s,v)=>s+v.rounds,0).toLocaleString("en-US")+" ticks per request."+(mean(device)>0?" GPU commands averaged "+mean(device).toFixed(2)+" ms per call.":"");
+ if (["primary","retest"].includes(el("shape").value)){
+  const retesting=el("shape").value==="retest";
+  const other=data[el("set").value][retesting?"primary":"retest"].fits;
+  const comparison=i<0?other:[other[i]];
+  el("facts").textContent+=" Same strategy in the "+(retesting?"original run":"later retest")+" · "+fmt(comparison.map(f=>f.ms[k]))+" ms.";
+ }
  const tiles=document.querySelector(".tiles");tiles.replaceChildren();
  for(const [id,title] of Object.entries(checks)){
   const pass=block.fits.filter(f=>f.decision[id]).length,tile=document.createElement("div");

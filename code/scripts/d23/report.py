@@ -8,33 +8,9 @@ from statistics import mean, stdev
 from scripts.d22.models import PINS, models
 from .data import ROOT, SHAPES, SETS, generate, request, targets
 from .dispatch import POLICIES
-from .evaluate import orders, schedule, summarize
-
-
-def verify_block(block, seed, i, name, shape, refs):
-    if (block["seed"], block["panel"], block["shape"]) != (seed, name, shape):
-        raise ValueError("Missing or unpaired measurement")
-    if block["refs"] != refs or block["order"] != orders(i, name, shape):
-        raise ValueError("Wrong cases or order")
-    ms, decision = summarize(block["trials"], refs, block["order"])
-    if ms != block["ms"] or decision != block["decision"]:
-        raise ValueError("Stale timings or decisions")
-    if not decision["exact"]:
-        raise ValueError("Study contains a wrong answer or halt tick")
-    for j in range(2):
-        work = {}
-        for k in POLICIES:
-            side = block["trials"][k]["sides"][j]
-            if work.setdefault(side["metal"], side) != side:
-                raise ValueError("Inconsistent same-device results")
-    return dict(
-        seed=seed,
-        ms=ms,
-        decision=decision,
-        wall={k: v["wall_ns"] for k, v in block["trials"].items()},
-        device={k: v["device_ns"] for k, v in block["trials"].items()},
-        load=block["load"],
-    )
+from .evaluate import schedule
+from .repeat import verify_repeat
+from .validation import verify_block
 
 
 def audit():
@@ -54,6 +30,12 @@ def audit():
     for block, (i, name, shape) in zip(doc["results"], schedule(), strict=True):
         case = output[name][shape]
         case["fits"].append(verify_block(block, seeds[i], i, name, shape, case["refs"]))
+    repeat = json.loads((ROOT / "repeat.json").read_bytes())
+    paired = verify_repeat(repeat, doc)
+    for name in SETS:
+        output[name]["retest"] = dict(
+            refs=output[name]["primary"]["refs"], fits=paired[name][::-1]
+        )
     return output
 
 

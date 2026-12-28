@@ -15,7 +15,7 @@ from scripts.d22.models import PINS, models
 from .data import ROOT, SETS, generate, request, targets
 from .dispatch import POLICIES, runtime
 from .evaluate import correct, grade, measure, schedule
-from .report import verify_block
+from .validation import verify_block
 
 
 def original():
@@ -35,13 +35,15 @@ def verify_repeat(doc, base):
         or doc["panels"] != base["panels"]
     ):
         raise ValueError("Unpaired retest inputs")
+    paired = {name: [] for name in SETS}
     prior = [r for r in base["results"] if r["shape"] == "primary"][::-1]
     for new, old, (i, name, shape) in zip(doc["results"], prior, blocks(), strict=True):
-        verify_block(new, old["seed"], i, name, shape, old["refs"])
+        paired[name].append(verify_block(new, old["seed"], i, name, shape, old["refs"]))
         if any(
             new["trials"][k]["sides"] != old["trials"][k]["sides"] for k in POLICIES
         ):
             raise ValueError("Predictions or work differ across sessions")
+    return paired
 
 
 def main():
