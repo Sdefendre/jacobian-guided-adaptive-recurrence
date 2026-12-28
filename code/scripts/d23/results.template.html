@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JGAR D2.3 · CPU and GPU timing lab</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172c43;--quiet:#4d6577;--line:#dfe7ec;--sky:#3470bf;--teal:#007768;--amber:#c46219}
+body{margin:0;background:#f1f4f7;color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1210px;margin:auto;padding:30px 4vw 50px}
+header,.line,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px}
+header,.kicker{font:600 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.09em}
+header{padding-bottom:16px;border-bottom:1px solid #c4d1db;color:var(--quiet)}
+h1,h2,p{margin:0}
+h1{font:500 clamp(36px,5vw,62px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:22px 0 12px}
+h2{font:500 25px/1.2 Georgia,serif;letter-spacing:-.025em}
+.lead{font-size:17px;color:var(--quiet);max-width:860px}
+.filters,.grid,.tiles{display:grid;gap:16px}
+.filters{grid-template-columns:1fr 2.2fr 1fr;margin:20px 0}
+label{font-size:13px;font-weight:600;min-width:0}
+select{appearance:auto;display:block;border:1px solid #b3c3cf;background:#fff;color:var(--ink);height:39px;padding:0 9px;width:100%;margin-top:4px;font:15px system-ui,sans-serif;border-radius:7px}
+:focus-visible{outline:3px solid #de8d34;outline-offset:1px}
+.grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}
+section,aside{background:#fff;border:1px solid var(--line);padding:22px;border-radius:14px;min-width:0}
+.note,footer,.legend{font-size:13px;color:var(--quiet)}
+.legend{justify-content:flex-start;margin:13px 0 16px}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:5px;background:var(--accent);border-radius:50%}
+#summary{margin:13px 0 9px;font-size:16px}
+#count{padding:3px 9px;border-radius:5px;background:#e0f4ec;color:#006554;font-weight:600;font-size:13px}
+.row{display:block;cursor:pointer;text-align:left;width:100%;color:inherit;background:white;border:1px solid transparent;border-top-color:var(--line);padding:9px;font:inherit}
+.row:hover{background:#f7f9fa}
+.row[aria-pressed=true]{border:1px solid #92a9bc;background:#f1f5fa;border-radius:7px}
+.track{height:9px;background:#e8eef2;border-radius:2px;margin-top:7px}
+.fill{height:100%;background:var(--accent);border-radius:2px}
+.value{font:13px ui-monospace,monospace}
+#hint{padding-top:11px}
+aside{background:#112d45;color:white}
+aside .note{color:#c4dae6}
+#focus{margin:10px 0 6px;font-size:28px}
+#info{min-height:3em}
+#vs{font-size:16px;margin:17px 0 6px;color:#91eed5}
+#trial{border-top:1px solid #466175;margin-top:16px;padding-top:16px}
+#bars{display:flex;align-items:stretch;gap:5px}
+.sample{display:flex;flex:1;min-width:0;flex-direction:column;justify-content:end;align-items:center;gap:3px;height:132px;margin:10px 0 7px;font:11px ui-monospace,monospace}
+.stem{background:#7bd4c2;width:70%;border-radius:3px 3px 0 0}
+#facts{padding-top:13px}
+#criteria{margin-top:16px}
+#criteria .note{margin-top:8px}
+.tiles{grid-template-columns:repeat(5,1fr);margin-top:16px;gap:11px}
+.tile{border-top:3px solid #99abbf;padding:9px 4px 0;font-size:13px}
+.tile.pass{border-color:var(--teal)}
+.tile strong{display:block;font-size:20px;margin-bottom:3px}
+footer{margin:18px 0 0;max-width:930px}
+@media(max-width:930px){.grid{grid-template-columns:1fr} .tiles{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:610px){main{padding:17px 11px 30px}section,aside{padding:15px}.filters{grid-template-columns:1fr 1fr;gap:9px}.filters label:nth-child(2){grid-column:1/-1;grid-row:2}.tiles{grid-template-columns:repeat(2,1fr)}header{font-size:10px}.row{padding:9px 4px}.sample{font-size:9px}#bars{gap:1px}.lead{font-size:15px}.value{font-size:12px}select{font-size:14px}h2{font-size:23px}}
+</style>
+<main>
+<header><span>JGAR &nbsp;/&nbsp; D2.3</span><span>Apple M4 Pro &nbsp;·&nbsp; Metal</span></header>
+<h1>Does splitting the work pay off?</h1>
+<p class="lead">Eight ways to run the same solver. Every strategy returned the exact path at the earliest valid tick across 2,048 new mazes and eight frozen fits. Compare the time to finish one complete request.</p>
+<div class="filters">
+<label>Test set<select id="set"><option value="A">Set A</option><option value="B">Set B</option></select></label>
+<label>Batch counts · 33 × 33 then 65 × 65<select id="shape">
+<option value="primary">512 + 128 · Primary</option>
+<option value="grouped">512 + 128 · Grouped by family</option>
+<option value="short">128 + 128 · Equal small batches</option>
+<option value="reverse">128 + 512 · Reversed counts</option>
+<option value="wide">512 + 512 · Equal large batches</option>
+</select></label>
+<label>Fitted model<select id="fit"><option>All eight fits</option></select></label>
+</div>
+<div class="grid">
+<section>
+<div class="line"><h2>Time per request</h2><span id="count"></span></div>
+<p id="summary" aria-live="polite"></p>
+<p class="note" id="format"></p>
+<div class="legend"><span style="--accent:var(--sky)">CPU only</span><span style="--accent:var(--amber)">Metal only</span><span style="--accent:var(--teal)">Hybrid</span></div>
+<div id="rows"></div>
+<p class="note" id="hint">Select any row to inspect its workload and timings.</p>
+</section>
+<aside>
+<div class="kicker">Selected strategy</div>
+<h2 id="focus"></h2>
+<p id="info" class="note"></p>
+<p id="vs"></p>
+<p id="wins" class="note"></p>
+<div id="trial" class="kicker"></div>
+<div id="bars"></div>
+<p id="sub" class="note"></p>
+<p id="facts" class="note"></p>
+</aside>
+</div>
+<section id="criteria">
+<h2>Which comparisons passed?</h2>
+<p class="note">Each entry counts paired fits with at least 10% lower caller time than every listed alternative. A primary decision requires 8 of 8 on both sets. These counts always use all fits for the current set and workload.</p>
+<div class="tiles"></div>
+</section>
+<footer>All timings include staging, dispatch, output assembly and waiting. The Mac was running other jobs. Grouped uses the same cases as Primary in family blocks. Other workloads reuse subsets, interleaving the four maze families. Each tick count covers all mazes in a request. All strategies use full sharpening with learned stay and zero extra probes.</footer>
+</main>
+<script>
+const data=/* RECORDS */;
+const el=id=>document.getElementById(id);
+const names={cpu:"Serial CPU",gpu:"Metal",split:"Split",overlap:"Overlap",pair:"CPU pair",cpu2:"CPU ×2",cpu8:"CPU ×8",overlap8:"Overlap ×8"};
+const info={
+ cpu:"Run both batches on one CPU worker in sequence.",
+ gpu:"Run the two packed GPU kernels in sequence, one per grid size.",
+ split:"Run 33 × 33 on the GPU, then 65 × 65 on one CPU worker.",
+ overlap:"Start the larger grids on one CPU worker while the GPU solves the smaller grids.",
+ pair:"Run each size on its own CPU worker at the same time.",
+ cpu2:"Divide each size into two equal chunks. Two CPU workers share the four tasks.",
+ cpu8:"Divide each size into eight equal chunks. Eight CPU workers share the sixteen tasks.",
+ overlap8:"Run the smaller grids on the GPU while eight CPU workers share the larger grids."
+};
+const checks={split:"Split vs serial CPU and Metal",overlap:"Overlap vs serial CPU, Metal and Split",vs_two:"Overlap vs CPU pair and CPU ×2",gpu_contribution:"Overlap ×8 vs all CPU-only strategies and Metal",cpu_scaling:"CPU ×8 vs serial CPU, Metal, Split and Overlap"};
+const policies=Object.keys(names);
+for(const row of data.A.primary.fits) el("fit").add(new Option(String(row.seed)));
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const sd=a=>Math.sqrt(a.reduce((s,v)=>s+(v-mean(a))**2,0)/(a.length-1));
+const fmt=a=>mean(a).toFixed(2)+(a.length>1?" ± "+sd(a).toFixed(2):"");
+let selected="overlap8";
+function refresh(){
+ const block=data[el("set").value][el("shape").value],i=el("fit").selectedIndex-1;
+ const fits=i<0?block.fits:[block.fits[i]],values=k=>fits.map(r=>r.ms[k]),avg=k=>mean(values(k));
+ const ranked=[...policies].sort((a,b)=>avg(a)-avg(b));
+ const n=block.refs[0].n+block.refs[1].n, first=ranked[0],slow=avg(ranked[7]);
+ el("count").textContent=n+" mazes";
+ el("summary").textContent=names[first]+" finished fastest at "+avg(first).toFixed(2)+" ms per request.";
+ el("format").textContent=i<0?"Mean ± sample SD of eight fit medians. Shorter is faster.":"Median of "+fits[0].wall.cpu.length+" calls for this fit. Shorter is faster.";
+ const rows=el("rows");rows.replaceChildren();
+ for(const k of ranked){
+  const b=document.createElement("button");
+  b.className="row";b.type="button";b.id="pick-"+k;
+  b.setAttribute("aria-pressed",String(k===selected));
+  b.style.setProperty("--accent",k==="gpu"?"var(--amber)":k==="split"||k.startsWith("overlap")?"var(--teal)":"var(--sky)");
+  b.innerHTML='<div class="line"><strong>'+names[k]+'</strong><span class="value">'+fmt(values(k))+' ms</span></div><div class="track"><div class="fill" style="width:'+100*avg(k)/slow+'%"></div></div>';
+  b.onclick=()=>{selected=k;refresh();el("pick-"+k).focus({preventScroll:true})};
+  rows.appendChild(b);
+ }
+ const k=selected, change=100*(1-avg(k)/avg("cpu"));
+ el("focus").textContent=names[k];el("info").textContent=info[k];
+ el("vs").textContent=k==="cpu"?"Reference for the other strategies":Math.abs(change).toFixed(1)+"% "+(change>=0?"less":"more")+" time than serial CPU";
+ const wins=fits.filter(f=>f.ms[k]<=.9*Math.min(f.ms.cpu,f.ms.cpu2,f.ms.pair,f.ms.cpu8)).length;
+ el("wins").textContent=["cpu","cpu2","cpu8","pair"].includes(k)?"CPU-only execution · no Metal commands.":"Beat the fastest CPU-only strategy by at least 10% in "+wins+" of "+fits.length+(fits.length===1?" fit.":" fits.");
+ const a=i<0?values(k):fits[0].wall[k].map(t=>t/1e6);
+ el("trial").textContent=i<0?"Fit medians · ms":"Individual calls · ms";
+ el("bars").replaceChildren();
+ a.forEach((v,j)=>{
+  const b=document.createElement("div");b.className="sample";
+  b.innerHTML="<span>"+v.toFixed(1)+'</span><div class="stem" style="height:'+v*80/Math.max(...a)+'px"></div><span>'+(j+1)+"</span>";
+  el("bars").appendChild(b)
+ });
+ const raw=fits.flatMap(f=>f.wall[k].map(v=>v/1e6));
+ el("sub").textContent=(i<0?"Fits 110201–110208. ":"Trials in measurement order. ")+"All "+raw.length+" calls ranged from "+Math.min(...raw).toFixed(2)+" to "+Math.max(...raw).toFixed(2)+" ms.";
+ const device=fits.flatMap(f=>f.device[k].map(v=>v/1e6));
+ el("facts").textContent=block.refs.reduce((s,v)=>s+v.rounds,0).toLocaleString("en-US")+" ticks per request."+(mean(device)>0?" GPU commands averaged "+mean(device).toFixed(2)+" ms per call.":"");
+ const tiles=document.querySelector(".tiles");tiles.replaceChildren();
+ for(const [id,title] of Object.entries(checks)){
+  const pass=block.fits.filter(f=>f.decision[id]).length,tile=document.createElement("div");
+  tile.className="tile"+(pass===8?" pass":"");
+  tile.innerHTML="<strong>"+pass+" / 8</strong>"+title;tiles.appendChild(tile);
+ }
+}
+for(const id of ["set","fit","shape"])el(id).onchange=refresh;
+refresh();
+</script>
+</html>
