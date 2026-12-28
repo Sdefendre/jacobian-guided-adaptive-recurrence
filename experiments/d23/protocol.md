@@ -43,3 +43,7 @@ Require exact canonical masks at the earliest tick (2d + 1 for shortest distance
 4. Apply the same comparisons separately on each secondary shape. Only claim robustness across counts if a result passes on all shapes in both sets.
 
 These are device- and workload-specific comparisons. Differences in precision, work per column and background load limit interpretation. Any change after seeing scores requires a separately identified experiment.
+
+## Additional ordering control, before implementation or scoring
+
+D2.2 concatenated families. Interleaving gives each contiguous CPU chunk a similar mix, but it also puts short and long cases in the same packed GPU group. Add one separate comparison on each set. Reorder the exact same 512/128 cases into the four D2.2 family blocks, retaining within-family order. Run all eight policies for eight rounds, using the same procedures. This checks the original estimate under the earlier ordering. Treat this as a paired sensitivity check, excluded from the four-shape decisions above. No path lengths are used to arrange the cases.
