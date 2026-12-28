@@ -1,0 +1,3902 @@
+{
+  "fits_sha256": "b5e1c6315509383545cdaa2b5b930b40841b09dd13b42417a6aec49045ba93c6",
+  "panels": {
+    "21_dfs": {
+      "seed": 99501,
+      "sha256": "79a915e9daaf9e34eb97ea7e875b61636617755b5c0d367819d7aa8a10d7758a",
+      "n": 64,
+      "max_moves": 154
+    },
+    "21_prim": {
+      "seed": 99502,
+      "sha256": "f3d435df46e184a89cd16f80048ed23193ef717bb40c36ea6f70b24fe672f9e0",
+      "n": 64,
+      "max_moves": 56
+    },
+    "21_tied": {
+      "seed": 99503,
+      "sha256": "0bd38f4031f514133a0ceb6d42957881764eaf67f8aa46c69d523072405ee48c",
+      "n": 64,
+      "max_moves": 77
+    },
+    "31_dfs": {
+      "seed": 99504,
+      "sha256": "3b844aabb8e15cb82a0ef0764d459aa03f94271d20bf417ee5a8679061de2508",
+      "n": 64,
+      "max_moves": 236
+    },
+    "31_prim": {
+      "seed": 99505,
+      "sha256": "0a48df4eeb63ab3a2001b7b7b22e208ad6f9849a08bc480507290a4dcad2a6ed",
+      "n": 64,
+      "max_moves": 68
+    },
+    "31_tied": {
+      "seed": 99506,
+      "sha256": "96f7bd666c2e3e0d5803675a47876d85eea6b6493465ec0e21e90d90228a5a57",
+      "n": 64,
+      "max_moves": 93
+    },
+    "101_dfs": {
+      "seed": 99507,
+      "sha256": "fbefab7bd433e5781c60a5a49e6130433a7eb40a76c10f534641ba2557d3b90e",
+      "n": 128,
+      "max_moves": 2698
+    },
+    "101_prim": {
+      "seed": 99508,
+      "sha256": "9db8612bf9a5c141b810391ecce54c861b6d319b07b59f6485cb336245a956b1",
+      "n": 128,
+      "max_moves": 306
+    },
+    "101_tied": {
+      "seed": 99509,
+      "sha256": "d7688ba02732b8ddc0d67fc4a207a325b3f361b44943cd61928dd5e525c34442",
+      "n": 128,
+      "max_moves": 199
+    }
+  },
+  "runs": [
+    {
+      "seed": 97201,
+      "arm": "noisy",
+      "soft": {
+        "train": {
+          "exact": 4000,
+          "n": 4000,
+          "full_propagation": 0
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "hard": {
+        "train": {
+          "exact": 4000,
+          "n": 4000
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "constant": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      },
+      "reverse": {
+        "101_dfs": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_prim": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 128
+        }
+      }
+    },
+    {
+      "seed": 97201,
+      "arm": "quiet",
+      "soft": {
+        "train": {
+          "exact": 4000,
+          "n": 4000,
+          "full_propagation": 0
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 8,
+            "n": 64,
+            "full_propagation": 55,
+            "gt8": {
+              "exact": 4,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 16,
+            "n": 64,
+            "full_propagation": 39,
+            "gt8": {
+              "exact": 10,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 9,
+            "n": 64,
+            "full_propagation": 51,
+            "gt8": {
+              "exact": 8,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 7,
+            "n": 64,
+            "full_propagation": 57,
+            "gt8": {
+              "exact": 3,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 4,
+            "n": 64,
+            "full_propagation": 60,
+            "gt8": {
+              "exact": 3,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 3,
+            "n": 64,
+            "full_propagation": 59,
+            "gt8": {
+              "exact": 3,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 1,
+            "n": 128,
+            "full_propagation": 127,
+            "valid": 1
+          },
+          "101_prim": {
+            "exact": 1,
+            "n": 128,
+            "full_propagation": 127,
+            "valid": 1
+          },
+          "101_tied": {
+            "exact": 0,
+            "n": 128,
+            "full_propagation": 127,
+            "valid": 0
+          }
+        },
+        "passed": false
+      },
+      "hard": {
+        "train": {
+          "exact": 183,
+          "n": 4000
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 1,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          },
+          "101_prim": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          },
+          "101_tied": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          }
+        },
+        "passed": false
+      },
+      "constant": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      },
+      "reverse": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      }
+    },
+    {
+      "seed": 97202,
+      "arm": "noisy",
+      "soft": {
+        "train": {
+          "exact": 4000,
+          "n": 4000,
+          "full_propagation": 0
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "hard": {
+        "train": {
+          "exact": 4000,
+          "n": 4000
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "constant": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      },
+      "reverse": {
+        "101_dfs": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_prim": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 128
+        }
+      }
+    },
+    {
+      "seed": 97202,
+      "arm": "quiet",
+      "soft": {
+        "train": {
+          "exact": 4000,
+          "n": 4000,
+          "full_propagation": 0
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 8,
+            "n": 64,
+            "full_propagation": 14,
+            "gt8": {
+              "exact": 4,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 13,
+            "n": 64,
+            "full_propagation": 25,
+            "gt8": {
+              "exact": 7,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 9,
+            "n": 64,
+            "full_propagation": 22,
+            "gt8": {
+              "exact": 8,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 7,
+            "n": 64,
+            "full_propagation": 57,
+            "gt8": {
+              "exact": 3,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 3,
+            "n": 64,
+            "full_propagation": 59,
+            "gt8": {
+              "exact": 2,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 3,
+            "n": 64,
+            "full_propagation": 58,
+            "gt8": {
+              "exact": 3,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 1,
+            "n": 128,
+            "full_propagation": 127,
+            "valid": 1
+          },
+          "101_prim": {
+            "exact": 1,
+            "n": 128,
+            "full_propagation": 127,
+            "valid": 1
+          },
+          "101_tied": {
+            "exact": 0,
+            "n": 128,
+            "full_propagation": 125,
+            "valid": 0
+          }
+        },
+        "passed": false
+      },
+      "hard": {
+        "train": {
+          "exact": 200,
+          "n": 4000
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 1,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          },
+          "101_prim": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          },
+          "101_tied": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          }
+        },
+        "passed": false
+      },
+      "constant": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      },
+      "reverse": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      }
+    },
+    {
+      "seed": 97203,
+      "arm": "noisy",
+      "soft": {
+        "train": {
+          "exact": 4000,
+          "n": 4000,
+          "full_propagation": 0
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "hard": {
+        "train": {
+          "exact": 4000,
+          "n": 4000
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "constant": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      },
+      "reverse": {
+        "101_dfs": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_prim": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 128
+        }
+      }
+    },
+    {
+      "seed": 97203,
+      "arm": "quiet",
+      "soft": {
+        "train": {
+          "exact": 4000,
+          "n": 4000,
+          "full_propagation": 0
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "hard": {
+        "train": {
+          "exact": 4000,
+          "n": 4000
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "constant": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      },
+      "reverse": {
+        "101_dfs": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_prim": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 128
+        }
+      }
+    },
+    {
+      "seed": 97204,
+      "arm": "noisy",
+      "soft": {
+        "train": {
+          "exact": 4000,
+          "n": 4000,
+          "full_propagation": 0
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "hard": {
+        "train": {
+          "exact": 4000,
+          "n": 4000
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "constant": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      },
+      "reverse": {
+        "101_dfs": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_prim": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 128
+        }
+      }
+    },
+    {
+      "seed": 97204,
+      "arm": "quiet",
+      "soft": {
+        "train": {
+          "exact": 4000,
+          "n": 4000,
+          "full_propagation": 0
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 8,
+            "n": 64,
+            "full_propagation": 55,
+            "gt8": {
+              "exact": 4,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 15,
+            "n": 64,
+            "full_propagation": 44,
+            "gt8": {
+              "exact": 9,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 7,
+            "n": 64,
+            "full_propagation": 50,
+            "gt8": {
+              "exact": 6,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 1,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 7,
+            "n": 64,
+            "full_propagation": 57,
+            "gt8": {
+              "exact": 3,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 4,
+            "n": 64,
+            "full_propagation": 59,
+            "gt8": {
+              "exact": 3,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 3,
+            "n": 64,
+            "full_propagation": 59,
+            "gt8": {
+              "exact": 3,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 1,
+            "n": 128,
+            "full_propagation": 127,
+            "valid": 1
+          },
+          "101_prim": {
+            "exact": 1,
+            "n": 128,
+            "full_propagation": 127,
+            "valid": 1
+          },
+          "101_tied": {
+            "exact": 0,
+            "n": 128,
+            "full_propagation": 123,
+            "valid": 0
+          }
+        },
+        "passed": false
+      },
+      "hard": {
+        "train": {
+          "exact": 188,
+          "n": 4000
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 1,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          },
+          "101_prim": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          },
+          "101_tied": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          }
+        },
+        "passed": false
+      },
+      "constant": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      },
+      "reverse": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      }
+    },
+    {
+      "seed": 97205,
+      "arm": "noisy",
+      "soft": {
+        "train": {
+          "exact": 4000,
+          "n": 4000,
+          "full_propagation": 0
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "hard": {
+        "train": {
+          "exact": 4000,
+          "n": 4000
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "constant": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      },
+      "reverse": {
+        "101_dfs": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_prim": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 128
+        }
+      }
+    },
+    {
+      "seed": 97205,
+      "arm": "quiet",
+      "soft": {
+        "train": {
+          "exact": 4000,
+          "n": 4000,
+          "full_propagation": 0
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 8,
+            "n": 64,
+            "full_propagation": 16,
+            "gt8": {
+              "exact": 4,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 16,
+            "n": 64,
+            "full_propagation": 25,
+            "gt8": {
+              "exact": 10,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 10,
+            "n": 64,
+            "full_propagation": 23,
+            "gt8": {
+              "exact": 9,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 1,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 7,
+            "n": 64,
+            "full_propagation": 57,
+            "gt8": {
+              "exact": 3,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 4,
+            "n": 64,
+            "full_propagation": 57,
+            "gt8": {
+              "exact": 3,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 3,
+            "n": 64,
+            "full_propagation": 56,
+            "gt8": {
+              "exact": 3,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 1,
+            "n": 128,
+            "full_propagation": 127,
+            "valid": 1
+          },
+          "101_prim": {
+            "exact": 1,
+            "n": 128,
+            "full_propagation": 127,
+            "valid": 1
+          },
+          "101_tied": {
+            "exact": 0,
+            "n": 128,
+            "full_propagation": 123,
+            "valid": 0
+          }
+        },
+        "passed": false
+      },
+      "hard": {
+        "train": {
+          "exact": 221,
+          "n": 4000
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 1,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          },
+          "101_prim": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          },
+          "101_tied": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          }
+        },
+        "passed": false
+      },
+      "constant": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      },
+      "reverse": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      }
+    },
+    {
+      "seed": 97206,
+      "arm": "noisy",
+      "soft": {
+        "train": {
+          "exact": 4000,
+          "n": 4000,
+          "full_propagation": 0
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "hard": {
+        "train": {
+          "exact": 4000,
+          "n": 4000
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "constant": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      },
+      "reverse": {
+        "101_dfs": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_prim": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 128
+        }
+      }
+    },
+    {
+      "seed": 97206,
+      "arm": "quiet",
+      "soft": {
+        "train": {
+          "exact": 4000,
+          "n": 4000,
+          "full_propagation": 0
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 8,
+            "n": 64,
+            "full_propagation": 54,
+            "gt8": {
+              "exact": 4,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 16,
+            "n": 64,
+            "full_propagation": 37,
+            "gt8": {
+              "exact": 10,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 9,
+            "n": 64,
+            "full_propagation": 51,
+            "gt8": {
+              "exact": 8,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 7,
+            "n": 64,
+            "full_propagation": 57,
+            "gt8": {
+              "exact": 3,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 4,
+            "n": 64,
+            "full_propagation": 60,
+            "gt8": {
+              "exact": 3,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 3,
+            "n": 64,
+            "full_propagation": 59,
+            "gt8": {
+              "exact": 3,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 1,
+            "n": 128,
+            "full_propagation": 127,
+            "valid": 1
+          },
+          "101_prim": {
+            "exact": 1,
+            "n": 128,
+            "full_propagation": 127,
+            "valid": 1
+          },
+          "101_tied": {
+            "exact": 0,
+            "n": 128,
+            "full_propagation": 127,
+            "valid": 0
+          }
+        },
+        "passed": false
+      },
+      "hard": {
+        "train": {
+          "exact": 160,
+          "n": 4000
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 1,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          },
+          "101_prim": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          },
+          "101_tied": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          }
+        },
+        "passed": false
+      },
+      "constant": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      },
+      "reverse": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      }
+    },
+    {
+      "seed": 97207,
+      "arm": "noisy",
+      "soft": {
+        "train": {
+          "exact": 4000,
+          "n": 4000,
+          "full_propagation": 0
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "hard": {
+        "train": {
+          "exact": 4000,
+          "n": 4000
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "constant": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      },
+      "reverse": {
+        "101_dfs": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_prim": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 128
+        }
+      }
+    },
+    {
+      "seed": 97207,
+      "arm": "quiet",
+      "soft": {
+        "train": {
+          "exact": 4000,
+          "n": 4000,
+          "full_propagation": 0
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 8,
+            "n": 64,
+            "full_propagation": 51,
+            "gt8": {
+              "exact": 4,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 16,
+            "n": 64,
+            "full_propagation": 46,
+            "gt8": {
+              "exact": 10,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 7,
+            "n": 64,
+            "full_propagation": 52,
+            "gt8": {
+              "exact": 6,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 1,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 7,
+            "n": 64,
+            "full_propagation": 57,
+            "gt8": {
+              "exact": 3,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 4,
+            "n": 64,
+            "full_propagation": 60,
+            "gt8": {
+              "exact": 3,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 3,
+            "n": 64,
+            "full_propagation": 59,
+            "gt8": {
+              "exact": 3,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 1,
+            "n": 128,
+            "full_propagation": 127,
+            "valid": 1
+          },
+          "101_prim": {
+            "exact": 1,
+            "n": 128,
+            "full_propagation": 127,
+            "valid": 1
+          },
+          "101_tied": {
+            "exact": 0,
+            "n": 128,
+            "full_propagation": 127,
+            "valid": 0
+          }
+        },
+        "passed": false
+      },
+      "hard": {
+        "train": {
+          "exact": 188,
+          "n": 4000
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 1,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 0,
+            "n": 64,
+            "gt8": {
+              "exact": 0,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 0,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          },
+          "101_prim": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          },
+          "101_tied": {
+            "exact": 0,
+            "n": 128,
+            "valid": 0
+          }
+        },
+        "passed": false
+      },
+      "constant": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      },
+      "reverse": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      }
+    },
+    {
+      "seed": 97208,
+      "arm": "noisy",
+      "soft": {
+        "train": {
+          "exact": 4000,
+          "n": 4000,
+          "full_propagation": 0
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "hard": {
+        "train": {
+          "exact": 4000,
+          "n": 4000
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "constant": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      },
+      "reverse": {
+        "101_dfs": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_prim": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 128
+        }
+      }
+    },
+    {
+      "seed": 97208,
+      "arm": "quiet",
+      "soft": {
+        "train": {
+          "exact": 4000,
+          "n": 4000,
+          "full_propagation": 0
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "full_propagation": 0,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "full_propagation": 0,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "hard": {
+        "train": {
+          "exact": 4000,
+          "n": 4000
+        },
+        "panels": {
+          "21_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "21_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 58,
+              "n": 58
+            },
+            "gt16": {
+              "exact": 47,
+              "n": 47
+            }
+          },
+          "21_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 49,
+              "n": 49
+            }
+          },
+          "31_dfs": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 60,
+              "n": 60
+            },
+            "gt16": {
+              "exact": 55,
+              "n": 55
+            }
+          },
+          "31_prim": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 63,
+              "n": 63
+            },
+            "gt16": {
+              "exact": 57,
+              "n": 57
+            }
+          },
+          "31_tied": {
+            "exact": 64,
+            "n": 64,
+            "gt8": {
+              "exact": 64,
+              "n": 64
+            },
+            "gt16": {
+              "exact": 58,
+              "n": 58
+            }
+          },
+          "101_dfs": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_prim": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          },
+          "101_tied": {
+            "exact": 128,
+            "n": 128,
+            "valid": 128
+          }
+        },
+        "passed": true
+      },
+      "constant": {
+        "101_dfs": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_prim": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 0
+        }
+      },
+      "reverse": {
+        "101_dfs": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_prim": {
+          "exact": 128,
+          "n": 128,
+          "valid": 128
+        },
+        "101_tied": {
+          "exact": 0,
+          "n": 128,
+          "valid": 128
+        }
+      }
+    }
+  ],
+  "seconds": 194.5822
+}

@@ -10,7 +10,7 @@ except ImportError:
 else:
     from scripts.d17.data import training
     from scripts.d18.soft_writer import SoftWriter
-    from scripts.d18.ste import StraightThroughRule
+    from scripts.d18.audit import gradient
 
 
 @unittest.skipUnless(torch is not None, "Requires NumPy and PyTorch")
@@ -20,24 +20,9 @@ class SoftWriterTests(unittest.TestCase):
         cls.rows = training(77221, set(), 32)
 
     def test_blank_rule_has_no_writer_or_routing_gradients(self):
-        # Reproduce the original loss at its actual initialization, with
-        # the first minibatch length and temperature, on development inputs.
-        x, y = torch.from_numpy(self.rows).reshape(-1, 2, 11, 11).unbind(1)
-        model = StraightThroughRule()
-        q, p = model.init_state(len(x), 11, 11, "cpu")
-        loss = 0
-        walk = (x > 0).float()
-        for _ in range(23):
-            q, p = model.step(q, p, x, temp=1.0)
-            mark = p[:, 0] * (1 - 2e-6) + 1e-6
-            cell = -(y * mark.log() + (1 - y) * (1 - mark).log())
-            loss = loss + (cell * walk).sum() / walk.sum() / 23
-        loss.backward()
-        for name, param in model.named_parameters():
-            if name == "mark_seed_logit":
-                self.assertGreater(param.grad.abs().sum().item(), 0)
-            else:
-                self.assertEqual(param.grad.abs().sum().item(), 0, name)
+        magnitudes = gradient(self.rows)
+        self.assertGreater(magnitudes.pop("mark_seed_logit"), 0)
+        self.assertTrue(all(g == 0 for g in magnitudes.values()))
 
     def test_terminal_mask_reaches_every_parameter_group(self):
         torch.manual_seed(5)
@@ -117,6 +102,34 @@ class SoftWriterTests(unittest.TestCase):
                     for mode in ("soft", "hard"):
                         masks, _ = engine(x, fit["weights"], mode)
                         np.testing.assert_array_equal(masks, expected)
+
+    def test_results_are_bound_to_the_paired_checkpoints(self):
+        import hashlib
+        import json
+        from scripts.d18.soft_evaluate import ROOT, MODES, SEEDS, ARMS, passed
+
+        raw = (ROOT / "fits.json").read_bytes()
+        fits = json.loads(raw)["runs"]
+        study = json.loads((ROOT / "results.json").read_bytes())
+        self.assertEqual(study["fits_sha256"], hashlib.sha256(raw).hexdigest())
+        for rows in (fits, study["runs"]):
+            self.assertEqual(
+                [(r["seed"], r["arm"]) for r in rows],
+                [(s, a) for s in SEEDS for a in ARMS],
+            )
+        for a, b in zip(fits[::2], fits[1::2]):
+            self.assertEqual(a["sha256"], b["sha256"])
+        for run in study["runs"]:
+            for mode in MODES:
+                scores = run[mode]
+                self.assertEqual(
+                    scores["passed"], passed(scores["train"], scores["panels"])
+                )
+                self.assertEqual(sum(p["n"] for p in scores["panels"].values()), 768)
+                if run["arm"] == "noisy":
+                    self.assertEqual(
+                        sum(p["exact"] for p in scores["panels"].values()), 768
+                    )
 
     def test_decision_requires_both_cutoffs_on_each_panel(self):
         from scripts.d18.soft_evaluate import KINDS, passed
