@@ -1,4 +1,4 @@
-# Track E counterbalanced sweep (draft)
+# Track E counterbalanced sweep
 
 The maintainer approved lengths 512 and 1024 with randomized/counterbalanced configuration order, recorded background load and same raw reporting, on [PR #24, 2026-12-28 UTC](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/pull/24#issuecomment-8134298404). The original fixed-order 256 pilot remains unchanged. This directory includes a distinct revised L256 measurement under the new order, for within-protocol comparisons. See RESULTS.md for observed measurements and appropriate limitations.
 
@@ -39,4 +39,8 @@ for L in 256 512 1024; do
 done
 ```
 
-AI-assisted tools implemented and ran the sweep and checked the outputs. Andre's personal clean rerun/raw-log verification and manuscript approval remain pending. This is a draft research contribution, not personal signoff or guaranteed authorship.
+## Clean rerun and AI disclosure
+
+The [clean rerun](CLEAN_RERUN_VERIFICATION.md) completed on 2026-12-28, 01:10:44–01:13:48 UTC at `5c9241d`. All three lengths passed strict verification with zero guard stops. Each `errors.csv` matched the original byte for byte.
+
+AI tools assisted with implementation, execution of both sweeps, verification and manuscript drafting. These checks do not constitute personal verification by Andre Shmelkov.
