@@ -62,6 +62,15 @@ class D18Tests(unittest.TestCase):
         self.assertEqual(random_hit["n"], len(self.rows))
         self.assertLessEqual(random_hit["evaluations"], 32)
         self.assertGreaterEqual(climb_hit["hits"], 0)
+        self.assertLessEqual(climb_hit["evaluations"], 32)
+
+    def test_no_restart_past_budget(self):
+        class Plateau:
+            def score(self, rows, codes):
+                return np.zeros(len(np.atleast_2d(codes)), dtype=int)
+
+        for cap in (1, 2, 45, 46, 47):
+            self.assertEqual(climb(Plateau(), self.rows, 7, cap)["evaluations"], cap)
 
     def test_survivor_stop(self):
         writer30 = [1, 1, 0, -1, -1, 0]

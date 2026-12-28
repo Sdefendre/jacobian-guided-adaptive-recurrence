@@ -1,0 +1,212 @@
+{
+  "runs": [
+    {
+      "seed": 91801,
+      "original_gt8": [
+        0,
+        356
+      ],
+      "original_gt16": [
+        0,
+        310
+      ],
+      "cold": {
+        "write_logits": 0.0,
+        "permit_logits": 0.0,
+        "priority": 0.0,
+        "sym_seed_logit": 0.0,
+        "mark_seed_logit": 51668.359375
+      },
+      "warm": {
+        "write_logits": 3766.75732421875,
+        "permit_logits": 0.009281945414841175,
+        "priority": 0.0,
+        "sym_seed_logit": 11.180999755859375,
+        "mark_seed_logit": 2425.64794921875
+      },
+      "checkpoint_sha256": "c96af4b4dd7580cfe7f941ffdd3836326924e3ae424449541943f5900430283b"
+    },
+    {
+      "seed": 91802,
+      "original_gt8": [
+        0,
+        356
+      ],
+      "original_gt16": [
+        0,
+        310
+      ],
+      "cold": {
+        "write_logits": 0.0,
+        "permit_logits": 0.0,
+        "priority": 0.0,
+        "sym_seed_logit": 0.0,
+        "mark_seed_logit": 50887.77734375
+      },
+      "warm": {
+        "write_logits": 4059.7744140625,
+        "permit_logits": 0.003947834018617868,
+        "priority": 0.0,
+        "sym_seed_logit": 30.413530349731445,
+        "mark_seed_logit": 1819.9942626953125
+      },
+      "checkpoint_sha256": "92b552a6405213efcfaa61f64686cecfe5a18cc7a5398e114d75ac8af2ca5b58"
+    },
+    {
+      "seed": 91803,
+      "original_gt8": [
+        0,
+        356
+      ],
+      "original_gt16": [
+        0,
+        310
+      ],
+      "cold": {
+        "write_logits": 0.0,
+        "permit_logits": 0.0,
+        "priority": 0.0,
+        "sym_seed_logit": 0.0,
+        "mark_seed_logit": 50169.7421875
+      },
+      "warm": {
+        "write_logits": 4609.20703125,
+        "permit_logits": 0.005672987084835768,
+        "priority": 0.0,
+        "sym_seed_logit": 27.355690002441406,
+        "mark_seed_logit": 1968.81787109375
+      },
+      "checkpoint_sha256": "a4887a9683f14bd71a14ef94341ee8ed0d4f5165ccc2c5f71ea310716f2fdf58"
+    },
+    {
+      "seed": 91804,
+      "original_gt8": [
+        1,
+        356
+      ],
+      "original_gt16": [
+        0,
+        310
+      ],
+      "cold": {
+        "write_logits": 0.0,
+        "permit_logits": 0.0,
+        "priority": 0.0,
+        "sym_seed_logit": 0.0,
+        "mark_seed_logit": 50766.69140625
+      },
+      "warm": {
+        "write_logits": 6587.7138671875,
+        "permit_logits": 0.005781636107712984,
+        "priority": 0.0,
+        "sym_seed_logit": 6.793083190917969,
+        "mark_seed_logit": 2180.76953125
+      },
+      "checkpoint_sha256": "ea2a41752d8a77292e8fded56f721375a02f0a098a178bd6a8fd34e16d5c9d7f"
+    },
+    {
+      "seed": 91805,
+      "original_gt8": [
+        0,
+        356
+      ],
+      "original_gt16": [
+        0,
+        310
+      ],
+      "cold": {
+        "write_logits": 0.0,
+        "permit_logits": 0.0,
+        "priority": 0.0,
+        "sym_seed_logit": 0.0,
+        "mark_seed_logit": 51295.640625
+      },
+      "warm": {
+        "write_logits": 479.65533447265625,
+        "permit_logits": 0.005358519498258829,
+        "priority": 0.0,
+        "sym_seed_logit": 6.917400360107422,
+        "mark_seed_logit": 2068.626953125
+      },
+      "checkpoint_sha256": "5a516b6769520e481def2396c67aaf76f1a5c8baa1e44cf2cf5c2f326cb66e53"
+    },
+    {
+      "seed": 91806,
+      "original_gt8": [
+        0,
+        356
+      ],
+      "original_gt16": [
+        0,
+        310
+      ],
+      "cold": {
+        "write_logits": 0.0,
+        "permit_logits": 0.0,
+        "priority": 0.0,
+        "sym_seed_logit": 0.0,
+        "mark_seed_logit": 50833.890625
+      },
+      "warm": {
+        "write_logits": 4137.84228515625,
+        "permit_logits": 0.006996250245720148,
+        "priority": 0.0,
+        "sym_seed_logit": 17.185379028320312,
+        "mark_seed_logit": 2340.709228515625
+      },
+      "checkpoint_sha256": "bdee2452f708af6f9d8ce8098f358d05e59f50aa0bfc18be0e2f63d3b65aec7a"
+    },
+    {
+      "seed": 91807,
+      "original_gt8": [
+        0,
+        356
+      ],
+      "original_gt16": [
+        0,
+        310
+      ],
+      "cold": {
+        "write_logits": 0.0,
+        "permit_logits": 0.0,
+        "priority": 0.0,
+        "sym_seed_logit": 0.0,
+        "mark_seed_logit": 51626.68359375
+      },
+      "warm": {
+        "write_logits": 729.8260498046875,
+        "permit_logits": 0.005783677566796541,
+        "priority": 0.0,
+        "sym_seed_logit": 3.7917048931121826,
+        "mark_seed_logit": 2012.788818359375
+      },
+      "checkpoint_sha256": "dbdbbc9fc6af24df73c21b8d123e39fb237ff02859716c242b7d7eeff82b472b"
+    },
+    {
+      "seed": 91808,
+      "original_gt8": [
+        0,
+        356
+      ],
+      "original_gt16": [
+        0,
+        310
+      ],
+      "cold": {
+        "write_logits": 0.0,
+        "permit_logits": 0.0,
+        "priority": 0.0,
+        "sym_seed_logit": 0.0,
+        "mark_seed_logit": 50446.55078125
+      },
+      "warm": {
+        "write_logits": 5101.60205078125,
+        "permit_logits": 0.005879777949303389,
+        "priority": 0.0,
+        "sym_seed_logit": 40.69424057006836,
+        "mark_seed_logit": 2165.4697265625
+      },
+      "checkpoint_sha256": "359fdd21dc02dfe2e5893560beb5c2520664b7fbe0d376b3cadc159694cf8037"
+    }
+  ]
+}
