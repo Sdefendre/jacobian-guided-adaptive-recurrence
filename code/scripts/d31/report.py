@@ -10,6 +10,7 @@ from statistics import mean, median, stdev
 from scripts.d22.models import PINS, models
 from scripts.d23.data import targets
 from scripts.d25.design import LOAD_LIMIT
+from scripts.d30.report import prediction
 from .data import ARCHIVE, exclusions, generate
 from .design import (
     BRANCHES,
@@ -271,6 +272,11 @@ def summary(study):
         }
         combined = [r for rows in per_session.values() for r in rows]
         result[name] = {key: diagnostics(rows) for key, rows in per_session.items()}
+        # Use D3.0's estimator on D3.1 controls, independent of live verdicts.
+        for key, rows in per_session.items():
+            result[name][key]["exploratory"] = {
+                str(n): prediction(rows, n) for n in (1024, 768)
+            }
         # The pooled means are descriptive. Both sessions must pass separately.
         result[name]["combined"] = diagnostics(combined)
         if name == "main":
