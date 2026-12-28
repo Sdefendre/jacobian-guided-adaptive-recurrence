@@ -1,14 +1,12 @@
 """One charged calibration. The test-set generators are never called here."""
 
 import argparse
-from hashlib import sha256
-import json
 from pathlib import Path
 from time import perf_counter_ns
 
 from scripts.d22.evaluate import save
 from scripts.d22.models import models, PINS
-from .data import ROOT, CELLS, generate, prior
+from .data import ARCHIVE, ROOT, CELLS, generate, prior, read_record
 from .measure import checkpoints, environment, warmup, measure, order, check_trials
 from .router import FIXED, runtime
 
@@ -17,9 +15,8 @@ def pick(blocks):
     return {cell: min(FIXED, key=blocks[cell]["ms"].__getitem__) for cell in CELLS}
 
 
-def read_plan():
-    raw = (ROOT / "calibration.json").read_bytes()
-    doc = json.loads(raw)
+def read_plan(folder=ROOT):
+    doc, sha = read_record(folder, "calibration")
     if doc["metadata"]["pins"] != PINS or set(doc["blocks"]) != set(CELLS):
         raise ValueError("Calibration drift")
     for i, cell in enumerate(CELLS):
@@ -28,16 +25,27 @@ def read_plan():
             block["cell"] != cell
             or block["seed"] != 110201
             or block["order"] != order(i, True)
-            or check_trials(block["trials"], block["refs"], block["order"])
+            or check_trials(
+                block["trials"],
+                block["refs"],
+                block["order"],
+                archived=sha == ARCHIVE["calibration"],
+            )
             != block["ms"]
         ):
             raise ValueError("Invalid calibration block")
     spent = sum(
         sum(v["wall_ns"]) for b in doc["blocks"].values() for v in b["trials"].values()
     )
-    if doc["table"] != pick(doc["blocks"]) or not doc["cost_ns"] >= spent:
+    if (
+        doc["table"] != pick(doc["blocks"])
+        or type(doc["cost_ns"]) is not int
+        or doc["cost_ns"] < spent
+        or type(doc["generation_ns"]) is not int
+        or doc["generation_ns"] <= 0
+    ):
         raise ValueError("Inconsistent calibration cost or table")
-    return doc, sha256(raw).hexdigest()
+    return doc, sha
 
 
 def main():

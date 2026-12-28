@@ -2,6 +2,8 @@
 
 **The calibrated dispatcher missed the target.** On the M4 Pro, it saved 10.7–17.4% of mean execution time across the four comparisons. Allocating its 7.99 seconds of setup across the actual requests left only 4 of 32 paired cycles with a saving of at least 10%. The [protocol](protocol.md) required every fit to pass in both sets under both conditions.
 
+**Protocol deviation in the archived run.** For each A/B request shape and worker budget, all 32 blocks began with the same policy. Rotating the cells canceled the intended change in the first row of the Latin square. The six rounds still balanced positions and within-round predecessors. A systematic effect at the start of a block could influence these timings. Set C rotated its starts correctly. The tables and explorer preserve the measured results. New A/B runs rotate the first row independently of cell order.
+
 **One fixed split stood out.** With a single CPU solver worker, processing 2,048 small mazes on Metal while the CPU handled 128 large mazes beat every other fixed schedule by at least 10% in all 40 comparisons, including eight on fresh set C. This is an exploratory finding about one workload. The recurrence and the learned stopping rule were frozen throughout.
 
 [Offline timing explorer](results.html) · [Study question](plan.md) · [Source](../../code/scripts/d24/) · [Tests](../../code/tests/test_d24.py) · [D2.3](../d23/README.md)
@@ -22,7 +24,7 @@ One cycle covers all three batch sizes with one and eight CPU solver workers eac
 
 “Fastest” counts how often the selected strategy had the lowest fixed-control median in that cell. The table picked the winner **83/96** times with one worker and **29/96** with eight. On eight-worker bursts, picking Reverse cost 13.15 ms on average relative to choosing the best fixed control in each case. The separate live dispatcher timing includes lookup and can differ from the timing of the chosen control.
 
-## Registered comparison on sets A and B
+## Archived comparison on sets A and B
 
 All tables use milliseconds, with **mean ± sample SD over eight frozen fits** (110201–110208). Within each fit, each policy runs six times per request type in balanced order. Each cycle sums its six request medians. The comparator is the fastest single fixed strategy for that fit's entire cycle. Percentages compare means. The decision uses each unrounded pair.
 
@@ -91,7 +93,8 @@ These 40 comparisons reuse the eight fits and three sets on a single machine. Th
 - The [main run](results.json) recorded 6,912 timed requests and 7,962,624 maze predictions. The [direct rule](direct.json) added 1,728 requests and 1,990,656 predictions. Every prediction matched the canonical mask and earliest tick (2d + 1 for distance d). Calibration contributed 150 timed requests and 172,800 more correct predictions. All runs had zero timeouts, zero additional probe columns and maximum recorded drift at most 5.97 × 10⁻⁸.
 - We used the frozen full-squaring stay gate at temperature 0.24 with no Jacobian probes. These results concern scheduling. The [D2.2 Jacobian controls](../d22/README.md) still govern claims about the benefit of the Jacobian itself.
 - Hardware was a 12-core Apple M4 Pro running macOS 27.4, Python 3.11.15, NumPy 2.4.6 and PyTorch 2.16.0. Ordinary means no extra benchmark jobs. The Mac was busy with unrelated work. One-minute load averages sampled at block start ranged from 58.7 to 217.6 in ordinary A/B, 61.5 to 216.4 with competition and 32.6 to 48.4 on C. The four temporary CPU jobs completed 26,250 calls on calibration inputs. The overlapping load ranges and large variation limit claims about the causal effect of contention.
-- Caller time covers policy selection, submission, transfers, processing, synchronization and ordered output assembly. Grading happens outside that timer. Recordings retain all individual times, command durations, device counts, mask and tick digests and per-fit decisions. The independent audit regenerates reference targets and verifies records. It does not remeasure hardware speed.
+- Caller time covers policy selection, submission, transfers, processing, synchronization and ordered output assembly. Grading happens outside that timer. The archive retains caller times, total GPU time per request, device counts, mask and tick digests and per-fit decisions. For 1,470 Metal requests across calibration and sets A–C, only the sum of two sequential commands survives. Their individual durations cannot be recovered.
+- The audit regenerates reference targets and checks the records. It recognizes the three original files by SHA-256 and verifies their actual schedules. New records use format version 2. Each trial includes a `command_ns` pair for sides 33 and 65, with zero for a side that used no Metal command. The sum must equal `device_ns` and fit within the caller time. Each device must account for at least one column per assigned maze.
 
 ## Reproduce
 
@@ -105,12 +108,14 @@ cmp experiments/d24/results.html "$out/report.html"
 python3 -m pytest -q code/tests/test_d24.py
 ```
 
-Live timings require Apple Metal, a compatible macOS SDK and clang++. Use fresh output paths. The following runs measure new timings against the published design. The main scorer reads the committed calibration. The C scorer reads the committed calibration and main manifest. New files in the temporary directory leave those pinned inputs unchanged.
+Live timings require Apple Metal, a compatible macOS SDK and clang++. These commands remeasure the same layouts with the corrected schedule and a fresh calibration. The `--records` directory supplies the inputs for each subsequent step. Omitting it reads the committed files. Keep remeasurements separate from the archive.
 
 ```sh
-python3 -m scripts.d24.calibrate --out "$out/calibration.json" --cache "$out/cal"
-python3 -m scripts.d24.evaluate --out "$out/results.json" --cache "$out/ab"
-python3 -m scripts.d24.direct --out "$out/direct.json" --cache "$out/c"
+run="$(mktemp -d)"
+python3 -m scripts.d24.calibrate --out "$run/calibration.json" --cache "$run/cal"
+python3 -m scripts.d24.evaluate --records "$run" --out "$run/results.json" --cache "$run/ab"
+python3 -m scripts.d24.direct --records "$run" --out "$run/direct.json" --cache "$run/c"
+python3 -m scripts.d24.report --records "$run" --out "$run/report.html"
 ```
 
 With `--cache`, each scorer saves the newly generated NPZ inputs and block records in that directory. Without it, the scorer still checkpoints timed blocks beside the output in a directory ending in `.blocks`. A failed measurement saves the partial block with diagnostics before the error propagates. The original calibration and A/B sessions used explicit caches and completed without errors. The failure logging change landed while A/B was in flight.

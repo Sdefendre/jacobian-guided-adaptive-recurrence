@@ -63,14 +63,17 @@ def schedules():
             yield i, condition
 
 
-def positions(i, condition):
+def positions(i, condition, *, archived=False):
     c = CONDITIONS.index(condition)
     for panel in PANELS[:: 1 if (i + c) % 2 == 0 else -1]:
         shift = i + 2 * c + 3 * PANELS.index(panel)
         cells = list(CELLS)
         start = shift % len(cells)
         for pos, cell in enumerate(cells[start:] + cells[:start]):
-            yield panel, cell, order(shift + pos)
+            # shift + pos is the original cell index modulo six. The first
+            # study stopped there, repeating one Latin square per cell.
+            cell_index = shift + pos
+            yield panel, cell, order(cell_index if archived else cell_index + shift)
 
 
 def summary(blocks, cost_ns):
@@ -124,13 +127,16 @@ def regenerate(plan, cache=None):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=ROOT / "results.json")
+    parser.add_argument(
+        "--records", type=Path, default=ROOT, help="Calibration directory"
+    )
     parser.add_argument("--cache", type=Path)
     args = parser.parse_args()
     if args.out.exists():
         parser.error("Use a new destination")
     folder = checkpoints(args.out, args.cache)
     start = monotonic()
-    plan, sha = read_plan()
+    plan, sha = read_plan(args.records)
     fits = models()
     if len(fits) != N_FITS:
         raise ValueError("Unexpected fit count")

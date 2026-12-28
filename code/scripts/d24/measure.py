@@ -18,6 +18,7 @@ from .router import FIXED, POLICIES
 
 def environment(solve):
     return dict(
+        format_version=2,
         device=solve.base.gpu[33].name,
         cores=os.cpu_count(),
         os=platform.mac_ver()[0],
@@ -49,7 +50,67 @@ def warmup(solve, batch, fit, policies):
             del output
 
 
-def check_trials(rows, refs, rotations, selection=None):
+def check_times(row, rounds, gpu, archived):
+    """Each synchronous request runs at most one command per side, in sequence."""
+    wall, device = row["wall_ns"], row["device_ns"]
+    commands = row.get("command_ns")
+    if len(wall) != rounds or len(device) != rounds:
+        raise ValueError("Missing request times")
+    if not archived and (not isinstance(commands, list) or len(commands) != rounds):
+        raise ValueError("Missing per-command times")
+    for i, (elapsed, total) in enumerate(zip(wall, device, strict=True)):
+        if (
+            type(elapsed) is not int
+            or elapsed <= 0
+            or type(total) is not int
+            or not 0 <= total <= elapsed
+            or (total > 0) != any(gpu)
+        ):
+            raise ValueError("Invalid synchronous device or wall time")
+        if archived:
+            continue
+        pair = commands[i]
+        if (
+            not isinstance(pair, list)
+            or len(pair) != 2
+            or any(
+                type(ns) is not int or (ns <= 0 if count else ns != 0)
+                for ns, count in zip(pair, gpu, strict=True)
+            )
+            or sum(pair) != total
+        ):
+            raise ValueError("Invalid per-command timing")
+
+
+def valid_work(side, gpu_cases):
+    counts = (
+        "n",
+        "exact",
+        "timely",
+        "timeouts",
+        "rounds",
+        "columns",
+        "extra_columns",
+        "gpu_cases",
+        "gpu_columns",
+    )
+    if any(type(side.get(k)) is not int for k in counts):
+        return False
+    gpu = side["gpu_columns"]
+    cpu = side["columns"] - gpu
+    cpu_cases = side["n"] - gpu_cases
+    # Each solved maze advances mass at least once on its assigned device.
+    return (
+        side["metal"] is (gpu_cases > 0)
+        and side["gpu_cases"] == gpu_cases
+        and (gpu >= gpu_cases if gpu_cases else gpu == 0)
+        and (cpu >= cpu_cases if cpu_cases else cpu == 0)
+        and side["extra_columns"] == 0
+        and 0 <= side["max_drift"] <= 0.01
+    )
+
+
+def check_trials(rows, refs, rotations, selection=None, *, archived=False):
     """Recompute policy medians. A duplicate Adaptive call must preserve its work."""
     policies = FIXED if selection is None else POLICIES
     if set(rows) != set(policies) or selection is not None and selection not in FIXED:
@@ -68,25 +129,11 @@ def check_trials(rows, refs, rotations, selection=None):
             if tag == "half"
             else 0,
         ]
+        check_times(row, len(rotations), gpu, archived)
         if (
             row["choice"] != tag
             or not correct(sides, refs)
-            or len(row["wall_ns"]) != len(rotations)
-            or len(row["device_ns"]) != len(rotations)
-            or any(type(v) is not int or v <= 0 for v in row["wall_ns"])
-            or any(
-                type(v) is not int or (v <= 0 if any(gpu) else v != 0)
-                for v in row["device_ns"]
-            )
-            or any(
-                r["metal"] != (n > 0)
-                or r["gpu_cases"] != n
-                or not 0 <= r["max_drift"] <= 0.01
-                or r["extra_columns"] != 0
-                or not 0 <= r["gpu_columns"] <= r["columns"]
-                or r["columns"] <= 0
-                for r, n in zip(sides, gpu, strict=True)
-            )
+            or any(not valid_work(r, n) for r, n in zip(sides, gpu, strict=True))
         ):
             raise ValueError(f"Invalid timing or output for {k}")
         if k == "adaptive" and sides != rows[tag]["sides"]:
@@ -123,18 +170,23 @@ def measure(solve, batch, fit, cell, rotations, selection=None, *, checkpoint):
                 tag, output = solve(k, x, workers, route, model)
                 elapsed = perf_counter_ns() - start
                 attempt.update(stage="grade", choice=tag, wall_ns=elapsed)
-                row = rows.setdefault(k, dict(choice=tag, wall_ns=[], device_ns=[]))
+                row = rows.setdefault(
+                    k, dict(choice=tag, wall_ns=[], device_ns=[], command_ns=[])
+                )
                 row["wall_ns"].append(elapsed)
-                row["device_ns"].append(round(sum(y.device for y in output) * 1e9))
+                commands = [round(y.device * 1e9) for y in output]
+                row["command_ns"].append(commands)
+                row["device_ns"].append(sum(commands))
                 scores = grade(output, data)
                 for result, score in zip(output, scores, strict=True):
                     n = score["n"] if result.device else 0
                     if tag == "half":
                         n //= 2
                     score["gpu_cases"] = n
-                    score["gpu_columns"] = int(
-                        result.stats[len(result.ticks) - n :, 0].sum()
-                    )
+                    columns = result.stats[:, 0]
+                    if (columns != np.floor(columns)).any():
+                        raise ValueError("Fractional solver work")
+                    score["gpu_columns"] = int(columns[len(result.ticks) - n :].sum())
                 del output, result
                 attempt.update(stage="compare", sides=scores)
                 if tag != row["choice"] or row.setdefault("sides", scores) != scores:

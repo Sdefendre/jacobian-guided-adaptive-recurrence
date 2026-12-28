@@ -7,7 +7,7 @@ import numpy as np
 
 from scripts.d21.engine import Engine
 from scripts.d22.metal import Metal
-from scripts.d23.dispatch import Dispatcher, Answer, collect
+from scripts.d23.dispatch import Dispatcher, Answer, collect, cpu_jobs
 from .data import CELLS
 
 FIXED = ("cpu", "metal", "forward", "reverse", "half")
@@ -62,35 +62,32 @@ class Router:
             m, t, s, _ = self.base.cpu(x, route, **opts)
             return Answer(m, t, s)
 
-        def submit(x):
+        def shards(x):
             width = len(x) // workers
-            return [
-                self.base.pools[8].submit(cpu, x[j : j + width])
-                for j in range(0, len(x), width)
-            ]
+            return [submit(cpu, x[j : j + width]) for j in range(0, len(x), width)]
 
-        if workers == 1:
+        def serial():
+            first = cpu(b[:cut]) if cut else None
+            return cpu(a), first
 
-            def serial():
-                first = cpu(b[:cut]) if cut else None
-                return cpu(a), first
+        with cpu_jobs(self.base.pools[2 if workers == 1 else 8]) as submit:
+            if workers == 1:
+                pending = submit(serial)
+            else:
+                large = shards(b[:cut]) if cut else None
+                small = shards(a)
 
-            pending = self.base.pools[2].submit(serial)
-        else:
-            large = submit(b[:cut]) if cut else None
-            small = submit(a)
-
-        m, t, raw, seconds, _ = self.base.gpu[65](b[cut:], route, **opts)
-        if not seconds > 0:
-            raise ArithmeticError("Missing device timing")
-        stats = np.stack(
-            [raw[k] for k in ("columns", "extra", "spread", "drift")], axis=1
-        )
-        if workers == 1:
-            left, prefix = pending.result()
-        else:
-            left = collect(small)
-            prefix = collect(large) if cut else None
+            m, t, raw, seconds, _ = self.base.gpu[65](b[cut:], route, **opts)
+            if not seconds > 0:
+                raise ArithmeticError("Missing device timing")
+            stats = np.stack(
+                [raw[k] for k in ("columns", "extra", "spread", "drift")], axis=1
+            )
+            if workers == 1:
+                left, prefix = pending.result()
+            else:
+                left = collect(small)
+                prefix = collect(large) if cut else None
         if prefix is not None:
             m, t, stats = (
                 np.concatenate(pair)

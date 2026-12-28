@@ -1,5 +1,6 @@
 """Disjoint calibration and held-out cases. No targets enter the router."""
 
+from hashlib import sha256
 import json
 import numpy as np
 
@@ -12,6 +13,22 @@ SEEDS = {"calibration": 124001, "A": 124101, "B": 124201}
 SHAPES = {"primary": (512, 128), "reverse": (128, 512), "burst": (2048, 128)}
 BUDGETS = (1, 8)
 CELLS = {f"{name}-{w}": (count, w) for name, count in SHAPES.items() for w in BUDGETS}
+
+# Only the original, byte-identical records predate per-command timings.
+ARCHIVE = {
+    "calibration": "d363f625f2b82894ff865338e96415d97105d0cc97228ff24a325b84fdf62437",
+    "results": "978eda82738b2c8dc2a50437481e0af69b09dcab2802d1aced404a7c4e36e1bb",
+    "direct": "8fc5ba622f9b92202b640909e98f857708a63a1824cc48b4217788b8bd4d05bb",
+}
+
+
+def read_record(folder, name):
+    raw = (folder / f"{name}.json").read_bytes()
+    sha = sha256(raw).hexdigest()
+    doc = json.loads(raw)
+    if sha != ARCHIVE[name] and doc["metadata"].get("format_version") != 2:
+        raise ValueError(f"Unknown or modified legacy record: {name}")
+    return doc, sha
 
 
 def build(name, base, counts, seen, cache=None):

@@ -1,15 +1,13 @@
 """Prospective check of one workload rule on fresh cases after the main study."""
 
 import argparse
-from hashlib import sha256
-import json
 from pathlib import Path
 from time import monotonic
 
 from scripts.d22.evaluate import save
 from scripts.d22.models import models
 from .calibrate import read_plan
-from .data import ROOT, CELLS, build, generate, prior
+from .data import ROOT, CELLS, build, generate, prior, read_record
 from .evaluate import PANELS, summary
 from .measure import checkpoints, environment, measure, order, warmup
 from .router import POLICIES, runtime
@@ -63,15 +61,17 @@ def sequence(i):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=ROOT / "direct.json")
+    parser.add_argument(
+        "--records", type=Path, default=ROOT, help="Calibration and A/B directory"
+    )
     parser.add_argument("--cache", type=Path)
     args = parser.parse_args()
     if args.out.exists():
         parser.error("Use a fresh output")
     folder = checkpoints(args.out, args.cache)
     start = monotonic()
-    plan, pin = read_plan()
-    raw = (ROOT / "results.json").read_bytes()
-    study = json.loads(raw)
+    plan, pin = read_plan(args.records)
+    study, study_sha = read_record(args.records, "results")
     if study["calibration_sha256"] != pin:
         raise ValueError("Unpaired study")
     calibration, _, panels, batch = rebuild(plan, study, args.cache)
@@ -112,7 +112,7 @@ def main():
         args.out,
         dict(
             metadata=meta,
-            study_sha256=sha256(raw).hexdigest(),
+            study_sha256=study_sha,
             panels=panels,
             runs=runs,
         ),

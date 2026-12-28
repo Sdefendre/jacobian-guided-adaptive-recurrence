@@ -1,6 +1,6 @@
 """One synchronous request. Only token arrays and frozen parameters enter here."""
 
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from contextlib import ExitStack, contextmanager
 from typing import NamedTuple
 import tempfile
@@ -25,6 +25,24 @@ def collect(jobs):
     """Restore input order even if the last chunk finishes first."""
     parts = [job.result() for job in jobs]
     return Answer(*(np.concatenate(col) for col in zip(*(p[:3] for p in parts))))
+
+
+@contextmanager
+def cpu_jobs(pool):
+    """On failure, drain just this request before the caller can reuse the pool."""
+    jobs = []
+
+    def submit(fn, *args):
+        job = pool.submit(fn, *args)
+        jobs.append(job)
+        return job
+
+    try:
+        yield submit
+    except BaseException:
+        # Preserve the original error even if a sibling CPU task also failed.
+        wait([job for job in jobs if not job.cancel()])
+        raise
 
 
 class Dispatcher:
@@ -63,25 +81,24 @@ class Dispatcher:
         if policy == "split":
             return gpu(small), cpu(large)
         if policy in ("overlap", "pair"):
-            pending = self.pools[2].submit(cpu, large)
-            first = gpu(small) if policy == "overlap" else cpu(small)
-            return first, pending.result()
+            with cpu_jobs(self.pools[2]) as submit:
+                pending = submit(cpu, large)
+                first = gpu(small) if policy == "overlap" else cpu(small)
+                return first, pending.result()
         if policy not in ("cpu2", "cpu8", "overlap8"):
             raise ValueError(f"Unknown policy {policy}")
         workers = 2 if policy == "cpu2" else 8
         if any(len(x) % workers for x in inputs):
             raise ValueError("CPU shards must have equal size")
 
-        def submit(x):
+        def shards(x):
             width = len(x) // workers
-            return [
-                self.pools[workers].submit(cpu, x[i : i + width])
-                for i in range(0, len(x), width)
-            ]
+            return [submit(cpu, x[i : i + width]) for i in range(0, len(x), width)]
 
-        large_jobs = submit(large)
-        first = gpu(small) if policy == "overlap8" else collect(submit(small))
-        return first, collect(large_jobs)
+        with cpu_jobs(self.pools[workers]) as submit:
+            large_jobs = shards(large)
+            first = gpu(small) if policy == "overlap8" else collect(shards(small))
+            return first, collect(large_jobs)
 
 
 @contextmanager
