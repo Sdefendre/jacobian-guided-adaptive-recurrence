@@ -94,6 +94,8 @@ def validate(session, doc, generated):
                 batch=name,
                 load=b["load"],
                 choice=info["choice"],
+                eligible=info["eligible"],
+                broad=info["broad"],
                 device=device,
                 calls_ns={k: v["wall_ns"] for k, v in trials.items()},
                 selection=selection,
@@ -242,6 +244,35 @@ def diagnostics(rows):
     return result
 
 
+def prediction(rows, threshold):
+    """Offline diagnostic. Price the selected branch with its timed repeat."""
+
+    def choose(r):
+        return (
+            "fixed256" if r["eligible"] < 256 and r["broad"] >= threshold else "flex8"
+        )
+
+    repeat = {v: k for k, v in REPEATS.items()}
+    values = [
+        dict(twice_ns={**r["twice_ns"], "estimate": r["twice_ns"][repeat[choose(r)]]})
+        for r in rows
+    ]
+    changed = [r for r in rows if choose(r) != r["choice"]]
+    return dict(
+        agreement=sum(
+            r["twice_ns"][choose(r)] == r["twice_ns"][r["best"]] for r in rows
+        ),
+        changed=len(changed),
+        improved=sum(
+            r["twice_ns"][repeat[choose(r)]] < r["twice_ns"][repeat[r["choice"]]]
+            for r in changed
+        ),
+        comparisons={
+            rival: summarize(values, "estimate", rival) for rival in ("best", *BRANCHES)
+        },
+    )
+
+
 def summary(study):
     result = {}
     for name, group in (("main", MAIN), ("transfer", SHIFT)):
@@ -251,6 +282,10 @@ def summary(study):
         }
         combined = [r for rows in per_session.values() for r in rows]
         result[name] = {key: diagnostics(rows) for key, rows in per_session.items()}
+        for session, rows in per_session.items():
+            result[name][session]["exploratory"] = {
+                str(n): prediction(rows, n) for n in (1024, 768)
+            }
         # The pooled means are descriptive. Both sessions must pass separately.
         result[name]["combined"] = diagnostics(combined)
         for arm in CANDIDATES:
