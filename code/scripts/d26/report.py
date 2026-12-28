@@ -8,6 +8,8 @@ from math import isfinite
 from pathlib import Path
 from statistics import mean, median, stdev
 
+import numpy as np
+from scripts.d22.data import FAMILIES
 from scripts.d22.models import models, PINS
 from scripts.d23.data import targets
 from scripts.d25.design import LOAD_LIMIT
@@ -101,6 +103,13 @@ def audit():
     if tuple(s for s, _, _ in models()) != SEEDS:
         raise ValueError("Unexpected model sequence")
     _, panels, batches = rebuild()
+    rooms = FAMILIES.index("rooms")
+    for name in panels:
+        small = batches[name][0][0]
+        counts = np.count_nonzero(small, axis=(1, 2))
+        room_mask = np.arange(len(small)) % len(FAMILIES) == rooms
+        if not (np.all(counts[room_mask] == 809) and np.all(counts[~room_mask] <= 762)):
+            raise ValueError("Density no longer separates room layouts")
     sessions = {}
     last = hardware = None
     for session in (*ORDER, "mix"):
