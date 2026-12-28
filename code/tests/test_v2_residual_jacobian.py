@@ -8,7 +8,7 @@ try:
     import torch
     from jgar.lm import CausalRecurrentCore, JGARLMConfig, JGARLanguageModel, compute_lm_loss
     from jgar.maze import JGARGridMazeConfig, JGARGridMazeModel, compute_maze_loss, generate_maze_dataset
-    from jgar.model import RecurrentTransformerBlock
+    from jgar.model import JGARConfig, JGARTransformer, RecurrentTransformerBlock
     from jgar.probes import residual_jacobian_direct_fd, residual_jacobian_fd, residual_jacobian_jvp
 
     HAS_TORCH = True
@@ -90,6 +90,15 @@ class TestV2ResidualJacobian(unittest.TestCase):
                 losses = compute_maze_loss(out, masks, cfg)
                 losses["loss"].backward()
                 self.assertTrue(torch.isfinite(losses["loss"]).item())
+
+    def test_unknown_mode_is_rejected_instead_of_running_residual_only(self):
+        for name in ("jgar_v2_df", "all"):
+            with self.assertRaisesRegex(ValueError, "Unknown mode"):
+                JGARTransformer(JGARConfig(d_model=24, n_heads=4, d_ff=48, mode=name))
+            with self.assertRaisesRegex(ValueError, "Unknown mode"):
+                JGARGridMazeModel(JGARGridMazeConfig(grid_size=7, d_model=24, n_heads=4, d_ff=48, mode=name))
+        with self.assertRaisesRegex(ValueError, "Unknown controller_type"):
+            JGARTransformer(JGARConfig(d_model=24, n_heads=4, d_ff=48, controller_type="gate"))
 
     def test_direct_g_fd_eliminates_fp32_cancellation_floor(self):
         """Verify direct-G FD matches exact JVP to <1e-4 even when ||h||>>1 and kappa_G<0.01."""

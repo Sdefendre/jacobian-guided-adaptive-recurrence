@@ -192,7 +192,13 @@ try:
     import torch.nn.functional as F
     from torch import Tensor
 
-    from .model import ControllerMode, ControllerType, HaltingController, RecurrentTransformerBlock
+    from .model import (
+        ControllerMode,
+        ControllerType,
+        HaltingController,
+        RecurrentTransformerBlock,
+        check_controller,
+    )
     from .probes import (
         directional_contraction_jvp,
         finite_difference_jvp,
@@ -240,6 +246,7 @@ try:
 
         def __init__(self, cfg: JGARGridMazeConfig):
             super().__init__()
+            check_controller(cfg.mode, cfg.controller_type)
             self.cfg = cfg
             self.token_emb = nn.Embedding(4, cfg.d_model)
             self.row_emb = nn.Embedding(cfg.grid_size, cfg.d_model)
