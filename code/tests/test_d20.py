@@ -13,6 +13,7 @@ else:
     from jgar.probes import directional_contraction_jvp, residual_jacobian_jvp
     from scripts.d17.data import training
     from scripts.d20.engine import Engine, ARMS
+    from scripts.d20.evaluate import decision, totals
     from scripts.d20.fit import parents, rewards
 
 
@@ -142,3 +143,21 @@ class TransportTests(unittest.TestCase):
             self.engine(x, r)
         with self.assertRaises(ValueError):
             self.engine(x, r, arm="stay", weights=[1] * 4)
+
+    def test_distinguish_timing_from_unique_efficiency(self):
+        fit = {"arms": {"jgar": {"earliest": 4000}}}
+        a = {
+            arm: dict(earliest=864 if arm in ("jgar", "stay") else 0, seconds=1.0)
+            for arm in ARMS
+        }
+        self.assertEqual(
+            decision(fit, a), dict(transfer=True, timing=True, efficiency=False)
+        )
+        a["jgar"]["seconds"] = 0.89
+        self.assertTrue(decision(fit, a)["efficiency"])
+        a["residual_only"]["earliest"] = 778
+        self.assertFalse(decision(fit, a)["timing"])
+        a["jgar"]["earliest"] = 863
+        self.assertFalse(any(decision(fit, a).values()))
+        with self.assertRaises(ValueError):
+            totals({}, "main")
