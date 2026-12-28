@@ -117,6 +117,25 @@ def samples(args):
     return info, panels, challenge
 
 
+def delay_reproduced(panels):
+    """The original gate must solve every adjacent case exactly one tick late."""
+    reproduced = True
+    for name, scores in panels.items():
+        row = scores["jgar"]
+        n = EXPECTED[name]
+        # A late stop takes at least four ticks. If every stop is late,
+        # exactly 4n rounds is possible only when all stops are at tick 4.
+        all_four = row["late"] == n and row["rounds"] == 4 * n
+        expected = digest(np.full(n, 4, dtype="<i4"))
+        if (row.get("tick_digest") == expected) != all_four:
+            raise ValueError(
+                f"Original adjacent tick digest disagrees with scores for {name}"
+            )
+        if not all_four or row["exact"] != n:
+            reproduced = False
+    return reproduced
+
+
 def evaluate(args, old, engine):
     raw = args.fits.read_bytes()
     fits = verify(raw, window=args.window)
@@ -130,12 +149,12 @@ def evaluate(args, old, engine):
     results = []
     for i, (original, new, parent) in enumerate(zip(old, fits, parents(), strict=True)):
         r = dict(seed=new["seed"])
-        for name, models, grids, temp in [
-            ("original", original, panels, TEMP),
-            ("main", new, panels, TEMP),
-            ("original_adjacent", original, challenge, TEMP),
-            ("adjacent", new, challenge, TEMP),
-            ("warm", new, panels, 0.20),
+        for name, models, grids, temp, window in [
+            ("original", original, panels, TEMP, False),
+            ("main", new, panels, TEMP, args.window),
+            ("original_adjacent", original, challenge, TEMP, False),
+            ("adjacent", new, challenge, TEMP, args.window),
+            ("warm", new, panels, 0.20, args.window),
         ]:
             rows = {}
             for j, (k, data) in enumerate(grids.items()):
@@ -149,7 +168,7 @@ def evaluate(args, old, engine):
                         a,
                         temp,
                         (118201 if args.window else 115201) + 100 * i + j,
-                        window=args.window and not name.startswith("original"),
+                        window=window,
                     )
                     for a in ARMS[offset:] + ARMS[:offset]
                 }
@@ -157,15 +176,10 @@ def evaluate(args, old, engine):
             r[name + "_totals"] = totals(rows, "main")
         n = sum(EXPECTED.values())
         reliable = r["adjacent_totals"]["jgar"]["earliest"] == n
-        reproduced = all(
-            v["jgar"]["tick_digest"] == digest(np.full(EXPECTED[k], 4, dtype="<i4"))
-            and v["jgar"]["exact"] == EXPECTED[k]
-            for k, v in r["original_adjacent"].items()
-        )
         r["decision"] = {
             k: v and reliable for k, v in decision(new, r["main_totals"]).items()
         }
-        r["delay_reproduced"] = reproduced
+        r["delay_reproduced"] = delay_reproduced(r["original_adjacent"])
         results.append(r)
         print(
             r["seed"],

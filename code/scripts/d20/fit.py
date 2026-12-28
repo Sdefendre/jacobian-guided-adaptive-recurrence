@@ -54,7 +54,7 @@ def rewards(marks, y):
     ).double()
 
 
-def optimize(x, target, seed, batches):
+def optimize(x, target, seed, batches, *, deadline):
     gen = torch.Generator().manual_seed(seed)
     w = (torch.randn(5, generator=gen, dtype=torch.float64) * 0.02).requires_grad_()
     opt = torch.optim.Adam([w], lr=0.12)
@@ -71,7 +71,9 @@ def optimize(x, target, seed, batches):
         final = objective(z, target, torch.ones(len(z), dtype=z.dtype))
         first = (z > 0).long().argmax(1)
         ok = target[torch.arange(len(z)), first].bool() & (z > 0).any(1)
-        timely = ok & (target.argmax(1) == first)
+        # The first logit is for tick 2. Soft transport can cross the mask
+        # threshold later than the physical deadline, even for an exact path.
+        timely = ok & (first + 2 == deadline)
     return dict(
         weights=w.tolist(),
         loss=float(final),
@@ -86,6 +88,9 @@ def fit(engine, rows, parent, seed, *, window=False):
         rows[:, 0].reshape(-1, 11, 11), parent["route"], window=window
     )
     targets = rewards(marks, rows[:, 1])
+    # A shortest-path mask has d + 1 cells. Only use 2d + 1 for scoring.
+    cells = rows[:, 1].sum(axis=1, dtype=np.int64)
+    deadline = torch.from_numpy(2 * cells - 1)
     features = torch.from_numpy(trace)
     rng = torch.Generator().manual_seed(seed + 800)
     batches = torch.randint(len(rows), (600, 128), generator=rng)
@@ -126,7 +131,8 @@ def fit(engine, rows, parent, seed, *, window=False):
             2,
         )
         out["arms"][name] = dict(
-            **optimize(x, targets, seed, batches), seconds=time.perf_counter() - t
+            **optimize(x, targets, seed, batches, deadline=deadline),
+            seconds=time.perf_counter() - t,
         )
     return out
 

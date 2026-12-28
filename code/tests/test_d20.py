@@ -1,8 +1,13 @@
 """Check the sparse kernel against dense transport and the paper's autograd probes."""
 
+import hashlib
+import json
 import shutil
 import tempfile
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 try:
     import numpy as np
@@ -12,10 +17,11 @@ except ImportError:
 else:
     from jgar.probes import directional_contraction_jvp, residual_jacobian_jvp
     from scripts.d17.data import training
+    from scripts.d20 import adjacent, report
     from scripts.d20.engine import Engine, ARMS
     from scripts.d20.adjacent import intervention
-    from scripts.d20.evaluate import decision, totals, verify
-    from scripts.d20.fit import ROOT, parents, rewards
+    from scripts.d20.evaluate import EXPECTED, decision, totals, verify
+    from scripts.d20.fit import ROOT, fit, parents, rewards
     from scripts.d20.report import study, STUDIES
 
 
@@ -135,6 +141,27 @@ class TransportTests(unittest.TestCase):
             if name in ("residual_only", "random_probe", "stay"):
                 self.assertEqual(stats[:, 1].sum(), 0)
 
+    def test_training_counts_a_delayed_first_correct_mask_as_late(self):
+        # Both deadlines are tick 3. The eastward move transfers just 41%
+        # of the mass then, whereas the westward move clears the threshold.
+        x = np.zeros((2, 11, 11), dtype=np.uint8)
+        x[0, 2, 1:3] = [2, 3]
+        x[1, 2, 1:3] = [3, 2]
+        route = dict(
+            source=3,
+            write=[1, 2, 0],
+            scores=[[-2.0] * 3, [-0.03, -2.0, -2.0], [-2.0] * 3],
+            bearing=[0.0, 0.0, 0.6, 0.0],
+        )
+        rows = np.stack([x, x >= 2], axis=1).reshape(2, 2, -1)
+        run = fit(self.engine, rows, dict(route=route, seed=101901), 110201)
+        gate = run["arms"]["jgar"]
+        marks, ticks, _, _ = self.engine(x, route, arm="jgar", weights=gate["weights"])
+        np.testing.assert_array_equal(marks[x == 3], [4, 3])
+        np.testing.assert_array_equal(ticks, [4, 3])
+        self.assertEqual(gate["exact"], 2)
+        self.assertEqual(gate["earliest"], 1)
+
     def test_invalid_inputs_and_timeout(self):
         x = self.rows[:1, 0].reshape(-1, 11, 11).copy()
         r = self.routes[0]
@@ -201,6 +228,118 @@ class TransportTests(unittest.TestCase):
             self.assertEqual(len(verify(raw, window=window)), 8)
             with self.assertRaisesRegex(ValueError, "Gate feature mismatch"):
                 verify(raw, window=not window)
+
+    def test_follow_up_scores_the_original_and_window_gates_on_one_move(self):
+        # Keep the real frozen weights, scoring loop, and native transport.
+        # Only replace the panel generator with two one-move routes.
+        def pair(goal):
+            grid = np.zeros((1, 5, 5), dtype=np.uint8)
+            grid[0, 2, 1:4] = [1, 2, 1]
+            grid[0, 2, goal] = 3
+            return grid, grid >= 2, np.ones(1, dtype=np.int32)
+
+        args = SimpleNamespace(fits=ROOT / "window-fits.json", window=True)
+        original = verify((ROOT / "fits.json").read_bytes())
+        samples = {}, {"5_dfs": pair(1)}, {"5_dfs": pair(3)}
+        with (
+            patch.dict(EXPECTED, {"5_dfs": 1}, clear=True),
+            patch.object(adjacent, "samples", return_value=samples),
+        ):
+            result = adjacent.evaluate(args, original, self.engine)
+        for run in result["runs"]:
+            for mode, tick in (
+                ("original", 4),
+                ("original_adjacent", 4),
+                ("main", 3),
+                ("adjacent", 3),
+                ("warm", 3),
+            ):
+                with self.subTest(seed=run["seed"], mode=mode):
+                    scores = run[mode + "_totals"]["jgar"]
+                    self.assertEqual(scores["exact"], 1)
+                    self.assertEqual(scores["rounds"], tick)
+                    self.assertEqual(scores["earliest"], int(tick == 3))
+            self.assertTrue(run["delay_reproduced"])
+
+    def test_report_checks_both_baseline_references(self):
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch.object(report, "ROOT", Path(folder)),
+        ):
+            shutil.copy(ROOT / "fits.json", folder)
+            for source in ("fits", "transfer"):
+                with self.subTest(source=source):
+                    fits = json.loads((ROOT / "window-fits.json").read_bytes())
+                    record = json.loads((ROOT / "window-transfer.json").read_bytes())
+                    stale = fits if source == "fits" else record
+                    stale["original_sha256"] = "0" * 64
+                    raw = json.dumps(fits).encode()
+                    record["fits_sha256"] = hashlib.sha256(raw).hexdigest()
+                    (report.ROOT / "window-fits.json").write_bytes(raw)
+                    (report.ROOT / "window-transfer.json").write_text(
+                        json.dumps(record)
+                    )
+                    with self.assertRaises(ValueError):
+                        study("window-")
+
+    def test_report_requires_panel_metadata_and_consistent_delay_evidence(self):
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch.object(report, "ROOT", Path(folder)),
+        ):
+            for name in ("fits.json", "adjacent-fits.json"):
+                shutil.copy(ROOT / name, folder)
+            raw = (ROOT / "adjacent-transfer.json").read_bytes()
+            for defect in (
+                "missing",
+                "lengths",
+                "digest",
+                "adjacent_digest",
+                "flag",
+                "ticks",
+                "ticks_and_flag",
+            ):
+                with self.subTest(defect=defect):
+                    record = json.loads(raw)
+                    panel = record["panels"]["21_dfs"]
+                    run = record["runs"][0]
+                    if defect == "missing":
+                        del record["panels"]["21_dfs"]
+                    elif defect == "lengths":
+                        panel["lengths"].pop()
+                    elif defect == "flag":
+                        run["delay_reproduced"] = False
+                    elif defect in ("ticks", "ticks_and_flag"):
+                        run["original_adjacent"]["21_dfs"]["jgar"]["tick_digest"] = (
+                            "0" * 64
+                        )
+                        if defect == "ticks_and_flag":
+                            run["delay_reproduced"] = False
+                    else:
+                        del panel[defect]
+                    (report.ROOT / "adjacent-transfer.json").write_text(
+                        json.dumps(record)
+                    )
+                    with self.assertRaises(ValueError):
+                        study("adjacent-")
+
+    def test_report_keeps_a_genuine_failure_to_reproduce_visible(self):
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch.object(report, "ROOT", Path(folder)),
+        ):
+            for name in ("fits.json", "window-fits.json"):
+                shutil.copy(ROOT / name, folder)
+            record = json.loads((ROOT / "window-transfer.json").read_bytes())
+            run = record["runs"][0]
+            # An on-time baseline would invalidate the claimed one-tick delay.
+            run["original_adjacent"] = run["adjacent"]
+            run["original_adjacent_totals"] = run["adjacent_totals"]
+            run["delay_reproduced"] = False
+            (report.ROOT / "window-transfer.json").write_text(json.dumps(record))
+            with self.assertWarnsRegex(UserWarning, "did not reproduce"):
+                rows = study("window-")
+            self.assertEqual(rows[0]["original_adjacent"][0][:3], [864, 864, 864])
 
     def test_published_scores_and_decisions(self):
         first, added, window = (study(k) for k in STUDIES)

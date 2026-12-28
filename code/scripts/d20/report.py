@@ -3,13 +3,38 @@
 import argparse
 import hashlib
 import json
+import re
+import warnings
 from pathlib import Path
 
+from .adjacent import delay_reproduced
 from .engine import ARMS
-from .evaluate import decision, totals, verify
+from .evaluate import EXPECTED, decision, totals, verify
 from .fit import ROOT
 
 STUDIES = ("", "adjacent-", "window-")
+
+
+def validate_panels(panels, *, paired):
+    if not isinstance(panels, dict) or panels.keys() != EXPECTED.keys():
+        raise ValueError("Missing or unexpected panel metadata")
+    digests = ("digest", "adjacent_digest") if paired else ("digest",)
+    for name, size in EXPECTED.items():
+        panel = panels[name]
+        if not isinstance(panel, dict):
+            raise ValueError(f"Invalid metadata for {name}")
+        for field in digests:
+            value = panel.get(field)
+            if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
+                raise ValueError(f"Invalid {field} for {name}")
+        lengths = panel.get("lengths")
+        side = int(name.split("_")[0])
+        if (
+            not isinstance(lengths, list)
+            or len(lengths) != size
+            or any(type(d) is not int or not 1 <= d < (side - 2) ** 2 for d in lengths)
+        ):
+            raise ValueError(f"Invalid path lengths for {name}")
 
 
 def study(prefix):
@@ -18,6 +43,14 @@ def study(prefix):
     record = json.loads((ROOT / f"{prefix}transfer.json").read_text())
     if record["fits_sha256"] != hashlib.sha256(raw).hexdigest():
         raise ValueError("Wrong gates for this evaluation")
+    if prefix:
+        baseline = hashlib.sha256((ROOT / "fits.json").read_bytes()).hexdigest()
+        if any(
+            data.get("original_sha256") != baseline
+            for data in (json.loads(raw), record)
+        ):
+            raise ValueError("Follow-up uses a different original fit file")
+    validate_panels(record.get("panels"), paired=bool(prefix))
     rows = []
     for fit, r in zip(fits, record["runs"], strict=True):
         if r["seed"] != fit["seed"]:
@@ -44,6 +77,16 @@ def study(prefix):
             ]
         expected = decision(fit, r["main_totals"])
         if prefix:
+            reproduced = delay_reproduced(r["original_adjacent"])
+            if r.get("delay_reproduced") is not reproduced:
+                raise ValueError(
+                    "Saved delay flag disagrees with original adjacent scores"
+                )
+            if not reproduced:
+                warnings.warn(
+                    f"{prefix}seed {r['seed']} did not reproduce the original delay",
+                    stacklevel=2,
+                )
             check = r["adjacent_totals"]["jgar"]
             expected = {
                 k: v and check["earliest"] == check["n"] for k, v in expected.items()
