@@ -192,6 +192,40 @@ class TestZeroShotPyTorch(unittest.TestCase):
         ):
             self.assertEqual(tuple(traces[key].shape), (8, 4))
 
+    def test_track_a_resume_rejects_seeds_from_other_settings(self) -> None:
+        import contextlib
+        import io
+        import json
+        import tempfile
+        from pathlib import Path
+
+        from scripts.run_track_a_zeroshot import main
+
+        def run(path: Path, seeds: str, epochs: int, steps: int = 8) -> None:
+            with contextlib.redirect_stdout(io.StringIO()):
+                main(
+                    ["--benchmark", "maze", "--seeds", seeds, "--device", "cpu", "--train-size", "8", "--eval-size", "4"]
+                    + ["--maze-epochs", str(epochs), "--maze-max-steps", str(steps), "--maze-output-json", str(path)]
+                )
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "maze.json"
+            run(path, "1", epochs=1)
+            pilot = path.read_text()
+            with self.assertRaisesRegex(ValueError, "epochs: saved 1, requested 2"):
+                run(path, "1,2", epochs=2)
+            self.assertEqual(path.read_text(), pilot)
+            run(path, "1,2", epochs=1)
+            self.assertEqual([r["seed"] for r in json.loads(path.read_text())], [1, 2])
+
+            # Published rows carry no settings, but do record max_steps
+            from scripts.run_track_a_zeroshot import load_resumable
+
+            path.write_text(json.dumps([{"seed": 1, "max_steps": 8}]))
+            self.assertEqual(len(load_resumable(path, {"max_steps": 8, "epochs": 25})), 1)
+            with self.assertRaisesRegex(ValueError, "max_steps: saved 8, requested 6"):
+                load_resumable(path, {"max_steps": 6})
+
     def test_lm_anytime_and_causal_state_freeze_identity(self) -> None:
         from jgar.zeroshot import (
             collect_lm_step_traces,
