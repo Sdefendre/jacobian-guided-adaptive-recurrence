@@ -26,6 +26,7 @@ This directory provides a minimal, modular PyTorch reference implementation of *
   - The [D1.7 scripts](scripts/d17/) search for a cell-only solution to tied routes. See the [comparison and derivation](../experiments/d17/README.md).
   - The [D1.8 scripts](scripts/d18/) test [local search and gradient learning](../experiments/d18/README.md). The [structured neural follow-up](../experiments/d18/gradient-results.md) compares sampled and continuous symbol transitions on fresh mazes.
   - The [D1.9 scripts](scripts/d19/) train a local stopping rule from short answers. See the [timing tests and controls](../experiments/d19/README.md) and [side-by-side replay](../experiments/d19/replay.html).
+  - The [D2.0 scripts](scripts/d20/) test Jacobian-guided stopping on soft paths. See the [report](../experiments/d20/README.md) and [interactive comparison](../experiments/d20/results.html).
 - [`tests/`](./tests/) — Unit tests (`test_jgar.py`, `test_tier2_tier3.py`, `test_v2_residual_jacobian.py`, `test_zeroshot.py`) verifying task generators, BFS exactness, mathematical JVP and residual-$J_G$ identities, **strict LM causality under JVP/FD probes**, Track A zero-shot stopping, and end-to-end smoke tests across Tier 1, Tier 2, and Tier 3.
 
 ## Running a Tier 1 Experiment
