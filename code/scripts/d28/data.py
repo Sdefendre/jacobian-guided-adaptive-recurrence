@@ -20,12 +20,17 @@ def exclusions():
     verify(PREVIOUS / "islands.json", islands.generate(seen))
     if len(seen) != 64512:
         raise ValueError("D2.7 exclusions changed")
+    # Regenerate the interrupted layouts only to exclude them from both
+    # complete recordings. No measurement uses these inputs again.
+    info = generate("interrupted", seen)[0]
+    if len(info) != 43 or max(max(row["lengths"]) for row in info.values()) != 1448:
+        raise ValueError("Interrupted layout summary changed")
     return calibration, seen
 
 
 def generate(session, seen, cache=None):
-    i = SESSIONS.index(session)
-    base = 130000 + 1000 * i
+    i = ("interrupted", *SESSIONS).index(session)
+    base = (130000, 132000, 131000)[i]
     if len(seen) != 64512 + 24704 * i:
         raise ValueError("Missing earlier layout exclusions")
     panels, large, _ = shuffled(65, (32,) * 4, base, seen, cache)
