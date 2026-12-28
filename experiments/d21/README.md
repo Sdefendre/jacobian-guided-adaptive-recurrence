@@ -14,7 +14,9 @@ Square elementwise. **Mixed** uses b = 0.85, **full** uses 1, and **linear** use
 
 Use the same 32,000 short 11 × 11 training examples across all three updates, with distances 2–8. Six matched five-weight gates per update per split give 144 fits. Training uses only final masks. The [fits](fits.json) include every seed and failure. The fixed two-threshold stay rule is a separate hand-designed control. Its cost is measured. An ungated read at tick 2d + 1 isolates route correctness and never supplies a stopping rule with distance information.
 
-The eight paired fits share **one** new 864-maze test set, with 64 DFS, 64 Prim and 64 tied cases at each of sides 21 and 31, 128 per family at 101 and 32 at 201. The longest path was **7,121 moves**. We checked all layouts against the three previous panels under rotations and reflections, reconstructed each canonical path by descending distances and verified the stop-time digests. Adjacent-goal variants reuse the layouts. The 384 warmer cases reuse the two smaller sizes.
+The eight paired fits share **one** new 864-maze test set, with 64 DFS, 64 Prim and 64 tied cases at each of sides 21 and 31, 128 per family at 101 and 32 at 201. The longest path was **7,121 moves**. We checked all layouts against the three previous panels under rotations and reflections, reconstructed each canonical path by descending distances and verified the stop-time digests. The 384 warmer cases reuse the two smaller sizes.
+
+The adjacent-goal panel reuses those 864 layouts. **861 goals changed and 3 stayed the same.** Four original goals were already adjacent. Sampling from all open neighbors selected the original goal at zero-based indices 2 and 42 in `21_dfs` and 55 in `101_prim`. At index 42 the start had only one neighbor. We kept the frozen draws, giving 1,725 distinct inputs across both panels. Every mixed JVP fit stopped on time on all 861 changed cases as well as the three repeats.
 
 ## Three separate results
 

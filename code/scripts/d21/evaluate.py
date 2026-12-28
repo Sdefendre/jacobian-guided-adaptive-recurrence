@@ -26,6 +26,9 @@ PRIOR = [
 ]
 ORDINARY = sum(EXPECTED.values())
 GROUPS = ("main", "adjacent", "warm", "strip")
+# Zero-based indices in the frozen panel. Sampling includes the previous goal
+# when it is already a neighbor. Redrawing would change subsequent RNG draws.
+UNCHANGED_GOALS = {"21_dfs": [2, 42], "101_prim": [55]}
 
 
 def verify(raw):
@@ -80,6 +83,12 @@ def strip():
     return x, y, np.array([2049], np.int32)
 
 
+def adjacent_pairs(x, rng):
+    pairs = np.array([adjacent(g, rng) for g in x])
+    unchanged = np.flatnonzero((pairs[:, 0] == x).all(axis=(1, 2)))
+    return pairs, unchanged.tolist()
+
+
 def panels(prior, cache):
     seen = excluded(prior)
     info, normal, challenge, warm = {}, {}, {}, {}
@@ -87,7 +96,9 @@ def panels(prior, cache):
         side, kind = k.split("_")
         x, y, d = panel(121201 + j, seen, kind, n, int(side))
         rng = np.random.default_rng(122201 + j)
-        pairs = np.array([adjacent(g, rng) for g in x])
+        pairs, unchanged = adjacent_pairs(x, rng)
+        if unchanged != UNCHANGED_GOALS.get(k, []):
+            raise ValueError(f"Changed adjacent-goal overlap for {k}")
         info[k] = dict(
             digest=digest(np.stack([x, y], 1)),
             lengths=d.tolist(),
@@ -105,8 +116,23 @@ def panels(prior, cache):
     )
 
 
+def distances(d, shape):
+    """Validate before casting, then widen before computing 2*d + 1."""
+    n, rows, cols = shape
+    d = np.asarray(d)
+    if (
+        d.shape != (n,)
+        or not np.issubdtype(d.dtype, np.integer)
+        or (d < 1).any()
+        or (d >= (rows - 2) * (cols - 2)).any()
+    ):
+        raise ValueError("Invalid path distances")
+    return d.astype(np.int64, copy=False)
+
+
 def score(engine, grid, route, model, arm, temp, seed):
     x, y, d = grid
+    d = distances(d, x.shape)
     options = {}
     if arm == "deadline":
         options["deadlines"] = 2 * d + 1

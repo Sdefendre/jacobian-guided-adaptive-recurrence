@@ -15,7 +15,7 @@ from scripts.d20 import evaluate as linear
 from scripts.d20.engine import Engine as Native, TEMP as COOL
 from scripts.d20.fit import parents
 from .engine import TEMP, Engine
-from .evaluate import EXPECTED, panels, score, strip, verify
+from .evaluate import EXPECTED, distances, panels, score, strip, verify
 from .fit import PREVIOUS, ROOT
 
 NAMES = ("skip_jgar", "skip_stay", "square_stay", "native_linear", "native_cool")
@@ -32,12 +32,20 @@ def test_set(cache, panels_meta):
         data = groups["main"]
     for k, (x, y, d) in data.items():
         info = panels_meta[k]
+        side = int(k.split("_")[0])
+        shape = (EXPECTED[k], side, side)
+        d = distances(d, shape)
         if (
-            len(d) != EXPECTED[k]
+            x.shape != shape
+            or y.shape != shape
+            or x.dtype != np.uint8
+            or y.dtype != np.uint8
             or d.tolist() != info["lengths"]
             or digest(np.stack((x, y), 1)) != info["digest"]
         ):
             raise ValueError("Fresh panel changed")
+        # The native linear scorer also computes deadlines from this array.
+        data[k] = x, y, d
     return data
 
 
