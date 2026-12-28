@@ -1,6 +1,7 @@
 """Regenerate panels, verify the timing ledger and build a portable report."""
 
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 from statistics import mean, stdev
@@ -9,12 +10,12 @@ from scripts.d22.models import PINS, models
 from scripts.d23.data import targets
 from .calibrate import read_plan
 from .data import ROOT, CELLS, request
+from .direct import choice, rebuild, sequence
 from .evaluate import (
     CONDITIONS,
     PANELS,
     N_CALLS,
     positions,
-    regenerate,
     schedules,
     summary,
 )
@@ -95,22 +96,57 @@ def validate(doc, plan, sha, refs, seeds):
     return views
 
 
+def validate_direct(doc, raw, manifest, batch, seeds):
+    if (
+        doc["study_sha256"] != sha256(raw).hexdigest()
+        or doc["metadata"]["pins"] != PINS
+        or doc["panels"] != manifest
+    ):
+        raise ValueError("Unpaired exploratory record")
+    refs = {k: targets(request(batch, k)) for k in CELLS}
+    rows = []
+    for i, (seed, row) in enumerate(zip(seeds, doc["runs"], strict=True)):
+        blocks = row["blocks"]
+        rotations = dict(sequence(i))
+        if row["seed"] != seed or list(blocks) != list(rotations):
+            raise ValueError("Wrong exploratory fit or request order")
+        for k, order in rotations.items():
+            check_block(blocks[k], k, seed, order, refs[k], choice(*CELLS[k]))
+        total = summary(blocks, 0)
+        if total != row["totals"]:
+            raise ValueError("Changed exploratory cost or decision")
+        rows.append(
+            dict(seed=seed, total=total, cells={k: v["ms"] for k, v in blocks.items()})
+        )
+    return rows
+
+
 def audit():
     plan, sha = read_plan()
-    doc = json.loads((ROOT / "results.json").read_bytes())
-    manifest, data, _ = regenerate(plan)
-    if manifest != doc["panels"]:
-        raise ValueError("Held-out inputs changed")
+    raw = (ROOT / "results.json").read_bytes()
+    doc = json.loads(raw)
+    calibration, data, manifest, batch_c = rebuild(plan, doc)
     for cell, block in plan["blocks"].items():
-        check_block(block, cell, 110201, block["order"], block["refs"], None)
+        check_block(
+            block,
+            cell,
+            110201,
+            block["order"],
+            targets(request(calibration, cell)),
+            None,
+        )
     refs = {
         name: {cell: targets(request(batch, cell)) for cell in CELLS}
         for name, batch in data.items()
     }
-    views = validate(doc, plan, sha, refs, [s for s, _, _ in models()])
+    seeds = [s for s, _, _ in models()]
+    views = validate(doc, plan, sha, refs, seeds)
+    direct = json.loads((ROOT / "direct.json").read_bytes())
+    views["exploratory"] = {"C": validate_direct(direct, raw, manifest, batch_c, seeds)}
     return dict(
         conditions=views,
         table=plan["table"],
+        directTable={k: choice(*v) for k, v in CELLS.items()},
         cost=plan["cost_ns"] / 1e6,
         generation=plan["generation_ns"] / 1e6,
         calls=N_CALLS,
