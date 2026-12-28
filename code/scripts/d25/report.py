@@ -2,6 +2,7 @@
 
 import argparse
 from datetime import datetime
+from hashlib import sha256
 import json
 from math import isfinite
 from pathlib import Path
@@ -25,13 +26,30 @@ from .measure import check_trials
 from .run import source_hash
 
 
-def validate(name, doc, cases):
+# Only these two published files predate per-command timing.
+ARCHIVE = {
+    "D": "90136d49badb959f9885283ac63748cbf0dc285cd969f110f5ea4f3e515d5919",
+    "E": "7e7f438fdeae518639625cd4cc78119f3f6d6b0b86027577055ff345a8d6d17f",
+}
+ARCHIVE_SOURCE = "65b4896af8f22d8afde79d59aee77ff79f389baec708d0b9c2544fa91237d38d"
+
+
+def read_record(folder, name):
+    raw = (folder / f"{name}.json").read_bytes()
+    archived = sha256(raw).hexdigest() == ARCHIVE[name]
+    doc = json.loads(raw)
+    if not archived and doc["metadata"].get("format_version") != 2:
+        raise ValueError(f"Unknown or modified legacy record: {name}")
+    return doc, archived
+
+
+def validate(name, doc, cases, *, archived=False):
     """Regenerate targets from layouts and recompute all paired decisions."""
     panels, batch = cases
     meta = doc["metadata"]
     if (
         meta["session"] != name
-        or meta["source"] != source_hash()
+        or meta["source"] != (ARCHIVE_SOURCE if archived else source_hash())
         or meta["pins"] != PINS
         or doc["panels"] != panels
     ):
@@ -55,7 +73,7 @@ def validate(name, doc, cases):
         if not isfinite(b["load"]) or b["load"] < 0:
             raise ValueError("Invalid load")
         loads.append(b["load"])
-        result = check_trials(b["trials"], refs[n])
+        result = check_trials(b["trials"], refs[n], archived=archived)
         if b["result"] != result:
             raise ValueError("Wrong median, comparator or pass decision")
         records[n].append(dict(seed=seed, **result))
@@ -83,7 +101,7 @@ def validate(name, doc, cases):
     )
 
 
-def audit():
+def audit(folder=ROOT):
     if tuple(s for s, _, _ in models()) != SEEDS:
         raise ValueError("Unexpected model seeds")
     _, cases = rebuild()
@@ -91,16 +109,17 @@ def audit():
     hardware = None
     last = None
     for name in SETS:
-        doc = json.loads((ROOT / f"{name}.json").read_bytes())
+        doc, archived = read_record(folder, name)
         meta = doc["metadata"]
         config = tuple(
-            meta[k] for k in ("device", "cores", "os", "python", "numpy", "torch")
+            meta[k]
+            for k in ("device", "cores", "os", "python", "numpy", "torch", "source")
         )
         start = datetime.fromisoformat(meta["created"])
         if last is not None and (config != hardware or start <= last):
-            raise ValueError("Environment changed or sessions out of order")
+            raise ValueError("Environment or scorer changed, or sessions out of order")
         last, hardware = start, config
-        sessions[name] = validate(name, doc, cases[name])
+        sessions[name] = validate(name, doc, cases[name], archived=archived)
     groups = {
         n: [r for s in sessions.values() for r in s["records"][n]] for n in COUNTS
     }
@@ -138,11 +157,12 @@ def render(data):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--records", type=Path, default=ROOT)
     parser.add_argument("--out", type=Path, default=ROOT / "results.html")
     args = parser.parse_args()
     if args.out.exists():
         parser.error("Use a fresh report destination")
-    data = audit()
+    data = audit(args.records)
     print(
         "Lower load",
         data["qualified"],

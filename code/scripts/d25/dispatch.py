@@ -1,5 +1,8 @@
 """Eight-worker split of the small batch. Preserve every D2.4 engine."""
 
+from concurrent.futures import wait
+from math import isfinite
+
 import numpy as np
 
 from scripts.d23.dispatch import Answer, collect
@@ -33,22 +36,31 @@ def dispatch(router, policy, inputs, route, opts):
         marks, ticks, stats, _ = base.cpu(batch, route, **opts)
         return Answer(marks, ticks, stats)
 
-    def submit(batch):
-        width = len(batch) // 8
-        return [
-            base.pools[8].submit(cpu, batch[i : i + width])
-            for i in range(0, len(batch), width)
-        ]
+    jobs = []
 
-    large = submit(b)
-    small = submit(a[:cut])
-    marks, ticks, raw, seconds, _ = base.gpu[33](a[cut:], route, **opts)
-    if not seconds > 0:
-        raise ArithmeticError("Missing GPU time")
-    stats = np.stack([raw[k] for k in ("columns", "extra", "spread", "drift")], axis=1)
-    prefix = collect(small)
-    joined = (
-        np.concatenate(pair)
-        for pair in zip(prefix[:3], (marks, ticks, stats), strict=True)
-    )
-    return Answer(*joined, seconds), collect(large)
+    def submit(batch):
+        start = len(jobs)
+        width = len(batch) // 8
+        for i in range(0, len(batch), width):
+            jobs.append(base.pools[8].submit(cpu, batch[i : i + width]))
+        return jobs[start:]
+
+    try:
+        large = submit(b)
+        small = submit(a[:cut])
+        marks, ticks, raw, seconds, _ = base.gpu[33](a[cut:], route, **opts)
+        if not isfinite(seconds) or seconds <= 0:
+            raise ArithmeticError("Missing GPU time")
+        stats = np.stack(
+            [raw[k] for k in ("columns", "extra", "spread", "drift")], axis=1
+        )
+        prefix = collect(small)
+        joined = (
+            np.concatenate(pair)
+            for pair in zip(prefix[:3], (marks, ticks, stats), strict=True)
+        )
+        return Answer(*joined, seconds), collect(large)
+    except BaseException:
+        # Include partially submitted batches. Sibling errors must not mask the cause.
+        wait([job for job in jobs if not job.cancel()])
+        raise

@@ -132,6 +132,7 @@ def main():
     with runtime({}) as router:
         meta = environment(router)
         meta.update(
+            format_version=2,
             source=version,
             revision=commit,
             session=name,

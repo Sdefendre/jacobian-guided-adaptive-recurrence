@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import sys
 import tempfile
+from threading import Event
 import unittest
 from unittest.mock import patch
 
@@ -34,7 +35,7 @@ else:
     )
     from scripts.d25.dispatch import dispatch
     from scripts.d25.measure import measure, check_trials
-    from scripts.d25.report import audit, render
+    from scripts.d25.report import audit, read_record, render, validate
     from scripts.d25.run import settle
 
 
@@ -140,11 +141,128 @@ class ReplicationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 dispatch(router, "share8", (inputs[0][:37], inputs[1]), {}, opts)
 
-    def test_failure_checkpoint_preserves_previous_call(self):
+    def test_share8_drains_cpu_jobs_after_metal_or_submission_error(self):
+        inputs = tuple(np.ones((128, n, n), np.uint8) for n in (33, 65))
+        opts = dict(arm="stay", mix=1, temp=0.24)
+
+        for failure in ("metal", "submit"):
+            with (
+                self.subTest(failure=failure),
+                ThreadPoolExecutor(8) as pool,
+                ThreadPoolExecutor(1) as caller,
+            ):
+                started, release, cancelled = Event(), Event(), Event()
+                jobs = []
+
+                def cpu(*args, **kwargs):
+                    started.set()
+                    release.wait(10)
+                    raise RuntimeError("sibling error")
+
+                def reject(*args, **kwargs):
+                    self.assertTrue(started.wait(5))
+                    raise ArithmeticError(failure)
+
+                submit = pool.submit
+
+                def track(*args):
+                    if failure == "submit" and len(jobs) == 10:
+                        reject()
+                    job = submit(*args)
+                    jobs.append(job)
+                    job.add_done_callback(
+                        lambda f: cancelled.set() if f.cancelled() else None
+                    )
+                    return job
+
+                router = Router(Dispatcher(cpu, {33: reject}, {8: pool}), {})
+                with patch.object(pool, "submit", track):
+                    request = caller.submit(
+                        dispatch, router, "share8", inputs, {}, opts
+                    )
+                    try:
+                        self.assertTrue(cancelled.wait(5))
+                        self.assertEqual(len(jobs), 16 if failure == "metal" else 10)
+                        with self.assertRaises(TimeoutError):
+                            request.result(timeout=0.05)
+                    finally:
+                        release.set()
+                    with self.assertRaisesRegex(ArithmeticError, failure):
+                        request.result(timeout=5)
+                    self.assertTrue(all(job.done() for job in jobs))
+                self.assertEqual(pool.submit(int, "42").result(timeout=5), 42)
+
+    @staticmethod
+    def sample_call():
         x = np.ones((128, 5, 5), np.uint8)
         d = np.ones(128, np.int32)
         fit = (SEEDS[0], {}, {"square_stay": {}})
-        answer = Answer(x, 3 * d, np.zeros((128, 4)))
+        stats = np.zeros((128, 4))
+        stats[:, 0] = 8
+        return [(x, x, d)] * 2, fit, Answer(x, 3 * d, stats)
+
+    def test_records_and_checks_each_command(self):
+        batch, fit, answer = self.sample_call()
+
+        def solve(router, policy, xs, route, model):
+            small = policy in ("metal", "forward", "forward8", "sequential", "share8")
+            large = policy in ("metal", "reverse", "half", "half8")
+            # Rounding the sum instead of each command would give 305 ns.
+            return (
+                answer._replace(device=101.4e-9 * small),
+                answer._replace(device=203.4e-9 * large),
+            )
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("scripts.d25.measure.dispatch", solve),
+            patch(
+                "scripts.d25.measure.perf_counter_ns",
+                side_effect=range(0, 200000, 1000),
+            ),
+        ):
+            path = Path(tmp) / "block.json"
+            measure(None, batch, fit, next(schedule("D"))[2], path)
+            block = json.loads(path.read_bytes())
+        rows = block["trials"]
+        self.assertEqual(rows["metal"]["command_ns"], [[101, 203]] * 10)
+        self.assertEqual(rows["metal"]["device_ns"], [304] * 10)
+        self.assertEqual(rows["share8"]["command_ns"], [[101, 0]] * 10)
+        self.assertEqual(rows["half"]["command_ns"], [[0, 203]] * 10)
+        self.assertEqual(rows["cpu"]["command_ns"], [[0, 0]] * 10)
+        for policy, pair in (
+            ("metal", [304]),
+            ("metal", [304, 0]),
+            ("metal", [101, 204]),
+            ("metal", [101.0, 203]),
+            ("share8", [0, 101]),
+            ("cpu", [-1, 1]),
+        ):
+            row = rows[policy]
+            with (
+                self.subTest(policy=policy, pair=pair),
+                patch.dict(row, command_ns=[*row["command_ns"][:-1], pair]),
+                self.assertRaisesRegex(ValueError, "per-command"),
+            ):
+                check_trials(rows, block["refs"])
+        rows["metal"]["command_ns"].pop()
+        with self.assertRaisesRegex(ValueError, "Missing per-command"):
+            check_trials(rows, block["refs"])
+
+    def test_reject_fractional_work_even_with_integer_total(self):
+        batch, fit, answer = self.sample_call()
+        answer.stats[:2, 0] = (7.5, 8.5)
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("scripts.d25.measure.dispatch", return_value=(answer, answer)),
+        ):
+            path = Path(tmp) / "bad.json"
+            with self.assertRaisesRegex(ValueError, "per-maze"):
+                measure(None, batch, fit, [["cpu"]], path)
+            self.assertEqual(json.loads(path.read_bytes())["failure"]["stage"], "grade")
+
+    def test_failure_checkpoint_preserves_previous_call(self):
+        batch, fit, answer = self.sample_call()
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "partial.json"
             with (
@@ -154,25 +272,64 @@ class ReplicationTests(unittest.TestCase):
                 ),
                 self.assertRaises(ArithmeticError),
             ):
-                measure(None, [(x, x, d)] * 2, fit, [["cpu", "metal"]], path)
+                measure(None, batch, fit, [["cpu", "metal"]], path)
             doc = json.loads(path.read_bytes())
             self.assertEqual(doc["status"], "failed")
             self.assertEqual(len(doc["trials"]["cpu"]["wall_ns"]), 1)
+            self.assertEqual(doc["trials"]["cpu"]["command_ns"], [[0, 0]])
             self.assertEqual(doc["failure"]["policy"], "metal")
             self.assertGreater(doc["failure"]["wall_ns"], 0)
 
     def test_reject_inconsistent_timing_or_device(self):
         b = json.loads((ROOT / "D.json").read_bytes())["blocks"][0]
         rows = b["trials"]
-        self.assertEqual(check_trials(rows, b["refs"]), b["result"])
+        self.assertEqual(check_trials(rows, b["refs"], archived=True), b["result"])
+        with self.assertRaisesRegex(ValueError, "Missing per-command"):
+            check_trials(rows, b["refs"])
         row = rows["share8"]
-        row["sides"][0]["gpu_cases"] += 1
-        with self.assertRaises(ValueError):
-            check_trials(rows, b["refs"])
-        row["sides"][0]["gpu_cases"] -= 1
-        row["device_ns"][0] = 0
-        with self.assertRaises(ValueError):
-            check_trials(rows, b["refs"])
+        for ns in (0, 100 * row["wall_ns"][0], True, 1.5):
+            with (
+                self.subTest(ns=ns),
+                patch.dict(row, device_ns=[ns, *row["device_ns"][1:]]),
+                self.assertRaises(ValueError),
+            ):
+                check_trials(rows, b["refs"], archived=True)
+        side = row["sides"][0]
+        for changes in (
+            dict(gpu_cases=65),
+            dict(gpu_cases=64.0),
+            dict(gpu_columns=1),
+            dict(gpu_columns=side["gpu_columns"] + 0.5),
+            dict(columns=side["gpu_columns"] + 63),
+            dict(columns=side["columns"] + 0.5),
+            dict(metal=1),
+            dict(columns=rows["cpu"]["sides"][0]["columns"] + side["gpu_columns"]),
+            dict(
+                gpu_columns=rows["metal"]["sides"][0]["columns"],
+                columns=rows["metal"]["sides"][0]["columns"] + 64,
+            ),
+        ):
+            with (
+                self.subTest(changes=changes),
+                patch.dict(side, changes),
+                self.assertRaises(ValueError),
+            ):
+                check_trials(rows, b["refs"], archived=True)
+
+    def test_only_original_files_can_use_aggregate_timings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            path = folder / "D.json"
+            path.write_bytes((ROOT / "D.json").read_bytes() + b"\n")
+            with self.assertRaisesRegex(ValueError, "modified legacy"):
+                read_record(folder, "D")
+            doc = json.loads(path.read_bytes())
+            doc["metadata"]["format_version"] = 2
+            path.write_text(json.dumps(doc))
+            doc, archived = read_record(folder, "D")
+            self.assertFalse(archived)
+            with self.assertRaisesRegex(ValueError, "Mismatched"):
+                validate("D", doc, (doc["panels"], None))
 
     def test_audit_both_sessions(self):
         data = audit()

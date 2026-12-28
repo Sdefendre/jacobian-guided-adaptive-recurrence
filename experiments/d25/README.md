@@ -81,7 +81,8 @@ A useful next experiment would repeat the **same layouts in both sessions** alon
 - All **7,372,800** maze predictions in 8,000 timed requests matched the canonical masks and earliest ticks (2d + 1 for distance d). Counts include repetitions. Mean recurrent ticks per maze were 342.65 in D and 341.77 in E. The run had zero timeouts, zero additional probe columns and maximum recorded drift of 5.96 × 10⁻⁸.
 - We kept D2.2's full-squaring stay gate, temperature 0.24 and fits 110201–110208. No Jacobian probes ran. The [earlier ablations](../d22/README.md) address the Jacobian question. This experiment tests execution only.
 - The one-minute system load at block start ranged from 22.74 to 32.51 in D and 15.88 to 21.84 in E. The respective medians, **26.87 and 16.96**, met the predeclared ceiling of 32. The Mac was shared. All slow observations were retained.
-- We timed from dispatch through transfers, CPU/GPU completion, joins and return of ordered outputs. Grading, compilation, persistent pool and buffer creation, warmup and input generation were outside the timer. The ten-round schedule balanced position and adjacent strategy order. Each raw block includes every caller and device time, reference and output digests, stop counts, device work, load and paired decisions.
+- We timed from dispatch through transfers, CPU/GPU completion, joins and return of ordered outputs. Grading, compilation, persistent pool and buffer creation, warmup and input generation were outside the timer. The ten-round schedule balanced position and adjacent strategy order. Each raw block includes caller time and total GPU time per request, reference and output digests, stop counts, device work, load and paired decisions.
+- The published D and E files retain only the sum of the two command durations for the 800 Metal-only requests. The individual durations cannot be recovered. The audit accepts this older format only for the two original files, verified by SHA-256. It checks total GPU time against caller time and validates work counts against device assignments and full-batch controls in both formats.
 
 ## Reproduction
 
@@ -102,6 +103,9 @@ For new timings, use Apple Metal with clang++ and the macOS SDK. Run in separate
 ```sh
 python3 -m scripts.d25.run D --out "$out/D.json" --cache "$out/data-D"
 python3 -m scripts.d25.run E --out "$out/E.json" --cache "$out/data-E"
+python3 -m scripts.d25.report --records "$out" --out "$out/new-report.html"
 ```
 
-The cache contains newly generated NPZ panels and individual block records. Without `--cache` the scorer still saves the block records beside the output in a directory ending in `.blocks`. A rejected timed call preserves the partial block and its failure stage before raising.
+New recordings use format version 2. Each `command_ns` pair gives the side-33 and side-65 Metal durations in that order, with zero for a CPU-only side. Each duration is rounded separately to integer nanoseconds. Their sum must equal `device_ns` and cannot exceed `wall_ns`. Both sessions must use the same scorer.
+
+The cache contains newly generated NPZ panels and individual block records. Without `--cache` the scorer still saves the block records beside the output in a directory ending in `.blocks`. A rejected timed call preserves the partial block and its failure stage before raising. On failure, Share8 cancels its queued CPU shards and waits for its running shards before returning the original error.
