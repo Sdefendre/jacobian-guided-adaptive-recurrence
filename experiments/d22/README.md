@@ -61,6 +61,8 @@ The original decisions stay fixed. All comparisons below used the same frozen st
 2. [Packing](packed-protocol.md) lets four independent 33-side mazes or two 65-side mazes share a threadgroup. The [first attempt](overflow.json) failed on fit 110204 when the incoming list exceeded 256 cells. We preserved the three completed fits as invalid. Under the [recovery rule](recovery.md), the entire rejected batch reran on the single-owner GPU kernel. [All eight remeasured fits](packed.json) include both launches in latency. Nine timed batches needed recovery, all linear 0.24, for fits 110204 and 110208. Column counts cover the accepted computation. Full and cool never overflowed. This recovery reused observed cases.
 3. [Byte fields](small-protocol.md) pack twelve or five mazes per group with a 63-cell incoming list. [Set 3](small.json) was fresh and compared full and cool only. Neither kernel required recovery. Against the faster cool GPU measurement per fit, byte-field full cleared the 10% threshold only **2/8** times. The simpler packed version averaged less time.
 
+The set 3 runner now saves the faster cool kernel, its time and the byte-field decision under `best_cool` for every fit. These fields were derived from the original timings after review. Fits 110203 and 110208 beat their own cool implementation by 10% but missed the paired threshold. The [report generator](../../code/scripts/d22/report.py) verifies both comparisons.
+
 ### A lead for a follow-up experiment
 
 Splitting the recorded results by size reveals an effect the aggregate hides. These are paired **full + stay** measurements for the same packed implementation.

@@ -2648,7 +2648,12 @@
         }
       },
       "identical": true,
-      "fallbacks": []
+      "fallbacks": [],
+      "best_cool": {
+        "kernel": "packed",
+        "seconds": 0.02957004203926772,
+        "sharpening": true
+      }
     },
     {
       "seed": 110202,
@@ -3943,7 +3948,12 @@
         }
       },
       "identical": true,
-      "fallbacks": []
+      "fallbacks": [],
+      "best_cool": {
+        "kernel": "packed",
+        "seconds": 0.02011254196986556,
+        "sharpening": false
+      }
     },
     {
       "seed": 110203,
@@ -5238,7 +5248,12 @@
         }
       },
       "identical": true,
-      "fallbacks": []
+      "fallbacks": [],
+      "best_cool": {
+        "kernel": "packed",
+        "seconds": 0.02727716794470325,
+        "sharpening": false
+      }
     },
     {
       "seed": 110204,
@@ -6533,7 +6548,12 @@
         }
       },
       "identical": true,
-      "fallbacks": []
+      "fallbacks": [],
+      "best_cool": {
+        "kernel": "packed",
+        "seconds": 0.03591658402001485,
+        "sharpening": true
+      }
     },
     {
       "seed": 110205,
@@ -7828,7 +7848,12 @@
         }
       },
       "identical": true,
-      "fallbacks": []
+      "fallbacks": [],
+      "best_cool": {
+        "kernel": "packed",
+        "seconds": 0.024536166922189295,
+        "sharpening": false
+      }
     },
     {
       "seed": 110206,
@@ -9123,7 +9148,12 @@
         }
       },
       "identical": true,
-      "fallbacks": []
+      "fallbacks": [],
+      "best_cool": {
+        "kernel": "packed",
+        "seconds": 0.021310584037564695,
+        "sharpening": false
+      }
     },
     {
       "seed": 110207,
@@ -10418,7 +10448,12 @@
         }
       },
       "identical": true,
-      "fallbacks": []
+      "fallbacks": [],
+      "best_cool": {
+        "kernel": "packed",
+        "seconds": 0.020702707988675684,
+        "sharpening": false
+      }
     },
     {
       "seed": 110208,
@@ -11713,7 +11748,12 @@
         }
       },
       "identical": true,
-      "fallbacks": []
+      "fallbacks": [],
+      "best_cool": {
+        "kernel": "packed",
+        "seconds": 0.030118125025182962,
+        "sharpening": false
+      }
     }
   ],
   "seconds": 16.430197583977133

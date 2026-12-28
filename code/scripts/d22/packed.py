@@ -44,6 +44,19 @@ def identical(a, b):
     )
 
 
+def best_cool(run):
+    """Compare byte-field sharpening to the faster cool implementation per fit."""
+    summaries = {label: run[label]["totals"] for label in ("packed", "small")}
+    label = min(summaries, key=lambda k: summaries[k]["cool_stay"]["metal"]["seconds"])
+    baseline = summaries[label]["cool_stay"]
+    paired = dict(summaries["small"], cool_stay=baseline)
+    return dict(
+        kernel=label,
+        seconds=baseline["metal"]["seconds"],
+        sharpening=decisions(paired)["sharpening"],
+    )
+
+
 class Recover:
     """Reject the whole launch on overflow. Time it and the complete retry."""
 
@@ -153,6 +166,9 @@ def main():
                 run[labels[0]]["sizes"], run[labels[1]]["sizes"]
             )
             run["fallbacks"] = events.copy()
+            if args.small:
+                run["best_cool"] = best_cool(run)
+                print(seed, "byte fields vs faster cool", run["best_cool"], flush=True)
             runs.append(run)
             if args.cache:
                 save(args.cache / f"fit_{seed}.json", run)

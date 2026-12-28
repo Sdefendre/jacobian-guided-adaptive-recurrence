@@ -11,6 +11,7 @@ from scripts.d19.evaluate import metrics
 from .data import FAMILIES, SIZES, samples
 from .evaluate import BACKENDS, STAY, decisions, totals
 from .models import METHODS, ROOT, PINS, models
+from .packed import best_cool
 
 # Archive, panel index, variants in the file, methods in each variant.
 STUDIES = (
@@ -106,6 +107,8 @@ def audit():
             or any(tag != "transfer" and not r["identical"] for r in runs)
         ):
             raise ValueError(f"{tag} inputs or pairings changed")
+        if tag == "small" and any(r.get("best_cool") != best_cool(r) for r in runs):
+            raise ValueError("Incorrect paired cool comparison")
         for label in labels:
             data = [
                 check_scores(r[label] if label else r, batches, methods) for r in runs

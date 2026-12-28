@@ -21,7 +21,7 @@ else:
     from scripts.d22.evaluate import decisions
     from scripts.d22.metal import CapacityError, Metal
     from scripts.d22.models import METHODS, ROOT, models
-    from scripts.d22.packed import Recover
+    from scripts.d22.packed import Recover, best_cool
     from scripts.d22.report import check_scores, render
 
 
@@ -73,6 +73,20 @@ class TransferTests(unittest.TestCase):
         scores["square_stay"]["metal"]["earliest"] -= 1
         self.assertFalse(decisions(scores)["sharpening"])
         self.assertFalse(decisions(scores)["acceleration"])
+
+    def test_byte_fields_must_beat_the_faster_cool_time(self):
+        runs = json.loads((ROOT / "small.json").read_bytes())["runs"]
+        self.assertEqual(sum(r["small"]["decision"]["sharpening"] for r in runs), 4)
+        self.assertEqual(sum(best_cool(r)["sharpening"] for r in runs), 2)
+        for r in runs:
+            if r["seed"] in (110203, 110208):
+                self.assertTrue(r["small"]["decision"]["sharpening"])
+                self.assertFalse(best_cool(r)["sharpening"])
+        row = runs[0]
+        small = row["small"]["totals"]
+        small["cool_stay"]["metal"]["seconds"] = 0.001
+        self.assertEqual(best_cool(row)["kernel"], "small")
+        self.assertFalse(best_cool(row)["sharpening"])
 
     def test_reject_corrupt_record(self):
         row = json.loads((ROOT / "transfer.json").read_bytes())["runs"][0]
