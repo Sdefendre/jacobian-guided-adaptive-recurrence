@@ -31,6 +31,7 @@ This directory provides a minimal, modular PyTorch reference implementation of *
   - The [D2.2 scripts](scripts/d22/) test frozen routes on Apple Metal. See the [CPU and GPU measurements](../experiments/d22/README.md) and [offline maze explorer](../experiments/d22/results.html).
   - The [D2.3 scripts](scripts/d23/) time complete hybrid requests against serial and parallel CPU controls. See the [measurements and retest](../experiments/d23/README.md) and [offline timing explorer](../experiments/d23/results.html).
   - The [D2.4 scripts](scripts/d24/) measure whether adaptive CPU and Metal dispatch recovers calibration costs. See the [paired comparisons](../experiments/d24/README.md) and [interactive break-even calculator](../experiments/d24/results.html).
+  - The [D2.5 scripts](scripts/d25/) replicate the one-worker CPU and Metal split at five batch sizes. See the [two-session results](../experiments/d25/README.md) and [interactive timing comparison](../experiments/d25/results.html).
 - [`tests/`](./tests/) — Unit tests (`test_jgar.py`, `test_tier2_tier3.py`, `test_v2_residual_jacobian.py`, `test_zeroshot.py`) verifying task generators, BFS exactness, mathematical JVP and residual-$J_G$ identities, **strict LM causality under JVP/FD probes**, Track A zero-shot stopping, and end-to-end smoke tests across Tier 1, Tier 2, and Tier 3.
 
 ## Running a Tier 1 Experiment
