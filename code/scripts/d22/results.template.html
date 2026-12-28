@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JGAR D2.2 · Maze transfer on Apple M4 Pro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4ed;color:#153731;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1190px;margin:auto;padding:32px 4vw 48px}
+header,.line,.legend,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,.cap{font:600 12px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.09em}
+header{padding-bottom:16px;border-bottom:1px solid #9caf9f;color:#355950}
+h1,h2,p{margin:0}
+h1{font:500 clamp(36px,5.2vw,70px)/1.06 Georgia,serif;letter-spacing:-.045em;margin:26px 0 12px}
+h2{font:500 25px/1.2 Georgia,serif;letter-spacing:-.02em}
+.lead{font-size:17px;max-width:820px;color:#38554e}
+.grid,.filters,.sample{display:grid;gap:18px}
+.filters{grid-template-columns:1.4fr 1fr 1fr;margin:24px 0 16px}
+.grid{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);align-items:start}
+.sample{grid-template-columns:1fr 1fr;margin:15px 0;gap:10px}
+section,aside{padding:22px;border-radius:14px;min-width:0}
+section{background:white;border:1px solid #d8ded5}
+aside{background:#103b35;color:#faf9eb}
+label{font-weight:600;font-size:13px;min-width:0;display:block}
+select{display:block;font:400 15px system-ui,sans-serif;padding:9px;border-radius:7px;background:#fff;color:#153731;border:1px solid #afc2b7;width:100%;margin-top:5px}
+select:focus-visible,input:focus-visible{outline:3px solid #d9901a;outline-offset:2px}
+.legend{justify-content:flex-start;flex-wrap:wrap;font-size:13px;margin:12px 0}
+.legend span:before{display:inline-block;content:"";width:10px;height:10px;margin-right:6px;border-radius:2px;background:var(--color)}
+.note,footer{color:#4b675e;font-size:13px}
+aside .note{color:#d0e7dc}
+#headline{font-size:16px;margin:12px 0 10px}
+#score{color:#115e4f;background:#e1f2e8;padding:3px 9px;border-radius:6px;font-weight:600;font-size:13px}
+.row{padding:11px 0;border-top:1px solid #e0e4dc}
+.row .line{margin-bottom:4px}
+.line{flex-wrap:wrap;gap:4px 10px}
+.bar{font-size:13px;gap:7px;line-height:1.55}
+.track{flex:auto;background:#f3f4ef}
+.fill{height:8px;background:var(--color)}
+.value{min-width:118px;text-align:right;font:12px ui-monospace,monospace}
+small{font-size:12px}
+canvas{width:100%;display:block;image-rendering:pixelated;background:#082823;border-radius:6px}
+#caption{margin:12px 0 4px;font-size:16px}
+input{accent-color:#e0bc55}
+#foot{padding-top:12px;border-top:1px solid #d8ded5}
+footer{margin-top:18px;max-width:880px}
+@media(max-width:840px){.grid{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:18px}aside canvas{grid-area:1/2/3/3}}
+@media(max-width:620px){main{padding:18px 12px 32px}.filters{grid-template-columns:1fr 1fr;gap:10px}.filters label:first-child{grid-column:span 2}section,aside{display:block;padding:15px}header{font-size:10px}.lead{font-size:15px}.value{min-width:112px}select{padding:8px;font-size:14px}.bar{gap:4px}.legend{gap:9px}h2{font-size:23px}}
+</style>
+<main>
+<header><span>JGAR / D2.2</span><span>Apple M4 Pro · Metal</span></header>
+<h1>When does the GPU win?</h1>
+<p class="lead">Full sharpening solved 1,920 distinct mazes at the earliest valid tick in all eight fits. The packed GPU won on both 33 × 33 follow-up batches. The CPU won on the longer 65 × 65 batches.</p>
+<div class="filters">
+<label>Measurement<select id="study">
+<option>1 · Original test</option><option>1 · Local memory</option>
+<option>2 · Single owner</option><option>2 · Packed</option>
+<option>3 · Packed</option><option>3 · Byte fields</option>
+</select></label>
+<label>Timed batch<select id="batch"><option value="both">Both sizes</option><option value="33">33 × 33</option><option value="65">65 × 65</option></select></label>
+<label>Model fit<select id="fit"><option>All eight fits</option></select></label>
+</div>
+<div class="grid">
+<section>
+<div class="line"><h2>Time per batch</h2><span id="score"></span></div>
+<p id="headline" aria-live="polite"></p>
+<p id="method" class="note"></p>
+<div class="legend"><span style="--color:#118269">GPU caller</span><span style="--color:#dc742c">CPU</span><span>Milliseconds · shorter is faster</span></div>
+<div id="rows"></div>
+<p id="foot" class="note"></p>
+</section>
+<aside>
+<div>
+<h2>Follow the route</h2>
+<p class="note" id="example"></p>
+<div class="sample">
+<label>Layout<select id="kind"><option>Slalom</option><option>Islands</option><option>Rooms</option><option>Forks</option></select></label>
+<label>Example size<select id="side"><option value="65">65 × 65</option><option value="33">33 × 33</option></select></label>
+</div>
+</div>
+<canvas id="maze" role="img" aria-label="Longest reference path in selected panel"></canvas>
+<div>
+<div class="legend"><span style="--color:#7ce2d8">Start</span><span style="--color:#ffd05b">Path</span><span style="--color:#ff8370">Goal</span></div>
+<label><input id="path" type="checkbox" checked> Show verified path</label>
+<p id="caption"></p>
+<p class="note" id="detail"></p>
+</div>
+</aside>
+</div>
+<footer>Timing uses the median of three passes for each size, summed for both sizes. The aggregate shows mean ± sample SD across model fits. Timely counts are per fit. All methods returned exact masks. The residual and random gates stopped one tick late. The first measurement alone determines the original decisions. The size breakdown is exploratory and the batches also differ in count and path length.</footer>
+</main>
+<script>
+const data=/* RECORDS */;
+const el=id=>document.getElementById(id);
+const names={square_stay:"Full sharpening",cool_stay:"Linear · 0.08",linear_stay:"Linear · 0.24",skip_jgar:"Mixed · Jacobian",skip_stay:"Mixed · stay",skip_lookahead:"Mixed · lookahead",skip_residual:"Mixed · residual",skip_noise:"Mixed · Gaussian"};
+for(const seed of data.seeds)el("fit").add(new Option(String(seed)));
+const sum=a=>a.reduce((s,v)=>s+v,0);
+const mean=a=>sum(a)/a.length;
+const sd=a=>Math.sqrt(sum(a.map(v=>(v-mean(a))**2))/(a.length-1));
+const summary=a=>mean(a).toFixed(2)+(a.length===1?"":" ± "+sd(a).toFixed(2));
+const current=()=>data.studies[el("study").selectedIndex];
+function graph(){
+ const s=current(),f=el("fit").selectedIndex-1,which=el("batch").value;
+ const sides=which==="both"?[33,65]:[Number(which)];
+ const fits=f<0?s.fits:[s.fits[f]];
+ const methods=Object.keys(fits[0][33]);
+ const values=(m,key)=>fits.map(r=>sum(sides.map(n=>r[n][m][key])));
+ const ms=(m,key)=>mean(values(m,key));
+ const scale=Math.max(...methods.flatMap(m=>["cpu","gpu"].map(k=>ms(m,k))));
+ const primary="square_stay",gpu=values(primary,"gpu"),cpu=values(primary,"cpu");
+ const change=100*(mean(gpu)/mean(cpu)-1);
+ const cases=ms(primary,"cases");
+ el("score").textContent=cases+" mazes · set "+(s.panel+1);
+ el("headline").textContent="Full sharpening took "+Math.abs(change).toFixed(1)+"% "+(change>0?"more":"less")+" time on the GPU than on the CPU.";
+ const wins=gpu.filter((v,i)=>v<=0.9*cpu[i]).length;
+ el("method").textContent="GPU saved at least 10% in "+wins+" of "+fits.length+" paired "+(fits.length===1?"fit.":"fits.")+" "+(s.label==="transfer"&&sides.length===2?"Original comparison.":"Exploratory comparison.");
+ const rows=el("rows");
+ rows.replaceChildren();
+ for(const m of methods){
+  const row=document.createElement("div");
+  row.className="row";
+  const count=ms(m,"timely");
+  row.innerHTML='<div class="line"><strong>'+names[m]+'</strong><small>'+count+' / '+cases+' on time</small></div>';
+  for(const [key,color] of [["gpu","#118269"],["cpu","#dc742c"]]){
+   row.innerHTML+='<div class="bar"><small>'+key.toUpperCase()+'</small><div class="track"><div class="fill" style="--color:'+color+';width:'+(100*ms(m,key)/scale)+'%"></div></div><span class="value">'+summary(values(m,key))+'</span></div>';
+  }
+  row.innerHTML+='<div class="note">Device '+summary(values(m,"device"))+' ms · '+ms(m,"ticks").toLocaleString("en-US")+' ticks · '+ms(m,"probes").toLocaleString("en-US")+' probes</div>';
+  rows.appendChild(row);
+ }
+ const retries=f<0?sum(s.retries):s.retries[f];
+ el("foot").textContent="GPU caller time includes transfers, submission, waiting and output. Device time measures the GPU commands alone."+(retries?" Across both sizes, "+retries+" rejected warm linear launches and their retries are included.":"");
+}
+function route(){
+ const n=Number(el("side").value),s=current(),kind=el("kind").value.toLowerCase();
+ const a=data.examples[s.panel][n+"_"+kind],canvas=el("maze"),show=el("path").checked;
+ const colors=["#082823","#487367","#7ce2d8","#ff8370",show?"#ffd05b":"#487367"];
+ const k=12;canvas.width=canvas.height=k*n;
+ const c=canvas.getContext("2d");
+ for(let i=0;i<a.cells.length;i++){
+  c.fillStyle=colors[Number(a.cells[i])];
+  c.fillRect(k*(i%n),k*Math.floor(i/n),k,k);
+ }
+ for(const id of [2,3]){
+  const i=a.cells.indexOf(String(id));
+  c.beginPath();c.arc(k*(i%n+.5),k*(Math.floor(i/n)+.5),k*1.25,0,2*Math.PI);
+  c.fillStyle=colors[id];c.fill();c.strokeStyle="#082823";c.lineWidth=3;c.stroke();
+ }
+ el("example").textContent="Longest example in this panel · set "+(s.panel+1);
+ el("caption").textContent=a.distance+" moves · "+(2*a.distance+1)+" ticks";
+ el("detail").textContent="Maze "+a.number+" has "+a.ties+" steps with tied shortest moves. Full sharpening matched this reference path in all eight fits. Example controls change only this view.";
+ canvas.setAttribute("aria-label",n+" by "+n+" "+kind+" maze with "+a.distance+" moves, path "+(show?"visible":"hidden"));
+}
+el("study").onchange=()=>{graph();route()};
+el("batch").onchange=()=>{graph();if(el("batch").value!=="both")el("side").value=el("batch").value;route()};
+el("fit").onchange=graph;
+for(const key of ["kind","side","path"])el(key).onchange=route;
+graph();route();
+</script>
+</html>
