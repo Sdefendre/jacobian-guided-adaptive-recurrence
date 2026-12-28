@@ -164,7 +164,7 @@ const labels={cpu8:"CPU8",metal:"Metal",queue8:"Queue8",flex8:"Flex8",fixed256:"
 const sum=a=>a.reduce((s,x)=>s+x,0);
 const mean=a=>sum(a)/a.length;
 const fmt=a=>mean(a).toFixed(2)+(a.length>1?" ± "+Math.sqrt(sum(a.map(x=>(x-mean(a))**2))/(a.length-1)).toFixed(2):"");
-const signed=n=>(n>0?"+":"")+n.toFixed(Math.abs(n+10)<.05?2:1)+"%";
+const signed=n=>(n>0?"+":"")+n.toFixed(Math.abs(n)<.005?3:(Math.abs(n+10)<.05||Math.abs(n)<.05)?2:1)+"%";
 const ms=(r,k)=>r.twice_ns[k]/2e6;
 const best=r=>ms(r,r.best);
 const sessions=Object.values(data.sessions);
@@ -179,7 +179,10 @@ for(const arm of ["boost8","slope8"]){
  const checks=main.map(rows=>assess(rows,arm));
  el(arm==="boost8"?"boost":"slope").textContent=sum(checks.map(x=>x.ok))+" / "+main.flat().length;
 }
-el("load").textContent=["boost8","slope8"].map(a=>labels[a]+" met both criteria in "+main.filter(rows=>assess(rows,a).passed).length+" of two main sessions.").join(" ");
+const mainChecks=["boost8","slope8"].flatMap(k=>main.map(rows=>assess(rows,k)));
+el("load").textContent=mainChecks.every(v=>v.beats)&&mainChecks.every(v=>!v.passed)
+ ?"Both rules beat the two control means in both main sessions. Neither stayed within 10% on every comparison."
+ :["boost8","slope8"].map(a=>labels[a]+" passed "+main.filter(rows=>assess(rows,a).passed).length+" of 2 main sessions.").join(" ");
 for(const f of data.fits)for(const id of ["fit","drill"])el(id).add(new Option(String(f)));
 el("footer").textContent="Each pair fixes a batch, fitted model and session. The eight fits share layouts within each batch. Sessions used fresh mazes and had median loads of "+sessions.map(s=>s.load.toFixed(2)).join(" and ")+". The transfer mixtures are separate. The model used no Jacobian probes.";
 let active="S1792";
@@ -192,7 +195,7 @@ function refresh(){
  el("outcome").textContent=(verdict.beats?"Beat both control means. ":"Missed at least one control mean. ")+verdict.ok+" of "+group.length+" within the limit.";
  el("means").textContent=[k,"flex8","fixed256"].map(p=>labels[p]+" "+mean(group.map(r=>ms(r,p))).toFixed(2)+" ms").join(" · ");
  el("left").textContent=arm;
- el("guide").textContent=cohort==="main"?"S counts slalom mazes. Each step replaces forks with slaloms while keeping 64 islands and 64 rooms.":"These eight batches vary the mixture of maze families and test the rule on different compositions.";
+ el("guide").textContent=cohort==="main"?"S counts slalom mazes. Each step replaces forks with slaloms while keeping 64 islands and 64 rooms.":"The transfer batches change how many mazes qualify. Edge 255 and Edge 256 sit near the proposed quota.";
  const points=names.map(n=>{
   const full=group.filter(r=>r.batch===n).sort((a,b)=>a.seed-b.seed);
   const rows=full.filter(r=>fit==="all"||String(r.seed)===fit);
