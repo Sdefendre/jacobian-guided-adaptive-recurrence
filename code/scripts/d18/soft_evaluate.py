@@ -45,8 +45,16 @@ class Engine:
     def __init__(self, folder):
         library = Path(folder) / "soft_writer.so"
         subprocess.run(
-            ["c++", "-std=c++17", "-O3", "-shared", "-fPIC",
-             str(Path(__file__).with_name("soft_writer.cpp")), "-o", str(library)],
+            [
+                "c++",
+                "-std=c++17",
+                "-O3",
+                "-shared",
+                "-fPIC",
+                str(Path(__file__).with_name("soft_writer.cpp")),
+                "-o",
+                str(library),
+            ],
             check=True,
         )
         self.run = ct.CDLL(str(library)).predict
@@ -56,18 +64,29 @@ class Engine:
 
     def __call__(self, x, weights, mode):
         x = np.ascontiguousarray(x, dtype=np.uint8)
-        if (x.ndim != 3 or not 3 <= x.shape[1] == x.shape[2] <= 1024
-                or not 0 < len(x) <= 2**31 - 1 or (x > 3).any()
-                or x[:, [0, -1]].any() or x[:, :, [0, -1]].any()
-                or any(((x == k).sum((1, 2)) != 1).any() for k in (2, 3))):
+        if (
+            x.ndim != 3
+            or not 3 <= x.shape[1] == x.shape[2] <= 1024
+            or not 0 < len(x) <= 2**31 - 1
+            or (x > 3).any()
+            or x[:, [0, -1]].any()
+            or x[:, :, [0, -1]].any()
+            or any(((x == k).sum((1, 2)) != 1).any() for k in (2, 3))
+        ):
             raise ValueError("Require bordered grids with one start and one goal")
         f, w, b = readout(weights, mode)
         out = np.zeros_like(x)
         certified = np.zeros(len(x), dtype=np.uint8)
         if self.run(
-            x.ctypes.data, len(x), x.shape[1], f.ctypes.data, w.ctypes.data,
-            b.ctypes.data, ROUTE_TEMP if mode == "soft" else 0.0,
-            out.ctypes.data, certified.ctypes.data,
+            x.ctypes.data,
+            len(x),
+            x.shape[1],
+            f.ctypes.data,
+            w.ctypes.data,
+            b.ctypes.data,
+            ROUTE_TEMP if mode == "soft" else 0.0,
+            out.ctypes.data,
+            certified.ctypes.data,
         ):
             raise ValueError("Expected connected endpoints")
         return out, int(certified.sum())
@@ -82,13 +101,16 @@ def grade(engine, x, y, weights, mode):
         result["full_propagation"] = n - certified
     if x.shape[1] == 101:
         result["valid"] = result["exact"] + sum(
-            int(valid(x[i], out[i], int(y[i].sum()) - 1)) for i in np.flatnonzero(~correct)
+            int(valid(x[i], out[i], int(y[i].sum()) - 1))
+            for i in np.flatnonzero(~correct)
         )
     elif x.shape[1] != 11:
         lengths = y.sum((1, 2)) - 1
         for cutoff in (8, 16):
             keep = lengths > cutoff
-            result[f"gt{cutoff}"] = dict(exact=int(correct[keep].sum()), n=int(keep.sum()))
+            result[f"gt{cutoff}"] = dict(
+                exact=int(correct[keep].sum()), n=int(keep.sum())
+            )
     return result
 
 
@@ -114,8 +136,12 @@ def generate(cache):
         rows = np.stack([x, y], 1)
         if cache:
             np.save(cache / name, rows)
-        yield name, x, y, dict(seed=seed, sha256=digest(rows), n=len(x),
-                               max_moves=int(d.max()))
+        yield (
+            name,
+            x,
+            y,
+            dict(seed=seed, sha256=digest(rows), n=len(x), max_moves=int(d.max())),
+        )
 
 
 def evaluate(engine, raw, train_cache, panel_cache):
@@ -129,14 +155,19 @@ def evaluate(engine, raw, train_cache, panel_cache):
     results = []
     for i, (seed, rows) in enumerate(data):
         x, y = rows.reshape(4000, 2, 11, 11).transpose(1, 0, 2, 3)
-        for run in runs[2*i:2*i+2]:
+        for run in runs[2 * i : 2 * i + 2]:
             if seed != run["seed"] or digest(rows) != run["sha256"]:
                 raise ValueError("Training array mismatch")
             record = dict(seed=seed, arm=run["arm"])
             for mode in MODES:
                 train = grade(engine, x, y, run["weights"], mode)
                 record[mode] = dict(train=train, panels={})
-            print(seed, run["arm"], *(record[m]["train"]["exact"] for m in MODES), flush=True)
+            print(
+                seed,
+                run["arm"],
+                *(record[m]["train"]["exact"] for m in MODES),
+                flush=True,
+            )
             results.append(record)
     metadata = {}
     for name, x, y, summary in generate(panel_cache):
@@ -146,12 +177,16 @@ def evaluate(engine, raw, train_cache, panel_cache):
                 r[mode]["panels"][name] = grade(engine, x, y, run["weights"], mode)
             if x.shape[1] == 101:
                 for mode in CONTROLS:
-                    r.setdefault(mode, {})[name] = grade(engine, x, y, run["weights"], mode)
+                    r.setdefault(mode, {})[name] = grade(
+                        engine, x, y, run["weights"], mode
+                    )
         print(name, *(r["soft"]["panels"][name]["exact"] for r in results), flush=True)
     for r in results:
         for mode in MODES:
             r[mode]["passed"] = passed(r[mode]["train"], r[mode]["panels"])
-    return dict(fits_sha256=hashlib.sha256(raw).hexdigest(), panels=metadata, runs=results)
+    return dict(
+        fits_sha256=hashlib.sha256(raw).hexdigest(), panels=metadata, runs=results
+    )
 
 
 def main():
@@ -168,7 +203,9 @@ def main():
     args.out.parent.mkdir(parents=True, exist_ok=True)
     start = time.perf_counter()
     with tempfile.TemporaryDirectory() as tmp:
-        result = evaluate(Engine(tmp), args.fits.read_bytes(), args.train_cache, args.panel_cache)
+        result = evaluate(
+            Engine(tmp), args.fits.read_bytes(), args.train_cache, args.panel_cache
+        )
     result["seconds"] = round(time.perf_counter() - start, 4)
     with args.out.open("x") as f:
         json.dump(result, f, indent=2, allow_nan=False)

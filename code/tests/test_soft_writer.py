@@ -77,20 +77,57 @@ class SoftWriterTests(unittest.TestCase):
                     masks, certified = engine(x.reshape(-1, 11, 11), weights, mode)
                     if mode == "soft":
                         counts.append(certified)
-                    expected = model(torch.from_numpy(x), steps=121, hard=mode == "hard")
-                    np.testing.assert_array_equal(masks.reshape(x.shape), expected.numpy() > 0.5)
+                    expected = model(
+                        torch.from_numpy(x), steps=121, hard=mode == "hard"
+                    )
+                    np.testing.assert_array_equal(
+                        masks.reshape(x.shape), expected.numpy() > 0.5
+                    )
             self.assertLess(counts[0], len(x))
             self.assertGreater(counts[1], 0)
             with self.assertRaises(ValueError):
                 engine(np.ones((1, 5, 5)), weights, "soft")
+
+    def test_frozen_readouts_on_corridor_and_open_grid(self):
+        import json
+        import shutil
+        import tempfile
+        from scripts.d18.soft_evaluate import Engine, ROOT
+
+        if not shutil.which("c++"):
+            self.skipTest("C++17 required")
+        # A 4,998-move corridor and a dense grid where many shortest paths tie.
+        x = np.zeros((2, 101, 101), dtype=np.uint8)
+        x[0, 1:100:2, 1:100] = 1
+        x[0, 2:100:4, 99] = 1
+        x[0, 4:100:4, 1] = 1
+        x[1, 1:100, 1:100] = 1
+        x[:, 1, 1] = 2
+        x[0, 99, 1] = x[1, 99, 99] = 3
+        expected = np.zeros_like(x)
+        expected[0] = x[0] != 0
+        self.assertEqual(expected[0].sum(), 4999)
+        # South precedes east in the reference BFS.
+        expected[1, 1:100, 1] = expected[1, 99, 1:100] = 1
+        fits = json.loads((ROOT / "fits.json").read_bytes())["runs"]
+        with tempfile.TemporaryDirectory() as tmp:
+            engine = Engine(tmp)
+            for fit in fits:
+                if fit["arm"] == "noisy":
+                    for mode in ("soft", "hard"):
+                        masks, _ = engine(x, fit["weights"], mode)
+                        np.testing.assert_array_equal(masks, expected)
 
     def test_decision_requires_both_cutoffs_on_each_panel(self):
         from scripts.d18.soft_evaluate import KINDS, passed
 
         train = dict(exact=4000, n=4000)
         panels = {
-            f"{s}_{k}": dict(n=128, exact=128, gt8=dict(n=50, exact=49), gt16=dict(n=30, exact=29))
-            for s in (21, 31, 101) for k in KINDS
+            f"{s}_{k}": dict(
+                n=128, exact=128, gt8=dict(n=50, exact=49), gt16=dict(n=30, exact=29)
+            )
+            for s in (21, 31, 101)
+            for k in KINDS
         }
         self.assertTrue(passed(train, panels))
         self.assertFalse(passed(dict(exact=3999, n=4000), panels))
@@ -98,3 +135,21 @@ class SoftWriterTests(unittest.TestCase):
         self.assertFalse(passed(train, panels))
         panels["31_tied"]["gt16"] = dict(n=0, exact=0)
         self.assertFalse(passed(train, panels))
+
+
+class CertificateTests(unittest.TestCase):
+    def test_frozen_weights_and_interventions(self):
+        import copy
+        import json
+        from scripts.d18.soft_certificate import ROOT, certify
+
+        fits = json.loads((ROOT / "fits.json").read_bytes())["runs"]
+        selected = [r for r in fits if r["arm"] == "noisy"]
+        self.assertEqual([r["seed"] for r in selected], list(range(97201, 97209)))
+        for run in selected:
+            w = copy.deepcopy(run["weights"])
+            self.assertTrue(certify(w))
+            self.assertFalse(certify(dict(w, compass=w["compass"][::-1])))
+            self.assertFalse(certify(dict(w, pairs=[[0] * 3] * 3)))
+            w["writer"][0] = [1, 1, 1]
+            self.assertFalse(certify(w))
