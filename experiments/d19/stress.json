@@ -1,0 +1,1802 @@
+{
+  "fits_sha256": "0efe9ca62a23dc4a835579b2f388b5d9e990c1ffa4d1702f65f3b58fe066dc5b",
+  "cases": {
+    "end_to_end": {
+      "side": 1001,
+      "distance": 499998,
+      "digest": "fc6c18a28cd2b78b74307447a5a38d538e8e0b9e922e6552b408c10ddee6070f",
+      "runs": [
+        {
+          "seed": 101901,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.00918687495868653
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 999999,
+            "seconds": 0.008529749989975244
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.008437125012278557
+          }
+        },
+        {
+          "seed": 101901,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.0070371669717133045
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 999999,
+            "seconds": 0.005962833994999528
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.007376916008070111
+          }
+        },
+        {
+          "seed": 101902,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.006618125014938414
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 999999,
+            "seconds": 0.005296999996062368
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.00599824998062104
+          }
+        },
+        {
+          "seed": 101902,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.0060869999579153955
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 999999,
+            "seconds": 0.004921291954815388
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.005698541004676372
+          }
+        },
+        {
+          "seed": 101903,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.00588295899797231
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 999999,
+            "seconds": 0.00487970799440518
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.005643124983180314
+          }
+        },
+        {
+          "seed": 101903,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.0058623330551199615
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 999999,
+            "seconds": 0.004893166013062
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.005608083039987832
+          }
+        },
+        {
+          "seed": 101904,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.005864166014362127
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 999999,
+            "seconds": 0.004807082994375378
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.006060165993403643
+          }
+        },
+        {
+          "seed": 101904,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.0058977080043405294
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 999999,
+            "seconds": 0.005010667024180293
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.005578666983637959
+          }
+        },
+        {
+          "seed": 101905,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.005805291992146522
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 999999,
+            "seconds": 0.004969416011590511
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.006023792026098818
+          }
+        },
+        {
+          "seed": 101905,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.0059795419801957905
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 999999,
+            "seconds": 0.0049302090192213655
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.005815332988277078
+          }
+        },
+        {
+          "seed": 101906,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.00603904202580452
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 999999,
+            "seconds": 0.004897833976428956
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.006338499952107668
+          }
+        },
+        {
+          "seed": 101906,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.0061597920139320195
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 999999,
+            "seconds": 0.004878874984569848
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.006080040999222547
+          }
+        },
+        {
+          "seed": 101907,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.005893832945730537
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 999999,
+            "seconds": 0.005107667006086558
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.00603208300890401
+          }
+        },
+        {
+          "seed": 101907,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.005695208034012467
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 999999,
+            "seconds": 0.005295915994793177
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.005822542007081211
+          }
+        },
+        {
+          "seed": 101908,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.0058361669653095305
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 999999,
+            "seconds": 0.005063749966211617
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.005882582976482809
+          }
+        },
+        {
+          "seed": 101908,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.006172207999043167
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 999999,
+            "seconds": 0.005033624998759478
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 999997,
+            "seconds": 0.005683958006557077
+          }
+        }
+      ]
+    },
+    "adjacent": {
+      "side": 1001,
+      "distance": 1,
+      "digest": "a51558c6e25f07e8048114544702f88410b5651471c183449910f12b7c0648b5",
+      "runs": [
+        {
+          "seed": 101901,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0006413750234059989
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 500001,
+            "seconds": 0.0016548330313526094
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0005997080006636679
+          }
+        },
+        {
+          "seed": 101901,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0005934999790042639
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 500001,
+            "seconds": 0.0016560829826630652
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0005894160130992532
+          }
+        },
+        {
+          "seed": 101902,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0005921660340391099
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 500001,
+            "seconds": 0.0016512919683009386
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0005979160196147859
+          }
+        },
+        {
+          "seed": 101902,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0005843330291099846
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 500001,
+            "seconds": 0.001596582995261997
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0005940829869359732
+          }
+        },
+        {
+          "seed": 101903,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0006007079500705004
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 500001,
+            "seconds": 0.001596209011040628
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0006465829792432487
+          }
+        },
+        {
+          "seed": 101903,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0006126249791122973
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 500001,
+            "seconds": 0.00160920899361372
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0005904590361751616
+          }
+        },
+        {
+          "seed": 101904,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.000599374994635582
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 500001,
+            "seconds": 0.0015742090181447566
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.00060991698410362
+          }
+        },
+        {
+          "seed": 101904,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0006343749701045454
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 500001,
+            "seconds": 0.0015966249629855156
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0006288749864324927
+          }
+        },
+        {
+          "seed": 101905,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0006329999887384474
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 500001,
+            "seconds": 0.0018326669814996421
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0006331659969873726
+          }
+        },
+        {
+          "seed": 101905,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0005873329937458038
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 500001,
+            "seconds": 0.001635249995160848
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0006156659801490605
+          }
+        },
+        {
+          "seed": 101906,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0005897090304642916
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 500001,
+            "seconds": 0.0016212500049732625
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0005849580047652125
+          }
+        },
+        {
+          "seed": 101906,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0005843750550411642
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 500001,
+            "seconds": 0.001633166044484824
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0005847500287927687
+          }
+        },
+        {
+          "seed": 101907,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0006388339679688215
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 500001,
+            "seconds": 0.0016581250238232315
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0006055420381017029
+          }
+        },
+        {
+          "seed": 101907,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0005902500124648213
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 500001,
+            "seconds": 0.0015951250097714365
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.000587416987400502
+          }
+        },
+        {
+          "seed": 101908,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.00058712501777336
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 500001,
+            "seconds": 0.0016164580010809004
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.00063774996669963
+          }
+        },
+        {
+          "seed": 101908,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0006645419634878635
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 500001,
+            "seconds": 0.001672708021942526
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3,
+            "seconds": 0.0006810419727116823
+          }
+        }
+      ]
+    },
+    "open": {
+      "side": 1001,
+      "distance": 1996,
+      "digest": "8b8d396e76b8e8538b0adfb10f0120eab85610248f462ff755fe84ac6626ac69",
+      "runs": [
+        {
+          "seed": 101901,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.003546416002791375
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 3995,
+            "seconds": 0.0028372079832479358
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0033909579506143928
+          }
+        },
+        {
+          "seed": 101901,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0033253750298172235
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 3995,
+            "seconds": 0.003015875001437962
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0029904169496148825
+          }
+        },
+        {
+          "seed": 101902,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0032790829427540302
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 3995,
+            "seconds": 0.0030187919619493186
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.003722792025655508
+          }
+        },
+        {
+          "seed": 101902,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0036716669565066695
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 3995,
+            "seconds": 0.003343333024531603
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.00360287498915568
+          }
+        },
+        {
+          "seed": 101903,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.003019083000253886
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 3995,
+            "seconds": 0.003715583006851375
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0029200410353951156
+          }
+        },
+        {
+          "seed": 101903,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0028707499732263386
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 3995,
+            "seconds": 0.0035933330073021352
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0027680000057443976
+          }
+        },
+        {
+          "seed": 101904,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0031652500038035214
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 3995,
+            "seconds": 0.002894875011406839
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.00273554096929729
+          }
+        },
+        {
+          "seed": 101904,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0035189579939469695
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 3995,
+            "seconds": 0.0027459170087240636
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0027282079681754112
+          }
+        },
+        {
+          "seed": 101905,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0030764580005779862
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 3995,
+            "seconds": 0.0027934170211665332
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0031539580086246133
+          }
+        },
+        {
+          "seed": 101905,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.003201834042556584
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 3995,
+            "seconds": 0.0026607500039972365
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.003619665978476405
+          }
+        },
+        {
+          "seed": 101906,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0030358749791048467
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 3995,
+            "seconds": 0.002935166994575411
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0031544999801553786
+          }
+        },
+        {
+          "seed": 101906,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0025835420237854123
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 3995,
+            "seconds": 0.003117582993581891
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0036946250475011766
+          }
+        },
+        {
+          "seed": 101907,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.003532875038217753
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 3995,
+            "seconds": 0.0035292499815113842
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.003458874998614192
+          }
+        },
+        {
+          "seed": 101907,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0036157089634798467
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 3995,
+            "seconds": 0.0028994579915888608
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.002458499977365136
+          }
+        },
+        {
+          "seed": 101908,
+          "arm": "frozen",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.002629166003316641
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 3995,
+            "seconds": 0.0029830000130459666
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0032405839883722365
+          }
+        },
+        {
+          "seed": 101908,
+          "arm": "refit",
+          "local": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0028449580422602594
+          },
+          "d18": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 0,
+            "early": 0,
+            "late": 1,
+            "timeouts": 0,
+            "rounds": 3995,
+            "seconds": 0.0026918340008705854
+          },
+          "stay": {
+            "n": 1,
+            "mask": 1,
+            "exact": 1,
+            "earliest": 1,
+            "early": 0,
+            "late": 0,
+            "timeouts": 0,
+            "rounds": 3993,
+            "seconds": 0.0037831669906154275
+          }
+        }
+      ]
+    }
+  }
+}

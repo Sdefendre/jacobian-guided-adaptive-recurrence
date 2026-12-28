@@ -1,5 +1,7 @@
 """Independent synchronous simulation, training likelihood and stop semantics."""
 
+import hashlib
+import json
 import math
 import shutil
 import tempfile
@@ -11,10 +13,19 @@ try:
 except ImportError:
     torch = None
 else:
+    from jgar.maze import _bfs_shortest_path
     from scripts.d17.data import training
     from scripts.d19.engine import Engine
-    from scripts.d19.evaluate import EXPECTED, decision, metrics
-    from scripts.d19.gate import local, objective, histories, clock_stop
+    from scripts.d19.evaluate import (
+        EXPECTED,
+        ROOT,
+        certificate,
+        decision,
+        metrics,
+        verify,
+    )
+    from scripts.d19.gate import local, objective, histories, clock_stop, table
+    from scripts.d19.stress import cases
 
 
 def reference(x, r):
@@ -111,6 +122,31 @@ class StepTests(unittest.TestCase):
             scores=[[0, -3, 3], [3, 0, -3], [-3, 3, 0]],
             bearing=[0] * 4,
         )
+
+    def test_frozen_gates_and_scale_fixtures(self):
+        raw = (ROOT / "fits.json").read_bytes()
+        fits = verify(raw)
+        for name in ("transfer", "stress"):
+            record = json.loads((ROOT / f"{name}.json").read_text())
+            self.assertEqual(record["fits_sha256"], hashlib.sha256(raw).hexdigest())
+        for fit in fits:
+            cert = certificate(fit)
+            self.assertEqual(cert["strict"], 11)
+            self.assertEqual(cert["route"]["strict"], 210)
+        for n in (5, 7, 11, 31):
+            for k, x, y in cases(n):
+                start, goal = (tuple(np.argwhere(x == v)[0]) for v in (2, 3))
+                path = _bfs_shortest_path(x.tolist(), start, goal)
+                ref = np.zeros_like(x)
+                for cell in path:
+                    ref[cell] = 1
+                np.testing.assert_array_equal(y, ref)
+                for fit in fits:
+                    pred, t = self.engine(
+                        x[None], fit["route"], gate=table(fit["local"]["weights"])
+                    )
+                    np.testing.assert_array_equal(pred[0], ref)
+                    self.assertEqual(t[0], 2 * len(path) - 1)
 
     def test_old_grid_only(self):
         x = training(77131, set(), 4)[:, 0].reshape(-1, 11, 11).copy()
