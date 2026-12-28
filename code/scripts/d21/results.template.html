@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JGAR · D2.1 · Nonlinear maze paths</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f4f3ed;color:#162f2d;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:0}
+main{max-width:940px;margin:0 auto;padding:42px 24px}
+header,.tag{font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:700;color:#136756}
+h1,h2,p{margin:0}
+h1{font-size:clamp(29px,4.6vw,44px);letter-spacing:-.046em;line-height:1.12;margin:10px 0}
+h2{font-size:22px;line-height:1.22;letter-spacing:-.025em}
+p{color:#52635e;margin-top:8px;max-width:750px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:24px;margin:26px 0;background:#123d36;color:#fff;border-radius:16px}
+.hero p{color:#c9ded7;font-size:14px}
+.hero .tag{color:#b5dbcd;font-size:11px;margin-bottom:9px}
+.chart{align-self:center}
+svg{display:block;width:100%;overflow:visible}
+input{width:100%;margin:6px 0;accent-color:#a0e8ce}
+.chart label{display:flex;justify-content:space-between;color:#d6ebe3;font-size:13px}
+.metrics{display:flex;flex-wrap:wrap;gap:12px 30px;margin-top:16px}
+.metrics b{display:block;font-size:26px;line-height:1.1;letter-spacing:-.025em}
+.metrics small{font-size:13px;color:#d6ebe3}
+#bound{color:#ffbe82}
+#floor{color:#93efc6}
+form{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+form label{flex:1 1 172px;min-width:0;color:#3a5551;font-size:13px}
+select{display:block;width:100%;margin-top:5px;background:white;color:#162f2d;font:15px system-ui,sans-serif;min-height:42px;padding:8px;border:1px solid #a7bab4;border-radius:6px}
+.card{border-radius:12px;overflow:hidden;background:white;border:1px solid #e3e6de}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:11px 14px;text-align:right;border-bottom:1px solid #e5e9e4;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{color:#4a615d;font-size:12px;background:#fafbf8;font-weight:500}
+tbody th{font-weight:550}
+tbody tr:first-child th{color:#ae4d12}
+tr:nth-child(6) th{color:#126653}
+.note{padding:12px 14px;font-size:13px;color:#49635e}
+section{margin-top:26px}
+#speeds{padding:12px 18px;margin-top:12px}
+.speed{display:grid;grid-template-columns:180px 1fr 88px;gap:12px;align-items:center;padding:7px 0;font-size:14px}
+.speed span:last-child{text-align:right}
+.track{height:12px;background:#eff1ed;overflow:hidden;border-radius:4px}
+.track i{display:block;height:100%;background:#8ba49a;border-radius:4px}
+.speed:first-child i{background:#08785f}
+.speed:last-child i{background:#c66c32}
+footer{margin-top:14px;font-size:13px;color:#536b65}
+@media(max-width:690px){
+main{padding:20px 12px}.hero{grid-template-columns:1fr;padding:18px;gap:12px}
+form{gap:8px}form label{flex-basis:130px}
+th,td{font-size:13px;padding:11px 8px}
+th:last-child,td:last-child{display:none}
+.speed{grid-template-columns:130px 1fr 64px;gap:7px;font-size:12px}
+#speeds{padding:8px 10px}}
+@media(max-width:480px){
+form label{flex-basis:100%}
+th,td{font-size:12px;padding:10px 5px}thead th{font-size:11px}
+th:nth-child(4),td:nth-child(4){display:none}
+th:first-child{white-space:normal;max-width:100px}
+h2{font-size:20px}.metrics{gap:12px}.metrics small{font-size:12px}
+}
+</style>
+<main>
+<header>JGAR &nbsp; / &nbsp; D2.1 &nbsp; / &nbsp; Maze experiments</header>
+<h1>How far can a soft path travel?</h1>
+<p>Each step splits probability across possible moves. Sharpening the distribution keeps the chosen path visible, even when many routes are equally short.</p>
+<div class="hero">
+<div>
+<div class="tag">Two-column maze · temperature 0.24</div>
+<h2>Repeated ties drain the leading cell</h2>
+<p>Before the last row, south and west are both shortest moves. The reference goes south first. A cell needs more than 50% of the mass to enter the answer.</p>
+<div class="metrics"><div><b id="floor">≥ 87%</b><small>With sharpening</small></div><div><b id="bound"></b><small>Linear upper bound</small></div></div>
+</div>
+<div class="chart">
+<svg viewBox="0 0 340 147" role="img" aria-label="Analytical bound for mass reaching the right column on its first possible tick. Linear transport falls below 50 percent. Sharpening keeps at least 87 percent.">
+<path d="M12 24H328" stroke="#93efc6" stroke-width="2.5"/>
+<path d="M12 70H328" stroke="#acc7bf" stroke-dasharray="4 4"/>
+<path d="M12 120H328" stroke="#56847a"/>
+<path id="curve" fill="none" stroke="#ffbe82" stroke-width="3"/>
+<path id="cursor" stroke="#effff8" stroke-width="1" opacity=".8"/>
+<circle id="point" r="4" fill="#ffbe82" stroke="#123d36"/>
+<g fill="#c5dfd7" font-family="system-ui" font-size="11">
+<text x="12" y="65">50% threshold</text><text x="12" y="137">0</text><text x="328" y="137" text-anchor="end">2,048 moves</text>
+</g></svg>
+<label for="step">South moves <output id="count"></output></label>
+<input id="step" type="range" min="0" max="2048" value="2048">
+</div>
+</div>
+<h2>When did each rule stop?</h2>
+<p>Exact counts correct paths. On time counts correct paths completed on the first possible tick. The test cases are shared across eight fits.</p>
+<form>
+<label>Transport<select id="mode"><option value="skip">85% sharpening</option><option value="square">Full sharpening</option><option value="linear">Linear</option></select></label>
+<label>Test cases<select id="group"><option value="main">Fresh mazes · 0.24</option><option value="adjacent">Adjacent goals · 0.24</option><option value="strip">Long strip · 0.24</option><option value="warm">Small mazes · 0.40</option></select></label>
+<label>Training split<select id="seed"><option>Mean of eight fits</option></select></label>
+</form>
+<div class="card" aria-live="polite">
+<table><thead><tr><th>Stopping rule</th><th>Exact</th><th>On time</th><th>Timeouts</th><th>CPU ms</th><th>Extra calls</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="note" id="detail"></div>
+</div>
+<section>
+<h2>How much time did the probes cost?</h2>
+<p>Separate retest on all 864 fresh mazes. Each method stopped on time in every run. The bars show the median of three passes per split, averaged for the selected splits.</p>
+<div class="card" id="speeds"></div>
+</section>
+<footer>The chart shows mathematical bounds at first arrival for these eight routes. The tables show measured M4 Pro CPU wall times. The linear rule also passed the strip at its cooler setting of 0.08. Neither sharpening nor a Jacobian was necessary on the random test set.</footer>
+</main>
+<script>
+const data=/* RECORDS */;
+const el=id=>document.getElementById(id);
+const format=n=>n.toLocaleString("en-US",{maximumFractionDigits:3});
+const names=["Jacobian","Residual only","Random probe","Residual JVP","Lookahead","Learned stay","Fixed stay"];
+for(const r of data)el("seed").add(new Option(String(r.seed)));
+const bound=n=>Math.pow(2300/2301,n);
+const xy=n=>[12+316*n/2048,8+124*(1-bound(n))];
+el("curve").setAttribute("d",Array.from({length:257},(_,i)=>(i?"L":"M")+xy(i*8).join(" ")).join(""));
+function draw(){
+ const n=Number(el("step").value), [x,y]=xy(n);
+ el("bound").textContent="≤ "+(Math.ceil(bound(n)*1000)/10).toFixed(1)+"%";
+ el("count").textContent=format(n);
+ el("cursor").setAttribute("d","M"+x+" 5V120");
+ el("point").setAttribute("cx",x);el("point").setAttribute("cy",y);
+}
+function update(){
+ const m=el("mode").value,g=el("group").value,k=el("seed").selectedIndex;
+ const runs=k?[data[k-1]]:data;
+ const avg=fn=>runs.reduce((s,r)=>s+fn(r),0)/runs.length;
+ const v=(a,i)=>avg(r=>r[m][g][a][i]);
+ el("rows").replaceChildren(...names.map((name,a)=>{
+   const tr=document.createElement("tr");
+   tr.innerHTML="<th scope='row'>"+name+"</th>"+[format(v(a,1)),format(v(a,2)),format(v(a,3)),v(a,4).toFixed(2),format(v(a,5))].map(x=>"<td>"+x+"</td>").join("");
+   return tr;
+ }));
+ el("detail").textContent=format(v(0,0))+" "+(g==="strip"?"constructed case":"cases")+" per fit. At the deadline, the route alone produced "+format(v(7,1))+" correct. Jacobian time includes "+format(v(0,5))+" extra products. "+(v(0,3)?"Mean Jacobian timeouts per fit "+format(v(0,3))+".":"");
+ const timing=[["square_stay","Full + stay"],["native_cool","Linear 0.08 + stay"],["native_linear","Linear 0.24 + stay"],["skip_stay","85% + stay"],["skip_jgar","85% + Jacobian"]];
+ const ms=timing.map(([a])=>avg(r=>r.ms[a]));
+ el("speeds").replaceChildren(...timing.map(([a,title],i)=>{
+   const d=document.createElement("div");d.className="speed";
+   d.innerHTML="<span>"+title+"</span><div class='track'><i style='width:"+100*ms[i]/Math.max(...ms)+"%'></i></div><span>"+ms[i].toFixed(1)+" ms</span>";
+   return d;
+ }));
+}
+el("step").addEventListener("input",draw);
+for(const input of document.querySelectorAll("select"))input.addEventListener("change",update);
+draw();update();
+</script>
+</html>

@@ -12,13 +12,13 @@ import torch
 
 from scripts.d16.data import digest
 from scripts.d17.data import training
+from scripts.d19.gate import objective
 from scripts.d20.engine import ARMS
 from scripts.d20.fit import (
     ROOT as PREVIOUS,
     PARENT,
     SEEDS,
     exclude,
-    optimize,
     parents,
     rewards,
 )
@@ -45,10 +45,38 @@ def rows_by_split(cache):
         yield seed, rows
 
 
+def fit_gate(x, target, seed, batches):
+    """Same masked likelihood as D2.0. Return logits before undoing scaling."""
+    gen = torch.Generator().manual_seed(seed)
+    w = (torch.randn(5, generator=gen, dtype=x.dtype) * 0.02).requires_grad_()
+    opt = torch.optim.Adam([w], lr=0.12)
+    counts = torch.ones(batches.shape[1], dtype=x.dtype)
+    for idx in batches:
+        opt.zero_grad()
+        loss = objective(x[idx] @ w, target[idx], counts)
+        loss.backward()
+        opt.step()
+    with torch.no_grad():
+        scores = x @ w
+        final = objective(scores, target, torch.ones(len(x), dtype=x.dtype))
+        if not torch.isfinite(scores).all() or not torch.isfinite(final):
+            raise ArithmeticError("Nonfinite gate")
+    return w.tolist(), final.item(), scores
+
+
+def training_scores(logits, target, deadline):
+    """Judge timing at 2d+1, even if the mask only becomes correct later."""
+    hit = logits > 0
+    first = hit.long().argmax(1)
+    exact = target[torch.arange(len(target)), first].bool() & hit.any(1)
+    return int(exact.sum()), int((exact & (first + 2 == deadline)).sum())
+
+
 def train(engine, rows, route, seed, mix):
     start = time.perf_counter()
     marks, _, stats, trace = engine(rows[:, 0].reshape(-1, 11, 11), route, mix)
     target = rewards(marks, rows[:, 1])
+    deadline = torch.from_numpy(2 * rows[:, 1].sum(axis=1, dtype=np.int64) - 1)
     f = torch.from_numpy(trace)
     gen = torch.Generator().manual_seed(seed + 800)
     batches = torch.randint(len(rows), (600, 128), generator=gen)
@@ -81,24 +109,21 @@ def train(engine, rows, route, seed, mix):
             ],
             2,
         )
-        model = optimize(x, target, seed, batches)
+        w, loss, normalized = fit_gate(x, target, seed, batches)
         # Fold the fourth channel's training normalization into its coefficient
         # and intercept so evaluation works on the raw statistic.
-        w = model["weights"]
         w[3] /= scale.item()
         w[4] -= w[3] * center.item()
         x[:, :, 3] = g
         logits = x @ torch.tensor(w, dtype=x.dtype)
-        hit = logits > 0
-        first = hit.long().argmax(1)
-        exact = target[torch.arange(len(rows)), first].bool() & hit.any(1)
-        earliest = exact & (first == target.argmax(1))
-        if (int(exact.sum()), int(earliest.sum())) != (
-            model["exact"],
-            model["earliest"],
-        ):
-            raise ArithmeticError("Scaling changed a training score")
-        model.update(
+        if not torch.equal(logits > 0, normalized > 0):
+            raise ArithmeticError("Scaling changed a gate decision")
+        exact, earliest = training_scores(logits, target, deadline)
+        model = dict(
+            weights=w,
+            loss=loss,
+            exact=exact,
+            earliest=earliest,
             center=center.item(),
             scale=scale.item(),
             seconds=time.perf_counter() - start,

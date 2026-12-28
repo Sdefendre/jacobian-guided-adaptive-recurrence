@@ -1,5 +1,6 @@
 """Check D2.1 against an independent dense reference with PyTorch JVPs."""
 
+import json
 import shutil
 import tempfile
 import unittest
@@ -15,6 +16,10 @@ else:
     from scripts.d17.data import training
     from scripts.d20.fit import parents
     from scripts.d21.engine import Engine, MIX
+    from scripts.d21.certificate import route_bounds, feature_bounds
+    from scripts.d21.evaluate import strip, verify
+    from scripts.d21.fit import ROOT, training_scores
+    from scripts.d21.report import render
 
 
 def dense(grid, r, mix, temp):
@@ -133,3 +138,75 @@ class NonlinearTests(unittest.TestCase):
                 self.assertTrue(expected.any(1).all())
                 np.testing.assert_array_equal(ticks, expected.argmax(1) + 2)
                 self.assertEqual(bool(stats[:, 1].sum()), name != "stay")
+
+    def test_strip_separation_and_invalid_bound(self):
+        x, y, d = strip()
+        for r in self.routes:
+            for mix in MIX.values():
+                m, t, _, _ = self.engine(x, r, mix, arm="deadline", deadlines=2 * d + 1)
+                self.assertEqual(t.item(), 4099)
+                self.assertEqual(bool(m[0, -2, 2]), mix > 0)
+                self.assertEqual(np.array_equal(m > 0, y), mix > 0)
+        with self.assertRaises(ValueError):
+            route_bounds(dict(self.routes[0], bearing=[0] * 4))
+        with self.assertRaises(ValueError):
+            feature_bounds(0)
+
+    def test_records_and_probes(self):
+        raw = (ROOT / "fits.json").read_bytes()
+        fits = verify(raw)
+        for f in fits:
+            self.assertLess(f["models"]["linear"]["max_feature_gap"], 1e-8)
+            self.assertGreater(f["models"]["skip"]["max_feature_gap"], 0.5)
+        bad = json.loads(raw)
+        bad["runs"][0]["models"]["skip"]["mix"] = 1
+        with self.assertRaises(ValueError):
+            verify(json.dumps(bad))
+        self.assertEqual(render(), (ROOT / "results.html").read_text())
+
+    def test_late_first_correct_mask(self):
+        scores = torch.tensor([[-1.0, -1.0, 1.0], [-1.0, 1.0, 1.0]])
+        target = torch.tensor([[0.0, 0.0, 1.0], [0.0, 1.0, 1.0]])
+        self.assertEqual(training_scores(scores, target, torch.tensor([3, 3])), (2, 1))
+
+    def test_certified_gates_on_all_three_by_three_interiors(self):
+        # All ordered, connected endpoint pairs. Disconnected unused cells
+        # are allowed. Construct labels by descending distances from the goal.
+        xs, ys, ts = [], [], []
+        for layout in range(512):
+            floor = np.array([(layout >> i) & 1 for i in range(9)], np.uint8)
+            grid = np.pad(floor.reshape(3, 3), 1)
+            for goal in zip(*np.nonzero(grid)):
+                dist = distances(grid.tolist(), goal)
+                for start, d in dist.items():
+                    if d == 0:
+                        continue
+                    x = grid.copy()
+                    x[start], x[goal] = 2, 3
+                    y = np.zeros_like(x)
+                    y[goal] = 1
+                    i, j = start
+                    while (i, j) != goal:
+                        y[i, j] = 1
+                        i, j = next(
+                            v
+                            for v in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1))
+                            if dist.get(v) == dist[i, j] - 1
+                        )
+                    xs.append(x)
+                    ys.append(y)
+                    ts.append(2 * d + 1)
+        x, y, t = np.stack(xs), np.stack(ys), np.array(ts)
+        self.assertEqual(len(x), 6792)
+        fits = verify((ROOT / "fits.json").read_bytes())
+        for r, f in zip(self.routes, fits, strict=True):
+            for name in ("skip", "square"):
+                model = f["models"][name]
+                methods = ["fixed", "stay", "lookahead"]
+                if name == "skip":
+                    methods.append("jgar")
+                for a in methods:
+                    w = None if a == "fixed" else model["arms"][a]["weights"]
+                    m, ticks, _, _ = self.engine(x, r, model["mix"], arm=a, weights=w)
+                    np.testing.assert_array_equal(m > 0, y)
+                    np.testing.assert_array_equal(ticks, t)
