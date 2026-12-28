@@ -271,6 +271,37 @@ def diagnostics(rows):
     return result
 
 
+def load_summary(rows):
+    """Observational split at the existing load limit. Retain every pair."""
+    result = {}
+    for key, high in (("at_most_32", False), ("above_32", True)):
+        group = [r for r in rows if (r["load"] > LOAD_LIMIT) == high]
+        result[key] = None
+        if not group:
+            continue
+
+        def moved(r):
+            times = r["twice_ns"]
+            return any(
+                10 * abs(times[k] - times[ref]) > times[ref]
+                for k, ref in REPEATS.items()
+            )
+
+        result[key] = dict(
+            count=len(group),
+            batches=len({r["batch"] for r in group}),
+            repeat_outliers=sum(moved(r) for r in group),
+            policies={
+                k: dict(
+                    time=mean(r["twice_ns"][k] for r in group) / 2e6,
+                    within=sum(r["within"][k] for r in group),
+                )
+                for k in ("stepaxes", "guard8")
+            },
+        )
+    return result
+
+
 def summary(study):
     result = {}
     for name, group in COHORTS.items():
@@ -280,6 +311,14 @@ def summary(study):
         }
         combined = [r for rows in per_session.values() for r in rows]
         result[name] = {key: diagnostics(rows) for key, rows in per_session.items()}
+        if name in ("main", "transfer"):
+            for session, rows in per_session.items():
+                selected = (
+                    rows
+                    if name == "main"
+                    else [r for r in rows if r["batch"] == "Half forks"]
+                )
+                result[name][session]["exploratory_load"] = load_summary(selected)
         result[name]["combined"] = diagnostics(combined)
         for arm in CANDIDATES:
             candidate = result[name]["combined"]["candidates"][arm]
