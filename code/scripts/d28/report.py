@@ -26,6 +26,7 @@ from .design import (
     verdict,
 )
 from .measure import assignments, check_trials
+from scripts.recordings import matches_source
 from .run import source_hash
 
 
@@ -37,7 +38,7 @@ def validate(session, doc, generated):
         or doc["inputs"] != inputs
         or meta["session"] != session
         or meta["pins"] != PINS
-        or meta["source"] != source_hash()
+        or not matches_source(ROOT / f"{session}.json", doc, source_hash())
     ):
         raise ValueError("Source, input or fit mismatch")
     samples = meta["samples"]
