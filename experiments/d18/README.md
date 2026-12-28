@@ -2,6 +2,8 @@
 
 **The [structured neural follow-up](gradient-results.md) passed on all eight new splits.** Training with sampled symbol transitions recovered a shortest-path rule from answers to 2–8 move problems. Each hard readout matched all 768 fresh masks, including a 2,110-move route. A continuous writer with the same 105 parameters failed on every fresh maze. The architecture supplies first-arrival propagation, three symbols, a moving token and stopping. The original experiments below used different assumptions.
 
+A separate [22-parameter continuous model](soft-writer/README.md) fixed the endpoint roles and learned through backpropagation alone. All eight fits trained with noise on the writer logits matched 768/768 new masks without hard decoding. Two of eight matched controls did the same. This extension used its own splits, architecture and budget.
+
 ## Original five arms
 
 **Hill-climbing found a D1.7 survivor on every official split, using at most 14,683 program checks, and then matched 384/384 unseen 101×101 mazes.** Random sampling did that on 3/8 splits. A learned sampler (REINFORCE) did it on 1/8. Straight-through training of the same tables scored **0/4,000** on every split. An unrestricted neural cellular automaton scored **0/310** exact long routes (`d > 16`) on every split. Only hill-climb passes the locked rule that every one of eight fits must succeed.
