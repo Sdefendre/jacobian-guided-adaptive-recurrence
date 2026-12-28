@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JGAR D2.4 · The cost of choosing a device</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182b39;--muted:#456172;--bg:#f4f3ee;--line:#d7dfdd;--teal:#087a69;--rust:#a34515;--gold:#ef9c35}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1220px;margin:auto;padding:30px 4vw 50px}
+header,.line,.legend,.numbers,.actions{display:flex;justify-content:space-between;gap:7px 15px;align-items:center;flex-wrap:wrap}
+header,.kicker{font:600 12px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em}
+header{color:var(--muted);border-bottom:1px solid #b1c0c4;padding-bottom:15px}
+h1,h2,p{margin:0}h1{font:500 clamp(36px,5.5vw,66px)/1.05 Georgia,serif;letter-spacing:-.045em;margin:22px 0 10px}
+h2{font:500 25px/1.2 Georgia,serif;letter-spacing:-.02em}
+.lead{font-size:17px;color:var(--muted);max-width:880px}
+.filters,.grid,.stats,.cards{display:grid;gap:16px}
+.filters{grid-template-columns:1.4fr 1fr 1fr;margin:22px 0 16px}
+label{min-width:0;font-size:13px;font-weight:600}
+select,input[type=number],button{font:15px system-ui,sans-serif;color:var(--ink);background:white;padding:8px 10px;border:1px solid #afbfbd;border-radius:8px}
+select{width:100%;display:block;margin-top:4px;height:39px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grid{grid-template-columns:minmax(0,1.56fr) minmax(0,1fr);align-items:stretch}
+section,aside{min-width:0;padding:22px;border:1px solid var(--line);background:white;border-radius:15px}
+aside{background:#123344;color:white;display:flex;flex-direction:column;gap:12px}
+aside>div:not([hidden]){display:flex;flex-direction:column;gap:12px}
+select:disabled{opacity:1}
+.note,footer,.legend{font-size:13px;color:var(--muted)}
+aside .note{color:#d3e4e8}
+#mode{font-size:12px;font-weight:650;padding:4px 8px;background:#edf3ed;border-radius:5px}
+#headline{margin:12px 0 9px;font-size:16px}
+.legend{justify-content:flex-start;margin:10px 0 16px}
+.legend span:before{display:inline-block;content:"";width:10px;height:10px;margin-right:5px;border-radius:2px;background:var(--color)}
+.row{padding:9px 0;border-top:1px solid var(--line)}
+.track{height:11px;background:#eef1f0;display:flex;overflow:hidden;border-radius:3px;margin-top:6px}
+.raw{background:#547a91}.cal{background:var(--gold)}
+.adaptive .raw{background:var(--teal)}
+.adaptive strong{color:var(--teal)}
+.value{font:13px ui-monospace,monospace}
+#volume{accent-color:#7be2c6;width:100%;margin:0;cursor:pointer}
+#requests{width:126px;text-align:right;font-weight:600}
+.actions{gap:5px;justify-content:flex-start}
+.actions button{border-color:#547487;background:#214b60;color:white;font-size:13px;padding:6px 9px}
+.actions button:hover,.actions button[aria-pressed=true]{background:#d9f5e9;color:#163343}
+#fee{font-size:24px;color:#ffca77;font-weight:500}
+#detail{border-top:1px solid #527080;padding-top:13px}
+#result{font-size:17px;color:#87f0d3}
+.stats{grid-template-columns:repeat(3,1fr);margin-top:16px;gap:12px}
+.stat{border-left:3px solid #b9ced0;padding:2px 8px 3px 12px}
+.stat strong{display:block;font-size:23px}
+.stat span{font-size:13px;color:var(--muted)}
+#routes{margin-top:16px}
+.cards{grid-template-columns:repeat(3,1fr);margin-top:13px}
+.card{padding:14px;border-radius:10px;background:#f3f6f5}
+.card .kicker{color:var(--muted);font-size:11px}
+.choice{font-size:19px;font-weight:600;margin:5px 0 8px;color:var(--teal)}
+#caption{margin-top:10px}
+#burst{margin-top:16px;border-left:5px solid var(--teal)}
+#burst h2{margin:6px 0 10px}
+#burst p{max-width:870px}
+#burst .note{margin-top:10px}
+footer{margin:18px 0 0;max-width:970px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){main{padding:18px 12px 32px}header{font-size:10px}.lead{font-size:15px}.filters{grid-template-columns:1fr 1fr;gap:10px}.filters label:first-child{grid-column:1/-1}.grid,.cards{gap:10px}section,aside{padding:15px}h2{font-size:23px}select{font-size:14px;padding:6px}.value{font-size:12px}.cards{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:1px 5px}.stat strong{font-size:18px}.stat span{font-size:12px}.line{gap:4px 10px}#requests{width:110px}.actions button{font-size:12px}}
+</style>
+<main>
+<header><span>JGAR / D2.4</span><span>M4 Pro · CPU + Metal</span></header>
+<h1>Does routing pay for itself?</h1>
+<p class="lead">One cycle contains six requests. The dispatcher chooses a device strategy for each one. The fixed competitors keep the same strategy all cycle. Sets A and B test calibration on 5,120 mazes. Set C tests a simpler rule on 2,560 more.</p>
+<p class="note"><!-- SCHEDULE --></p>
+<div class="filters">
+<label>CPU conditions<select id="condition"><option value="ordinary">Ordinary use</option><option value="competing">Four competing jobs</option><option value="exploratory">Exploratory · ordinary</option></select></label>
+<label>Test set<select id="set"><option>A</option><option>B</option><option hidden>C</option></select></label>
+<label>Fitted model<select id="fit"><option>All eight fits</option></select></label>
+</div>
+<div class="grid">
+<section>
+<div class="line"><h2>Time per cycle</h2><span id="mode"></span></div>
+<p id="headline" aria-live="polite"></p>
+<div class="legend"><span style="--color:#547a91">Fixed</span><span style="--color:var(--teal)">Adaptive</span><span id="setupKey" style="--color:var(--gold)">Calibration</span></div>
+<div id="rows"></div>
+<p class="note" id="format"></p>
+</section>
+<aside>
+<div id="tuning">
+<h2>Spread the setup cost</h2>
+<p class="note" id="setup"></p>
+<div class="line"><label for="requests">Lifetime requests</label><input id="requests" type="number" min="1" max="100000" step="1" value="1152"></div>
+<input aria-label="Request volume on a logarithmic scale" id="volume" type="range" min="0" max="500" step="1">
+<div class="actions"><button data-n="6">1 cycle</button><button data-n="1152">Measured</button><button data-n="10000">10,000</button><button data-n="100000">100,000</button></div>
+</div>
+<div id="simple" hidden>
+<h2>Route by batch size</h2>
+<p class="note">When small grids are at least as numerous as large ones, choose Forward. Otherwise use Reverse with one CPU worker or Half with eight.</p>
+<p class="note">This rule came from early observations on A and B. We froze it before generating C. It needs no new calibration.</p>
+</div>
+<div id="fee"></div>
+<p class="note" id="math"></p>
+<p id="result"></p>
+<p class="note" id="detail"></p>
+</aside>
+</div>
+<section id="routes">
+<h2>What the dispatcher chose</h2>
+<p class="note" id="caption">Each card shows the maze counts at sides 33 and 65, the CPU worker budget and the frozen choice. The comparison uses time before adding the setup fee.</p>
+<div class="cards"></div>
+<div class="stats"></div>
+</section>
+<section id="burst">
+<div class="kicker">Exploratory finding · one CPU worker</div>
+<h2>Where a fixed split worked</h2>
+<p id="burstResult"></p>
+<p class="note">This comparison emerged after looking at the results. It uses fixed strategies for a single request type. The calibration slider affects only the adaptive cycle above.</p>
+</section>
+<footer>One or eight CPU workers are available to the foreground solver. Competing jobs are additional CPU work on separate calibration inputs. No job-status flag or solution data enters the router. Forward assigns the small grids to Metal, Reverse assigns the large ones, and Half sends the second half of the large grids to Metal. The CPU handles the rest concurrently. All figures use the frozen stay gate and zero probe calls. The Mac was also running other work.</footer>
+</main>
+<script>
+const data=/* RECORDS */;
+const el=id=>document.getElementById(id);
+const names={cpu:"CPU",metal:"Metal",forward:"Forward",reverse:"Reverse",half:"Half",adaptive:"Adaptive"};
+const fixed=Object.keys(names).slice(0,5);
+const counts={primary:"512 + 128",reverse:"128 + 512",burst:"2,048 + 128"};
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const sd=a=>Math.sqrt(a.reduce((s,x)=>s+(x-mean(a))**2,0)/(a.length-1));
+const fmt=a=>mean(a).toFixed(2)+(a.length>1?" ± "+sd(a).toFixed(2):"");
+const number=v=>v.toLocaleString("en-US");
+const best=t=>Math.min(...fixed.map(k=>t.ms[k]));
+const winner=obj=>fixed.reduce((a,b)=>obj[a]<=obj[b]?a:b);
+for(const f of data.conditions.ordinary.A)el("fit").add(new Option(String(f.seed)));
+el("setup").textContent="Calibration took "+(data.cost/1000).toFixed(2)+" seconds on 2,560 separate mazes. Change the request count to see how much of that time each call carries.";
+let volume=data.calls;
+function refresh(){
+ const condition=el("condition").value,direct=condition==="exploratory";
+ const set=el("set");
+ if(direct&&!set.disabled){set.dataset.previous=set.value;set.value="C";}
+ if(!direct&&set.disabled)set.value=set.dataset.previous;
+ set.disabled=direct;
+ el("tuning").hidden=direct;el("simple").hidden=!direct;el("setupKey").hidden=direct;
+ const all=data.conditions[condition][set.value],i=el("fit").selectedIndex-1;
+ const fits=i<0?all:[all[i]],ts=fits.map(f=>f.total),fee=direct?0:data.cost/volume;
+ const raw=k=>ts.map(t=>t.ms[k]),avg=k=>mean(raw(k));
+ const charged=t=>t.ms.adaptive+6*fee;
+ const reference=mean(ts.map(best)),actual=mean(ts.map(charged)),pct=100*(1-actual/reference);
+ const pass=ts.filter(t=>charged(t)<=.9*best(t)).length;
+ el("mode").textContent=direct?"Exploratory rule":volume===data.calls?"Measured volume":"Projected volume";
+ el("headline").textContent=(direct?"The direct rule":"Adaptive")+" took "+Math.abs(pct).toFixed(1)+"% "+(pct>=0?"less":"more")+" time than the best fixed strategy picked separately for each fit ("+reference.toFixed(2)+" ms).";
+ el("format").textContent=(i<0?"Mean ± sample SD across eight fits. ":"Single fit. ")+"Each cycle sums six request medians. Shorter is faster.";
+ el("fee").textContent=direct?"No calibration charge":fee.toFixed(2)+" ms per request";
+ el("math").textContent=direct?"The timed call includes the decision, execution and assembly of both batches.":avg("adaptive").toFixed(2)+" ms execution + "+(6*fee).toFixed(2)+" ms setup per cycle. "+(volume===data.calls?"This is the study's actual amortization.":"Only the setup allocation is projected.");
+ el("result").textContent="Saved at least 10% in "+pass+" of "+fits.length+(fits.length===1?" fit.":" fits.");
+ const delta=reference-avg("adaptive");
+ el("detail").textContent=direct?"Compare C with the fixed controls timed in this session. System load changed between studies.":delta<=0?"Measured execution alone meets or exceeds the reference. More volume cannot recover the setup cost.":"At the observed mean times, calibration breaks even after "+number(6*Math.ceil(data.cost/delta))+" requests in complete cycles. The protocol requires a 10% saving in every paired fit.";
+ const rows=el("rows");rows.replaceChildren();
+ const scale=Math.max(actual,...fixed.map(avg));
+ for(const k of ["adaptive",...[...fixed].sort((a,b)=>avg(a)-avg(b))]){
+  const a=k==="adaptive",b=document.createElement("div");
+  b.className="row "+k;
+  b.innerHTML='<div class="line"><strong>'+names[k]+'</strong><span class="value">'+fmt(a?ts.map(charged):raw(k))+' ms</span></div><div class="track"><div class="raw" style="width:'+100*avg(k)/scale+'%"></div><div class="cal" style="width:'+(a?600*fee/scale:0)+'%"></div></div>';
+  rows.appendChild(b);
+ }
+ const cards=document.querySelector(".cards");cards.replaceChildren();
+ for(const [cell,choice] of Object.entries(direct?data.directTable:data.table)){
+  const [shape,w]=cell.split("-"),b=document.createElement("div");
+  const vals=fits.map(f=>f.cells[cell]),ms=k=>mean(vals.map(t=>t[k]));
+  const fastest=winner(Object.fromEntries(fixed.map(k=>[k,ms(k)])));
+  const hits=vals.filter(t=>winner(t)===choice).length;
+  b.className="card";
+  b.innerHTML='<div class="kicker">'+counts[shape]+' · '+w+' CPU worker'+(w==="1"?"":"s")+'</div><div class="choice">'+names[choice]+'</div><div class="note">Live call '+ms("adaptive").toFixed(2)+' ms<br>Fastest fixed mean · '+names[fastest]+' '+ms(fastest).toFixed(2)+' ms<br>Picked the winner in '+hits+'/'+vals.length+' fits</div>';
+  cards.appendChild(b);
+ }
+ const stats=document.querySelector(".stats");stats.replaceChildren();
+ const burst=fits.map(f=>f.cells["burst-1"]);
+ const forward=burst.map(r=>r.forward),other=burst.map(r=>Math.min(r.cpu,r.metal,r.reverse,r.half));
+ const savings=100*(1-mean(forward)/mean(other));
+ const hits=forward.filter((v,j)=>v<=.9*other[j]).length;
+ el("burstResult").textContent="Putting 2,048 small grids on Metal and 128 large grids on the CPU took "+fmt(forward)+" ms. The fastest of the other four fixed strategies in each fit took "+fmt(other)+" ms. Forward saved "+savings.toFixed(1)+"% and cleared the 10% target in "+hits+" of "+fits.length+(fits.length===1?" fit.":" fits.");
+ const eight=(f,k)=>Object.entries(f.cells).filter(([key])=>key.endsWith("-8")).reduce((s,[key,v])=>s+v[k],0);
+ for(const [n,label] of [[pass,"vs one fixed strategy"],[ts.filter(t=>charged(t)<=.9*t.budget_ms).length,"vs best per CPU budget"],[fits.filter(f=>eight(f,"adaptive")+3*fee<=.9*eight(f,"cpu")).length,"vs CPU at eight workers"]]){
+  const b=document.createElement("div");b.className="stat";
+  b.innerHTML="<strong>"+n+" / "+fits.length+"</strong><span>Fits saving ≥10% "+label+"</span>";stats.appendChild(b);
+ }
+ for(const b of document.querySelectorAll("button"))b.setAttribute("aria-pressed",String(+b.dataset.n===volume));
+}
+function setVolume(v,syncSlider=true){
+ volume=Math.max(1,Math.min(100000,Math.round(v)));el("requests").value=volume;
+ if(syncSlider)el("volume").value=Math.round(100*Math.log10(volume));
+ refresh();
+}
+for(const id of ["set","fit","condition"])el(id).onchange=refresh;
+for(const b of document.querySelectorAll("button"))b.onclick=()=>setVolume(+b.dataset.n);
+el("volume").oninput=e=>setVolume(10**(+e.target.value/100),false);
+el("requests").onchange=e=>setVolume(+e.target.value||data.calls);
+setVolume(data.calls);
+</script>
+</html>
