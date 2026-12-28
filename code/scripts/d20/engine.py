@@ -46,6 +46,7 @@ class Engine:
             ct.c_double,
             i,
             i,
+            i,
             p,
             p,
             ct.c_uint64,
@@ -57,7 +58,16 @@ class Engine:
         self.run.restype = i
 
     def __call__(
-        self, x, route, *, arm=None, weights=None, noise=(0, 0), seed=0, temp=TEMP
+        self,
+        x,
+        route,
+        *,
+        arm=None,
+        weights=None,
+        noise=(0, 0),
+        seed=0,
+        temp=TEMP,
+        window=False,
     ):
         if (
             x.ndim != 3
@@ -94,6 +104,7 @@ class Engine:
             temp,
             mode,
             limit,
+            int(window),
             None if gate is None else gate.ctypes.data,
             gaussian.ctypes.data,
             seed,

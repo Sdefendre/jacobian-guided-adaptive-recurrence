@@ -159,6 +159,22 @@ class TransportTests(unittest.TestCase):
             self.assertEqual(abs(a - b).sum(), 1)
             np.testing.assert_array_equal(y, x >= 2)
 
+    def test_causal_motion_window_changes_only_history(self):
+        x = self.rows[:, 0].reshape(-1, 11, 11)
+        r = self.routes[0]
+        _, _, _, base = self.engine(x, r)
+        _, _, _, alternate = self.engine(x, r, window=True)
+        expected = base.copy()
+        expected[:, :, 2] = np.maximum(base[:, :, 1], base[:, :, 2])
+        np.testing.assert_array_equal(alternate, expected)
+        # A gate reading only the history channel fires on movement onset
+        # in the windowed run, one step later with the original lag.
+        opts = dict(arm="residual_only", weights=[0, 0, 1, 0, -0.5])
+        _, t, _, _ = self.engine(x, r, **opts)
+        _, s, _, _ = self.engine(x, r, window=True, **opts)
+        np.testing.assert_array_equal(s, 2 + (base[:, :, 1] > 0.5).argmax(1))
+        np.testing.assert_array_equal(t, s + 1)
+
     def test_distinguish_timing_from_unique_efficiency(self):
         fit = {"arms": {"jgar": {"earliest": 4000}}}
         a = {

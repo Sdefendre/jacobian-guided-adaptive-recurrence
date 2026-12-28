@@ -58,7 +58,7 @@ struct Sparse {
 
 extern "C" int simulate(const uint8_t *x, int n, int count, const int32_t *write,
                        const double *scores, const double *bearing, double temp,
-                       int mode, int limit, const double *weights, const double *noise,
+                       int mode, int limit, int window, const double *weights, const double *noise,
                        uint64_t seed, int32_t *marks, int32_t *ticks, double *stats,
                        double *trace) {
   const int area=n*n;
@@ -149,8 +149,9 @@ extern "C" int simulate(const uint8_t *x, int n, int count, const int32_t *write
         z.clear();
       }
       const double state=std::sqrt(norm2)-1;
+      const double history=window ? std::max(prev,delta) : prev;
       if (mode==TRACE) {
-        for (double v : {state,delta,prev,jf,jg,look,1-stay}) *trace++=v;
+        for (double v : {state,delta,history,jf,jg,look,1-stay}) *trace++=v;
       } else {
         double feature=jf;
         if (mode==RESIDUAL) feature=delta2;
@@ -158,7 +159,7 @@ extern "C" int simulate(const uint8_t *x, int n, int count, const int32_t *write
         if (mode==RESIDUAL_JVP) feature=jg;
         if (mode==LOOKAHEAD) feature=look;
         if (mode==STAY) feature=1-stay;
-        if (weights[0]*state + weights[1]*delta + weights[2]*prev
+        if (weights[0]*state + weights[1]*delta + weights[2]*history
             + weights[3]*feature + weights[4] > 0) {
           ticks[b]=t;
           break;

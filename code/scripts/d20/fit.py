@@ -80,9 +80,11 @@ def optimize(x, target, seed, batches):
     )
 
 
-def fit(engine, rows, parent, seed):
+def fit(engine, rows, parent, seed, *, window=False):
     t = time.perf_counter()
-    marks, _, stats, trace = engine(rows[:, 0].reshape(-1, 11, 11), parent["route"])
+    marks, _, stats, trace = engine(
+        rows[:, 0].reshape(-1, 11, 11), parent["route"], window=window
+    )
     targets = rewards(marks, rows[:, 1])
     features = torch.from_numpy(trace)
     rng = torch.Generator().manual_seed(seed + 800)

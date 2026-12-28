@@ -1,4 +1,4 @@
-"""Paired support intervention. No changes to the gate, optimizer or recurrence."""
+"""Paired follow-ups. Change either training support or the motion feature."""
 
 import argparse
 import hashlib
@@ -49,17 +49,23 @@ def refit(args, old, engine):
         )
         if digest(before) != prev["sha256"]:
             raise ValueError("Original training split changed")
-        rows = intervention(before, s)
+        rows = before if args.window else intervention(before, s)
         if args.cache:
             np.save(args.cache / f"train_{s}", rows)
-        run = fit(engine, rows, parent, s)
+        run = fit(engine, rows, parent, s, window=args.window)
         print(
             s,
             [(k, a["exact"], a["earliest"]) for k, a in run["arms"].items()],
             flush=True,
         )
         runs.append(run)
-    return dict(parent=PARENT, torch=torch.__version__, numpy=np.__version__, runs=runs)
+    return dict(
+        parent=PARENT,
+        torch=torch.__version__,
+        numpy=np.__version__,
+        runs=runs,
+        window=args.window,
+    )
 
 
 def read_panels(inputs):
@@ -78,11 +84,25 @@ def samples(args):
         if digest(np.stack([x, y], 1)) != first["panels"][k]["digest"]:
             raise ValueError("D2.0 panel drift")
         seen.update(key(g) for g in x)
+    if args.window:
+        # Exclude the full second test set as well as the first.
+        second = json.loads((ROOT / "adjacent-transfer.json").read_bytes())
+        for j, (k, n) in enumerate(EXPECTED.items()):
+            side, kind = k.split("_")
+            if args.previous:
+                with np.load(args.previous / f"{k}.npz") as f:
+                    x, y = f["x"], f["y"]
+                seen.update(key(g) for g in x)
+            else:
+                x, y, _ = panel(113201 + j, seen, kind, n, int(side))
+            if digest(np.stack([x, y], 1)) != second["panels"][k]["digest"]:
+                raise ValueError("Second panel drift")
+    base = 116201 if args.window else 113201
     info, panels, challenge = {}, {}, {}
     for j, (k, n) in enumerate(EXPECTED.items()):
         side, kind = k.split("_")
-        x, y, d = panel(113201 + j, seen, kind, n, int(side))
-        rng = np.random.default_rng(114201 + j)
+        x, y, d = panel(base + j, seen, kind, n, int(side))
+        rng = np.random.default_rng(base + 1000 + j)
         pairs = np.stack([np.stack(adjacent(g, rng)) for g in x])
         panels[k] = x, y, d
         challenge[k] = pairs[:, 0], pairs[:, 1], np.ones(n, dtype=np.int32)
@@ -100,6 +120,8 @@ def samples(args):
 def evaluate(args, old, engine):
     raw = args.fits.read_bytes()
     fits = verify(raw)
+    if json.loads(raw).get("window", False) != args.window:
+        raise ValueError("Gate feature mismatch")
     if (
         json.loads(raw).get("original_sha256")
         != hashlib.sha256((ROOT / "fits.json").read_bytes()).hexdigest()
@@ -128,7 +150,8 @@ def evaluate(args, old, engine):
                         models,
                         a,
                         temp,
-                        115201 + 100 * i + j,
+                        (118201 if args.window else 115201) + 100 * i + j,
+                        window=args.window and not name.startswith("original"),
                     )
                     for a in ARMS[offset:] + ARMS[:offset]
                 }
@@ -167,11 +190,21 @@ def main():
     p.add_argument(
         "--cache", type=Path, help="New directory to store intervention data"
     )
-    p.add_argument("--fits", type=Path, default=ROOT / "adjacent-fits.json")
+    p.add_argument(
+        "--window",
+        action="store_true",
+        help="Use original training rows and the causal two-tick maximum",
+    )
+    p.add_argument(
+        "--previous", type=Path, help="Optional second test cache for the window study"
+    )
+    p.add_argument("--fits", type=Path)
     p.add_argument("--out", type=Path)
     args = p.parse_args()
+    stem = "window" if args.window else "adjacent"
+    args.fits = args.fits or ROOT / f"{stem}-fits.json"
     out = args.out or ROOT / (
-        "adjacent-fits.json" if args.action == "fit" else "adjacent-transfer.json"
+        f"{stem}-fits.json" if args.action == "fit" else f"{stem}-transfer.json"
     )
     if out.exists():
         p.error("Use a fresh destination")

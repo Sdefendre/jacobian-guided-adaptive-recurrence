@@ -38,7 +38,7 @@ def fresh():
         yield k, panel(111201 + i, seen, kind, n, int(side))
 
 
-def score(engine, grids, route, r, arm, temp, noise_seed):
+def score(engine, grids, route, r, arm, temp, noise_seed, *, window=False):
     x, y, ds = grids
     start = time.perf_counter()
     marks, ticks, stats, _ = engine(
@@ -49,6 +49,7 @@ def score(engine, grids, route, r, arm, temp, noise_seed):
         noise=r["noise"],
         seed=noise_seed,
         temp=temp,
+        window=window,
     )
     seconds = time.perf_counter() - start
     row = metrics(y, ds, marks > 0, ticks)
