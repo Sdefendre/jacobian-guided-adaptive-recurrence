@@ -1,0 +1,412 @@
+{
+  "python": "3.11.15",
+  "numpy": "2.4.6",
+  "arch": "arm64",
+  "budget": 100000,
+  "arms": [
+    "ste"
+  ],
+  "seconds": 4288.8074,
+  "runs": [
+    {
+      "seed": 91801,
+      "sha256": "c7a96f247d1ca5a1255ac6f83b00b3a344c6ae88140383491b9059d57ca8f426",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {},
+      "ste": {
+        "arm": "ste",
+        "seed": 91801,
+        "code": [
+          3,
+          3,
+          2,
+          0,
+          0,
+          1
+        ],
+        "hits": 0,
+        "n": 4000,
+        "perfect": false,
+        "log": [
+          {
+            "epoch": 1,
+            "temp": 1.0,
+            "loss": 1.1502
+          },
+          {
+            "epoch": 20,
+            "temp": 0.6336,
+            "loss": 1.1496
+          },
+          {
+            "epoch": 40,
+            "temp": 0.392,
+            "loss": 1.1511
+          },
+          {
+            "epoch": 60,
+            "temp": 0.2425,
+            "loss": 1.1502
+          },
+          {
+            "epoch": 80,
+            "temp": 0.15,
+            "loss": 1.1507
+          }
+        ],
+        "seconds": 588.1738
+      }
+    },
+    {
+      "seed": 91802,
+      "sha256": "7e76d579c637a7598b9347bf248a6822fa08488d4fb8059e688e14e54b978c3f",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {},
+      "ste": {
+        "arm": "ste",
+        "seed": 91802,
+        "code": [
+          3,
+          3,
+          2,
+          0,
+          0,
+          1
+        ],
+        "hits": 0,
+        "n": 4000,
+        "perfect": false,
+        "log": [
+          {
+            "epoch": 1,
+            "temp": 1.0,
+            "loss": 1.1518
+          },
+          {
+            "epoch": 20,
+            "temp": 0.6336,
+            "loss": 1.1518
+          },
+          {
+            "epoch": 40,
+            "temp": 0.392,
+            "loss": 1.1526
+          },
+          {
+            "epoch": 60,
+            "temp": 0.2425,
+            "loss": 1.1518
+          },
+          {
+            "epoch": 80,
+            "temp": 0.15,
+            "loss": 1.1507
+          }
+        ],
+        "seconds": 538.678
+      }
+    },
+    {
+      "seed": 91803,
+      "sha256": "4ef40b9c1ffba6c1e02fdafcab2eb76c18298a3b8897bc8835d023d1e4e2c27a",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {},
+      "ste": {
+        "arm": "ste",
+        "seed": 91803,
+        "code": [
+          3,
+          3,
+          2,
+          0,
+          0,
+          1
+        ],
+        "hits": 0,
+        "n": 4000,
+        "perfect": false,
+        "log": [
+          {
+            "epoch": 1,
+            "temp": 1.0,
+            "loss": 1.1515
+          },
+          {
+            "epoch": 20,
+            "temp": 0.6336,
+            "loss": 1.1518
+          },
+          {
+            "epoch": 40,
+            "temp": 0.392,
+            "loss": 1.1508
+          },
+          {
+            "epoch": 60,
+            "temp": 0.2425,
+            "loss": 1.1517
+          },
+          {
+            "epoch": 80,
+            "temp": 0.15,
+            "loss": 1.1518
+          }
+        ],
+        "seconds": 530.4328
+      }
+    },
+    {
+      "seed": 91804,
+      "sha256": "2bc5c7b9f039241a6d96a246d01a9a7809b5e1f7f0a68e2e47920a4c39c8cedd",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {},
+      "ste": {
+        "arm": "ste",
+        "seed": 91804,
+        "code": [
+          3,
+          3,
+          2,
+          0,
+          0,
+          1
+        ],
+        "hits": 0,
+        "n": 4000,
+        "perfect": false,
+        "log": [
+          {
+            "epoch": 1,
+            "temp": 1.0,
+            "loss": 1.1507
+          },
+          {
+            "epoch": 20,
+            "temp": 0.6336,
+            "loss": 1.1519
+          },
+          {
+            "epoch": 40,
+            "temp": 0.392,
+            "loss": 1.1497
+          },
+          {
+            "epoch": 60,
+            "temp": 0.2425,
+            "loss": 1.1506
+          },
+          {
+            "epoch": 80,
+            "temp": 0.15,
+            "loss": 1.1497
+          }
+        ],
+        "seconds": 529.4613
+      }
+    },
+    {
+      "seed": 91805,
+      "sha256": "5e53ed31c442afb5a9002bfa837b40af6dd472c641dec934fe300d257ea7cb22",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {},
+      "ste": {
+        "arm": "ste",
+        "seed": 91805,
+        "code": [
+          3,
+          3,
+          2,
+          0,
+          0,
+          1
+        ],
+        "hits": 0,
+        "n": 4000,
+        "perfect": false,
+        "log": [
+          {
+            "epoch": 1,
+            "temp": 1.0,
+            "loss": 1.1527
+          },
+          {
+            "epoch": 20,
+            "temp": 0.6336,
+            "loss": 1.1519
+          },
+          {
+            "epoch": 40,
+            "temp": 0.392,
+            "loss": 1.1523
+          },
+          {
+            "epoch": 60,
+            "temp": 0.2425,
+            "loss": 1.1532
+          },
+          {
+            "epoch": 80,
+            "temp": 0.15,
+            "loss": 1.1513
+          }
+        ],
+        "seconds": 545.4928
+      }
+    },
+    {
+      "seed": 91806,
+      "sha256": "0932af0bee5d5ca67ce59e16a5cff926f62f28a308848d1bf9cb7a19b6970ce5",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {},
+      "ste": {
+        "arm": "ste",
+        "seed": 91806,
+        "code": [
+          3,
+          3,
+          2,
+          0,
+          0,
+          1
+        ],
+        "hits": 0,
+        "n": 4000,
+        "perfect": false,
+        "log": [
+          {
+            "epoch": 1,
+            "temp": 1.0,
+            "loss": 1.1509
+          },
+          {
+            "epoch": 20,
+            "temp": 0.6336,
+            "loss": 1.1508
+          },
+          {
+            "epoch": 40,
+            "temp": 0.392,
+            "loss": 1.1508
+          },
+          {
+            "epoch": 60,
+            "temp": 0.2425,
+            "loss": 1.1511
+          },
+          {
+            "epoch": 80,
+            "temp": 0.15,
+            "loss": 1.1509
+          }
+        ],
+        "seconds": 516.1178
+      }
+    },
+    {
+      "seed": 91807,
+      "sha256": "20fafb68e5fa6e7e07f6980eafd02040fc25ee3cfe7135d0cf6b3abc4a035ca3",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {},
+      "ste": {
+        "arm": "ste",
+        "seed": 91807,
+        "code": [
+          3,
+          3,
+          2,
+          0,
+          0,
+          1
+        ],
+        "hits": 0,
+        "n": 4000,
+        "perfect": false,
+        "log": [
+          {
+            "epoch": 1,
+            "temp": 1.0,
+            "loss": 1.1519
+          },
+          {
+            "epoch": 20,
+            "temp": 0.6336,
+            "loss": 1.1516
+          },
+          {
+            "epoch": 40,
+            "temp": 0.392,
+            "loss": 1.1506
+          },
+          {
+            "epoch": 60,
+            "temp": 0.2425,
+            "loss": 1.1509
+          },
+          {
+            "epoch": 80,
+            "temp": 0.15,
+            "loss": 1.1505
+          }
+        ],
+        "seconds": 526.3868
+      }
+    },
+    {
+      "seed": 91808,
+      "sha256": "108d0009c2dcaa135fa0575d9bbd62db64e62c0d7c8ac72510e4e30ac5107efa",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {},
+      "ste": {
+        "arm": "ste",
+        "seed": 91808,
+        "code": [
+          3,
+          3,
+          2,
+          0,
+          0,
+          1
+        ],
+        "hits": 0,
+        "n": 4000,
+        "perfect": false,
+        "log": [
+          {
+            "epoch": 1,
+            "temp": 1.0,
+            "loss": 1.1504
+          },
+          {
+            "epoch": 20,
+            "temp": 0.6336,
+            "loss": 1.1512
+          },
+          {
+            "epoch": 40,
+            "temp": 0.392,
+            "loss": 1.1505
+          },
+          {
+            "epoch": 60,
+            "temp": 0.2425,
+            "loss": 1.1516
+          },
+          {
+            "epoch": 80,
+            "temp": 0.15,
+            "loss": 1.1504
+          }
+        ],
+        "seconds": 508.9469
+      }
+    }
+  ]
+}

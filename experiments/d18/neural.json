@@ -1,0 +1,340 @@
+{
+  "python": "3.11.15",
+  "numpy": "2.4.6",
+  "arch": "arm64",
+  "budget": 100000,
+  "arms": [
+    "neural"
+  ],
+  "seconds": 914.2365,
+  "runs": [
+    {
+      "seed": 91801,
+      "sha256": "c7a96f247d1ca5a1255ac6f83b00b3a344c6ae88140383491b9059d57ca8f426",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {},
+      "neural": {
+        "arm": "neural",
+        "seed": 91801,
+        "params": 13733,
+        "log": [
+          {
+            "epoch": 1,
+            "temp": 1.0,
+            "loss": 0.3036
+          },
+          {
+            "epoch": 20,
+            "temp": 0.5083,
+            "loss": 0.0675
+          },
+          {
+            "epoch": 40,
+            "temp": 0.2493,
+            "loss": 0.1791
+          },
+          {
+            "epoch": 60,
+            "temp": 0.1223,
+            "loss": 0.1637
+          },
+          {
+            "epoch": 80,
+            "temp": 0.06,
+            "loss": 0.1529
+          }
+        ],
+        "weights": "experiments/d18/neural_91801.pt",
+        "seconds": 106.3027
+      }
+    },
+    {
+      "seed": 91802,
+      "sha256": "7e76d579c637a7598b9347bf248a6822fa08488d4fb8059e688e14e54b978c3f",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {},
+      "neural": {
+        "arm": "neural",
+        "seed": 91802,
+        "params": 13733,
+        "log": [
+          {
+            "epoch": 1,
+            "temp": 1.0,
+            "loss": 0.3256
+          },
+          {
+            "epoch": 20,
+            "temp": 0.5083,
+            "loss": 0.0707
+          },
+          {
+            "epoch": 40,
+            "temp": 0.2493,
+            "loss": 0.1042
+          },
+          {
+            "epoch": 60,
+            "temp": 0.1223,
+            "loss": 0.0644
+          },
+          {
+            "epoch": 80,
+            "temp": 0.06,
+            "loss": 0.1069
+          }
+        ],
+        "weights": "experiments/d18/neural_91802.pt",
+        "seconds": 106.8437
+      }
+    },
+    {
+      "seed": 91803,
+      "sha256": "4ef40b9c1ffba6c1e02fdafcab2eb76c18298a3b8897bc8835d023d1e4e2c27a",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {},
+      "neural": {
+        "arm": "neural",
+        "seed": 91803,
+        "params": 13733,
+        "log": [
+          {
+            "epoch": 1,
+            "temp": 1.0,
+            "loss": 0.3118
+          },
+          {
+            "epoch": 20,
+            "temp": 0.5083,
+            "loss": 0.0729
+          },
+          {
+            "epoch": 40,
+            "temp": 0.2493,
+            "loss": 0.1682
+          },
+          {
+            "epoch": 60,
+            "temp": 0.1223,
+            "loss": 0.5831
+          },
+          {
+            "epoch": 80,
+            "temp": 0.06,
+            "loss": 0.1686
+          }
+        ],
+        "weights": "experiments/d18/neural_91803.pt",
+        "seconds": 110.7006
+      }
+    },
+    {
+      "seed": 91804,
+      "sha256": "2bc5c7b9f039241a6d96a246d01a9a7809b5e1f7f0a68e2e47920a4c39c8cedd",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {},
+      "neural": {
+        "arm": "neural",
+        "seed": 91804,
+        "params": 13733,
+        "log": [
+          {
+            "epoch": 1,
+            "temp": 1.0,
+            "loss": 0.2934
+          },
+          {
+            "epoch": 20,
+            "temp": 0.5083,
+            "loss": 0.0856
+          },
+          {
+            "epoch": 40,
+            "temp": 0.2493,
+            "loss": 0.0689
+          },
+          {
+            "epoch": 60,
+            "temp": 0.1223,
+            "loss": 0.056
+          },
+          {
+            "epoch": 80,
+            "temp": 0.06,
+            "loss": 0.0622
+          }
+        ],
+        "weights": "experiments/d18/neural_91804.pt",
+        "seconds": 114.9727
+      }
+    },
+    {
+      "seed": 91805,
+      "sha256": "5e53ed31c442afb5a9002bfa837b40af6dd472c641dec934fe300d257ea7cb22",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {},
+      "neural": {
+        "arm": "neural",
+        "seed": 91805,
+        "params": 13733,
+        "log": [
+          {
+            "epoch": 1,
+            "temp": 1.0,
+            "loss": 0.2966
+          },
+          {
+            "epoch": 20,
+            "temp": 0.5083,
+            "loss": 0.0923
+          },
+          {
+            "epoch": 40,
+            "temp": 0.2493,
+            "loss": 0.1551
+          },
+          {
+            "epoch": 60,
+            "temp": 0.1223,
+            "loss": 0.1686
+          },
+          {
+            "epoch": 80,
+            "temp": 0.06,
+            "loss": 0.1712
+          }
+        ],
+        "weights": "experiments/d18/neural_91805.pt",
+        "seconds": 116.4855
+      }
+    },
+    {
+      "seed": 91806,
+      "sha256": "0932af0bee5d5ca67ce59e16a5cff926f62f28a308848d1bf9cb7a19b6970ce5",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {},
+      "neural": {
+        "arm": "neural",
+        "seed": 91806,
+        "params": 13733,
+        "log": [
+          {
+            "epoch": 1,
+            "temp": 1.0,
+            "loss": 0.3058
+          },
+          {
+            "epoch": 20,
+            "temp": 0.5083,
+            "loss": 0.1365
+          },
+          {
+            "epoch": 40,
+            "temp": 0.2493,
+            "loss": 0.2193
+          },
+          {
+            "epoch": 60,
+            "temp": 0.1223,
+            "loss": 0.1396
+          },
+          {
+            "epoch": 80,
+            "temp": 0.06,
+            "loss": 0.1362
+          }
+        ],
+        "weights": "experiments/d18/neural_91806.pt",
+        "seconds": 114.397
+      }
+    },
+    {
+      "seed": 91807,
+      "sha256": "20fafb68e5fa6e7e07f6980eafd02040fc25ee3cfe7135d0cf6b3abc4a035ca3",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {},
+      "neural": {
+        "arm": "neural",
+        "seed": 91807,
+        "params": 13733,
+        "log": [
+          {
+            "epoch": 1,
+            "temp": 1.0,
+            "loss": 0.3161
+          },
+          {
+            "epoch": 20,
+            "temp": 0.5083,
+            "loss": 0.0877
+          },
+          {
+            "epoch": 40,
+            "temp": 0.2493,
+            "loss": 0.0778
+          },
+          {
+            "epoch": 60,
+            "temp": 0.1223,
+            "loss": 0.1532
+          },
+          {
+            "epoch": 80,
+            "temp": 0.06,
+            "loss": 0.4194
+          }
+        ],
+        "weights": "experiments/d18/neural_91807.pt",
+        "seconds": 119.1855
+      }
+    },
+    {
+      "seed": 91808,
+      "sha256": "108d0009c2dcaa135fa0575d9bbd62db64e62c0d7c8ac72510e4e30ac5107efa",
+      "n": 4000,
+      "oracle_hits": 4000,
+      "discrete": {},
+      "neural": {
+        "arm": "neural",
+        "seed": 91808,
+        "params": 13733,
+        "log": [
+          {
+            "epoch": 1,
+            "temp": 1.0,
+            "loss": 0.3194
+          },
+          {
+            "epoch": 20,
+            "temp": 0.5083,
+            "loss": 0.1033
+          },
+          {
+            "epoch": 40,
+            "temp": 0.2493,
+            "loss": 0.092
+          },
+          {
+            "epoch": 60,
+            "temp": 0.1223,
+            "loss": 0.0842
+          },
+          {
+            "epoch": 80,
+            "temp": 0.06,
+            "loss": 0.0857
+          }
+        ],
+        "weights": "experiments/d18/neural_91808.pt",
+        "seconds": 118.8537
+      }
+    }
+  ]
+}
