@@ -197,9 +197,11 @@ try:
         directional_contraction_jvp,
         finite_difference_jvp,
         hutchinson_frobenius_jvp,
+        replay_rng,
         residual_jacobian_direct_fd,
         residual_jacobian_fd,
         residual_jacobian_jvp,
+        rng_state,
     )
 
     @dataclass
@@ -292,13 +294,21 @@ try:
             per_cell_kappa_list: List[Tensor] = []
             diag_trace: Dict[str, List[Tensor]] = {"delta": [], "kappa": [], "nu_f": [], "rayleigh": [], "lambda": []}
 
+            # Probes must see the dropout masks of the step they differentiate
+            has_dropout = self.training and self.cfg.dropout > 0.0
+            step_rng: Optional[Tensor] = None
+
             def step_fn(state: Tensor) -> Tensor:
-                return self.block(state, u)
+                with replay_rng(step_rng, device):
+                    return self.block(state, u)
 
             def residual_fn(state: Tensor) -> Tensor:
-                return self.block.residual_update(state, u)
+                with replay_rng(step_rng, device):
+                    return self.block.residual_update(state, u)
 
             for t in range(t_max):
+                if has_dropout:
+                    step_rng = rng_state(device)
                 if self.cfg.mode == "jgar_v2_fd":
                     delta_h = self.block.residual_update(h, u)
                     h_next = h + delta_h
