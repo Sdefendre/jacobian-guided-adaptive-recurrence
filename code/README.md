@@ -33,6 +33,7 @@ This directory provides a minimal, modular PyTorch reference implementation of *
   - The [D2.4 scripts](scripts/d24/) measure whether adaptive CPU and Metal dispatch recovers calibration costs. See the [paired comparisons](../experiments/d24/README.md) and [interactive break-even calculator](../experiments/d24/results.html).
   - The [D2.5 scripts](scripts/d25/) replicate the one-worker CPU and Metal split at five batch sizes. See the [two-session results](../experiments/d25/README.md) and [interactive timing comparison](../experiments/d25/results.html).
   - The [D2.6 scripts](scripts/d26/) test density-based GPU assignment against two eight-worker CPU controls. See the [paired results and limits](../experiments/d26/README.md) and [offline comparison](../experiments/d26/results.html).
+  - The [D2.7 scripts](scripts/d27/) compare random, fixed and input-based GPU assignments on shuffled mixtures. See the [room and island results](../experiments/d27/README.md) and [interactive comparison](../experiments/d27/results.html).
 - [`tests/`](./tests/) — Unit tests (`test_jgar.py`, `test_tier2_tier3.py`, `test_v2_residual_jacobian.py`, `test_zeroshot.py`) verifying task generators, BFS exactness, mathematical JVP and residual-$J_G$ identities, **strict LM causality under JVP/FD probes**, Track A zero-shot stopping, and end-to-end smoke tests across Tier 1, Tier 2, and Tier 3.
 
 ## Running a Tier 1 Experiment
