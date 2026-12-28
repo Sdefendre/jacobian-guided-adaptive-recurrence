@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JGAR D2.6 · Eight CPU workers and Metal</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#123344;--sub:#465f6d;--rule:#d4deda;--green:#007662;--blue:#537993;--tan:#a14212}
+body{margin:0;color:var(--ink);background:#f5f4ee;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1210px;margin:auto;padding:28px 4vw 46px}
+header,.line,.legend{display:flex;gap:7px 13px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+header,.micro{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+header{border-bottom:1px solid #b4c1c4;padding-bottom:13px;color:var(--sub)}
+h1,h2,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.08}
+h1{font-size:clamp(35px,5vw,62px);letter-spacing:-.045em;margin:22px 0 10px}
+h2{font-size:26px;letter-spacing:-.025em}
+.lead{font-size:17px;color:var(--sub);max-width:890px}
+.banner,.filters,.grid,.metrics{display:grid;gap:15px}
+.banner{grid-template-columns:1fr 1fr 1.2fr;background:#113345;color:white;border-radius:14px;margin:20px 0;padding:19px 22px;align-items:center}
+.banner .micro{color:#a4ead7}
+.banner strong{font:500 33px/1.1 Georgia,serif;display:block;margin:4px 0}
+.banner p{font-size:13px;color:#e5f0f7}
+#load{border-left:1px solid #496878;padding-left:20px}
+.filters{grid-template-columns:2fr 1fr 1fr;margin-bottom:15px}
+label{font-size:13px;font-weight:600;min-width:0}
+select,button{font:15px system-ui,sans-serif;color:inherit;background:white;border:1px solid #afbfbd;cursor:pointer}
+select{display:block;height:40px;margin-top:4px;border-radius:8px;padding:6px 9px;width:100%}
+:focus-visible{outline:3px solid #ec9f36;outline-offset:2px}
+.grid{grid-template-columns:1.25fr 1fr}
+section{background:white;border:1px solid var(--rule);border-radius:14px;min-width:0;padding:22px}
+.legend,.note,footer{font-size:13px;color:var(--sub)}
+.legend{justify-content:flex-start;margin:12px 0}
+.legend span:before{content:"";background:var(--color);display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+#plots{display:grid;gap:4px}
+.pair{display:grid;grid-template-columns:90px 1fr 65px;gap:10px;align-items:center;padding:9px;border-radius:8px;border-color:transparent;text-align:left}
+.pair:hover{background:#f2f6f5}
+.pair[aria-pressed=true]{background:#edf8f5;border-color:var(--green)}
+.pair strong{display:block;font-size:15px;line-height:1.25}
+.pair small{display:block;color:var(--sub);font-size:12px}
+.pair>span:last-child{text-align:right;font-weight:650;font-size:14px}
+.bars{display:grid;gap:4px}.bars i{background:var(--green);height:12px;border-radius:2px}
+.bars i+i{background:var(--blue)}
+.ok,#scope{color:var(--green)}.miss{color:var(--tan)}
+#scope{margin-bottom:6px}
+#delta{font-size:35px;letter-spacing:-.035em;margin-bottom:6px}
+#times{margin:14px 0;border-top:1px solid var(--rule)}
+#times .line{padding:10px 0;border-bottom:1px solid var(--rule)}
+#times strong{font-size:14px}
+#pass{font-size:17px;font-weight:650;margin-bottom:4px}
+#why,#hint{margin-top:12px}
+.lower{margin-top:15px;grid-template-columns:1fr 1.25fr}
+table{border-collapse:collapse;width:100%;font-size:14px}
+caption{text-align:left;padding:8px 0;color:var(--sub);font-size:13px}
+th,td{padding:7px 3px;text-align:right;border-bottom:1px solid var(--rule)}
+th{font-size:12px;color:var(--sub)}
+th:first-child,td:first-child{text-align:left}
+td:last-child{font-weight:650}
+#paired{border-top:1px solid var(--rule);padding-top:14px;margin-top:16px}
+#paired h2{font-size:22px;margin-bottom:6px}
+footer{margin-top:16px;max-width:980px}
+@media(max-width:930px){.grid{grid-template-columns:1fr}.banner{grid-template-columns:1fr 1fr}#load{grid-column:1/-1;border-left:0;border-top:1px solid #496878;padding:12px 0 0}.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
+@media(max-width:560px){main{padding:16px 10px 32px}.lead{font-size:15px}.banner,section{padding:14px}header,.micro{font-size:10px}.banner strong{font-size:27px}.banner p{font-size:12px}.filters,.grid,.banner{gap:9px}select{font-size:14px;padding:5px}h2{font-size:23px}table{font-size:12px}th{font-size:11px}th,td{padding:7px 1px}.pair{grid-template-columns:75px 1fr 55px;gap:6px;padding:7px 5px}.pair>span:last-child{font-size:13px}.pair small{font-size:11px}.pair strong{font-size:14px}.legend{gap:5px 12px}}
+</style>
+<main>
+<header><span>JGAR / D2.6</span><span>M4 Pro · eight CPU workers</span></header>
+<h1>Which mazes should go to Metal?</h1>
+<p class="lead">Dense8 sends the quarter of small mazes with the most open cells to the GPU. Eight CPU workers handle all the large mazes and the remaining small ones. Each comparison includes sorting and reassembly whenever required.</p>
+<div class="banner">
+<div><div class="micro">2,048 + 128 grids</div><strong id="primary"></strong><p>Dense8 savings ≥10%</p></div>
+<div><div class="micro">4,096 + 256 grids</div><strong id="scale"></strong><p>Dense8 savings ≥10%</p></div>
+<p id="load"></p>
+</div>
+<div class="filters">
+<label>Comparison<select id="comparison">
+<option value="primary">Dense8 vs faster CPU control</option>
+<option value="all">Dense8 vs best alternative</option>
+<option value="cpu">Dense8 vs CPU8</option>
+<option value="queue">Dense8 vs Queue8</option>
+<option value="selection">Dense8 vs Tail8</option>
+<option value="previous">Dense8 vs Share8</option>
+<option value="tail">Tail8 vs faster CPU control</option>
+<option value="balance">Queue8 vs CPU8</option>
+</select></label>
+<label>Session<select id="session"><option value="first">First</option><option value="second">Second</option><option value="mix">Mix check</option></select></label>
+<label>Fitted model<select id="fit"><option>All eight fits</option></select></label>
+</div>
+<section id="mix" hidden style="margin-bottom:15px">
+<h2>Exploratory check · order and composition</h2>
+<p class="note" style="margin-top:8px">Every original batch gave Dense8 exactly the room mazes. This separate session varies the room share and order while keeping the large grids fixed. The main study totals exclude these calls.</p>
+<p id="selected" style="margin-top:8px"></p>
+</section>
+<div class="grid">
+<section>
+<h2>Time per request</h2>
+<div class="legend"><span id="left" style="--color:var(--green)"></span><span id="right" style="--color:var(--blue)"></span></div>
+<div id="plots"></div>
+<p class="note" id="hint">Select a batch to inspect it. Shorter bars mean less time. Positive percentages show time saved. Two-letter batches combine two sets.</p>
+</section>
+<section aria-live="polite">
+<div class="micro" id="scope"></div>
+<h2 id="delta"></h2>
+<p id="format" class="note"></p>
+<div id="times"></div>
+<p id="pass"></p>
+<p id="worst" class="note"></p>
+<p id="why" class="note"></p>
+</section>
+</div>
+<div class="grid lower">
+<section>
+<h2>Strategy ranking</h2>
+<table><caption id="context"></caption>
+<thead><tr><th>Strategy</th><th>GPU grids</th><th>Time (ms)</th></tr></thead>
+<tbody id="rank"></tbody></table>
+</section>
+<section>
+<h2>Main study · replays and new layouts</h2>
+<table><caption id="counts"></caption>
+<thead><tr><th>Batch</th><th>Replay</th><th>New</th><th>All pairs</th></tr></thead>
+<tbody id="matrix"></tbody></table>
+<div id="paired"><h2>Same mazes, two sessions</h2><p id="change" class="note"></p>
+<table><caption id="again"></caption>
+<thead><tr><th>Set</th><th>First (ms)</th><th>Second (ms)</th><th>Change</th></tr></thead>
+<tbody id="replay"></tbody></table></div>
+</section>
+</div>
+<footer>D and E use the same grids and input order as D2.5. F and G are new in the first session, H and I in the second. Each size lists small grids (33 × 33) first and large grids (65 × 65) second. Signed savings compare mean times. The 10% test uses unrounded paired medians. Both sessions used the same eight fits on one shared Mac with zero Jacobian probes.</footer>
+</main>
+<script>
+const data=/* DATA */;
+const el=id=>document.getElementById(id);
+const names={cpu8:"CPU8",metal:"Metal",forward8:"Forward8",half8:"Half8",share8:"Share8",queue8:"Queue8",tail8:"Tail8",dense8:"Dense8"};
+const mean=a=>a.reduce((s,t)=>s+t,0)/a.length;
+const fmt=a=>mean(a).toFixed(2)+(a.length>1?" ± "+Math.sqrt(a.reduce((s,t)=>s+(t-mean(a))**2,0)/(a.length-1)).toFixed(2):"");
+const signed=n=>(n>0?"+":"")+n.toFixed(1)+"%";
+const repeated=n=>["D","E","DE"].includes(n);
+const sessions=Object.values(data.sessions);
+const group=(len,type)=>sessions.flatMap(s=>Object.entries(s.batches).filter(([k])=>k.length===len&&(type==="all"||repeated(k)===type)).flatMap(([,rows])=>rows));
+const score=(rows,k)=>rows.filter(r=>r.tests[k].passed).length;
+const ratio=(rows,k)=>score(rows,k)+" / "+rows.length;
+for(const f of data.sessions.first.batches.D)el("fit").add(new Option(String(f.seed)));
+el("primary").textContent=ratio(group(1,"all"),"primary");
+el("scale").textContent=ratio(group(2,"all"),"primary");
+el("load").textContent="Both totals compare against the faster of CPU8 and Queue8 in each pair. Median load was "+sessions.map(s=>s.load.toFixed(1)).join(" and ")+". The target was at most "+data.limit+" per session.";
+let active="D";
+function refresh(){
+ const id=el("session").value,k=el("comparison").value;
+ const mix=id==="mix",labels={ordered:"Ordered",shuffled:"Shuffled",none:"No rooms",half:"Half rooms"};
+ el("mix").hidden=!mix;
+ const batches=(mix?data.exploratory:data.sessions[id]).batches,all=el("fit").selectedIndex===0;
+ const pick=rows=>rows.filter(r=>all||String(r.seed)===el("fit").value);
+ const [arm,controls]=data.tests[k],left=names[arm],right=controls.length>1?(k==="all"?"Best alternative":"Faster CPU control"):names[controls[0]];
+ el("left").textContent=left;el("right").textContent=right;
+ const points=Object.entries(batches).map(([name,list])=>{
+  const rows=pick(list);
+  const a=rows.map(r=>r.ms[arm]),b=rows.map(r=>r.ms[r.tests[k].best]);
+  return {name,rows,a,b,pct:100*(1-mean(a)/mean(b)),worst:100*Math.min(...a.map((v,i)=>1-v/b[i]))};
+ });
+ if(!batches[active])active=mix?"ordered":active.length>2?"D":active.length===1?(id==="first"?"F":"H"):(id==="first"?"FG":"HI");
+ if(mix){
+  const selected=data.conditions[active].selected;
+  el("selected").textContent="Dense8 put "+Object.entries(selected).map(([k,n])=>n+" "+k).join(", ")+" on Metal. The session median load was "+data.exploratory.load.toFixed(1)+".";
+ }
+ const max=Math.max(...points.flatMap(x=>[mean(x.a),mean(x.b)]));
+ const plots=el("plots");plots.replaceChildren();
+ for(const x of points){
+  const b=document.createElement("button");
+  b.dataset.batch=x.name;b.className="pair";b.setAttribute("aria-pressed",String(active===x.name));
+  b.innerHTML='<span><strong>'+(mix?labels[x.name]:x.name)+'</strong><small>'+(mix?"Mix check":repeated(x.name)?"Replay":"New")+(x.name.length===2?" · 2×":"")+'</small></span><span class="bars"><i style="width:'+100*mean(x.a)/max+'%"></i><i style="width:'+100*mean(x.b)/max+'%"></i></span><span class="'+(x.pct>=0?"ok":"miss")+'">'+signed(x.pct)+'</span>';
+  b.onclick=()=>{active=x.name;refresh();plots.querySelector('[aria-pressed=true]').focus({preventScroll:true});};
+  plots.appendChild(b);
+ }
+ const x=points.find(p=>p.name===active),pass=score(x.rows,k);
+ el("scope").textContent=(mix?labels[active]:"Batch "+active)+" · "+(active.length!==2?"2,048 + 128":"4,096 + 256")+" grids";
+ el("delta").textContent=Math.abs(x.pct).toFixed(1)+(x.pct>=0?"% less time":"% more time");
+ el("format").textContent=all?"Mean ± sample SD across eight fits. Each fit uses the median of eight calls.":"Median of eight complete calls for fit "+x.rows[0].seed+".";
+ el("times").innerHTML=[[left,x.a],[all?right:names[x.rows[0].tests[k].best],x.b]].map(([label,v])=>'<div class="line"><span>'+label+'</span><strong>'+fmt(v)+' ms</strong></div>').join("");
+ el("pass").textContent=all?pass+" of 8 fits saved at least 10%.":(pass?"Passed":"Missed")+" the 10% target.";
+ el("worst").textContent=all?"Smallest paired saving was "+x.worst.toFixed(2)+"%.":"Fastest overall was "+names[x.rows[0].winner]+".";
+ el("why").textContent=({primary:"The baseline can choose CPU8 or Queue8 separately for each fit.",all:"The best of all seven other strategies is selected separately for each fit.",cpu:"CPU8 uses eight contiguous shards per grid size.",queue:"Queue8 uses the same CPU work queue as Dense8. All mazes stay on the CPU.",selection:"Tail8 sends the last quarter of the small batch to Metal. This comparison includes the cost of choosing the densest quarter.",previous:"Share8 sends half the small batch to Metal and uses eight equal CPU shards per size.",tail:"Tail8 sends the last quarter of the small batch to Metal and skips density sorting.",balance:"Queue8 uses smaller work units than CPU8. Both use only the CPU."})[k];
+ const values=p=>x.rows.map(r=>r.ms[p]);
+ const gpu={cpu8:0,metal:2176,forward8:2048,half8:64,share8:1024,queue8:0,tail8:512,dense8:512};
+ el("context").textContent=(mix?labels[active]:"Batch "+active)+" · "+el("fit").value;
+ el("rank").innerHTML=[...data.policies].sort((a,b)=>mean(values(a))-mean(values(b))).map(p=>'<tr><td class="'+(p===arm?"ok":"")+'">'+names[p]+'</td><td>'+(gpu[p]*(mix?1:active.length)).toLocaleString("en-US")+'</td><td>'+fmt(values(p))+'</td></tr>').join("");
+ el("counts").textContent=left+" · pairs saving at least 10% across all fits and sessions";
+ el("matrix").innerHTML=[1,2].map(n=>'<tr><td>'+(n===1?"Base":"Double")+'</td>'+[true,false,"all"].map(t=>'<td>'+ratio(group(n,t),k)+'</td>').join("")+'</tr>').join("");
+ el("again").textContent=left+" · "+el("fit").value;
+ el("change").textContent="Positive changes in this table indicate a slower second session.";
+ el("replay").innerHTML=["D","E","DE"].map(n=>{
+  const [a,b]=sessions.map(s=>mean(pick(s.batches[n]).map(r=>r.ms[arm])));
+  return '<tr><td>'+n+'</td><td>'+a.toFixed(2)+'</td><td>'+b.toFixed(2)+'</td><td>'+signed(100*(b/a-1))+'</td></tr>';
+ }).join("");
+}
+for(const id of ["comparison","session","fit"])el(id).onchange=refresh;
+refresh();
+</script>
+</html>
