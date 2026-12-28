@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D1.9 · Learning when to stop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101a22;color:#f0f5ee;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:950px;padding:24px;margin:auto}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,4vw,33px);line-height:1.24;letter-spacing:-.035em}
+h2{font-size:16px;font-weight:600}small{font-size:12px;color:#a6c3d0;letter-spacing:.09em}
+p,footer{color:#b9cbd2;font-size:14px}p{margin:10px 0 17px}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+article{min-width:0}article:first-child h2{color:#66e6cd}
+canvas{background:#071018;display:block;width:100%;aspect-ratio:1;margin:9px 0 6px;border-radius:5px}
+button,select{background:#192b39;color:inherit;border:1px solid #3e5c6e;border-radius:7px;font:inherit;padding:9px 13px;cursor:pointer}
+button:hover{background:#294657}#play{color:#10202b;background:#66e6cd;border-color:transparent;font-weight:600;min-width:85px}
+input{width:100%;margin:12px 0 10px;accent-color:#66e6cd;cursor:pointer}
+.status{font-size:14px;color:#c7d6dc}nav{justify-content:flex-start;gap:8px}
+output{margin-left:auto;font-weight:600}footer{margin:20px 0 0;padding-top:12px;border-top:1px solid #354650;font-size:13px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#cfdee4;margin-top:12px}
+i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+@media(max-width:600px){main{padding:14px}section{gap:10px}h2,.status{font-size:13px}header select{width:100%}
+button{font-size:14px;padding:9px 10px}output{margin:2px 0;width:100%}article .row{gap:2px;align-items:start;flex-direction:column}footer{margin-top:10px}.legend{gap:8px}}
+@media(max-width:400px){nav{display:grid;grid-template-columns:1fr 1fr}output{grid-column:1/-1}button,select{min-height:44px}}
+</style>
+<main>
+<header>
+<div><small>JGAR &nbsp; / &nbsp; D1.9 &nbsp; / &nbsp; MAZE STUDY</small><h1>Learning when to stop</h1></div>
+<select id="pick" aria-label="Example maze"><option>31 × 31 · Multiple shortest paths</option><option>101 × 101 · Multiple shortest paths</option><option>31 × 31 · Long tree path</option><option>21 × 21 · Adjacent endpoints</option></select>
+</header>
+<p id="summary"></p>
+<section>
+<article><div class="row"><h2>D1.9 · Learned stop</h2><span id="newtime"></span></div>
+<canvas id="left" aria-label="D1.9 moves as the wave spreads"></canvas>
+<div class="status" id="newstate"></div></article>
+<article><div class="row"><h2>D1.8 · Full wave</h2><span id="oldtime"></span></div>
+<canvas id="right" aria-label="D1.8 waits for the full wave before moving"></canvas>
+<div class="status" id="oldstate"></div></article>
+</section>
+<input type="range" min="1" id="step" aria-label="Current tick">
+<nav><button id="play">Play</button><button id="reset">Start</button><button id="halt">D1.9 stop</button><button id="end">End</button><output id="counter" for="step"></output></nav>
+<div class="legend"><span><i style="background:#344556"></i>Unreached</span><span><i style="background:#498abc"></i>Wave</span><span><i style="background:#66e6cd"></i>Path</span><span>● Token</span><span style="color:#ffbc67">◇ Goal</span></div>
+<footer>Gate 101901 sees only the token’s symbol and nearby symbols. A positive score stops execution. Both runs use route model 96101. D1.9 can move before the wave finishes.</footer>
+</main>
+<script>
+const records = /* RECORDINGS */;
+const get = id => document.getElementById(id);
+const step=get("step"), pick=get("pick");
+let current, handle=0, at=1;
+function draw(canvas,t,hops,started){
+  const {n,wave,path}=current;
+  const size=Math.floor(1250/n);
+  if(canvas.width!==size*n)canvas.width=canvas.height=size*n;
+  const c=canvas.getContext("2d");
+  const cell=(i,color)=>{
+    c.fillStyle=color;
+    c.fillRect((i%n)*size,Math.floor(i/n)*size,size,size);
+  };
+  for(let i=0;i<wave.length;i++){
+    cell(i,!wave[i]?"#071018":wave[i]<=t?"#498abc":"#344556");
+  }
+  if(started)for(let i=0;i<=hops;i++)cell(path[i],"#66e6cd");
+  const center=i=>[(i%n+0.5)*size,(Math.floor(i/n)+0.5)*size];
+  const radius=Math.max(13,size*.57);
+  c.lineWidth=Math.max(3,size*.12);
+  c.strokeStyle="#071018";
+  c.fillStyle="#ffffff";
+  c.beginPath();
+  c.arc(...center(path[hops]),radius,0,Math.PI*2);
+  c.fill();c.stroke();
+  c.save();c.translate(...center(path.at(-1)));c.rotate(Math.PI/4);
+  c.fillStyle="#ffbc67";c.fillRect(-radius,-radius,2*radius,2*radius);
+  c.strokeRect(-radius,-radius,2*radius,2*radius);c.restore();
+  if(hops===path.length-1){
+    c.fillStyle="#071018";c.beginPath();c.arc(...center(path[hops]),radius*.4,0,Math.PI*2);c.fill();
+  }
+}
+function show(t){
+  const {obs,oldWave,path,end,logits}=current;
+  const d=path.length-1;
+  at=Math.max(1,Math.min(t,end));step.value=at;
+  const a=Math.min(at,obs.length);
+  const hops=Math.max(0,a-d-1);
+  const oldHops=Math.min(d,Math.max(0,at-oldWave));
+  draw(get("left"),a,hops,true);
+  draw(get("right"),at,oldHops,at>=oldWave);
+  get("newstate").textContent=(a===obs.length?"Stopped":hops?"Moving":"Waiting")+" · Gate "+logits[obs[a-1]].toFixed(2);
+  get("oldstate").textContent=(at===end?"Stopped":at<oldWave?"Waiting for wave":"Walking")+" · "+oldHops+" / "+d+" moves";
+  get("counter").textContent="Tick "+at+" of "+end;
+}
+function pause(){
+  cancelAnimationFrame(handle);handle=0;get("play").textContent="Play";
+}
+function select(){
+  pause();current=records[pick.selectedIndex];
+  const {obs,path,end}=current;step.max=end;
+  get("summary").textContent=(path.length-1)+" moves. Both recover the exact path. D1.9 finishes "+(end-obs.length)+" ticks earlier.";
+  get("newtime").textContent=obs.length+" ticks";
+  get("oldtime").textContent=end+" ticks";
+  show(obs.length);
+}
+get("play").onclick=()=>{
+  if(handle){pause();return}
+  if(at===current.end || at===current.obs.length)show(1);
+  const origin=performance.now(),first=at;
+  get("play").textContent="Pause";
+  function frame(t){
+    show(first+Math.floor((t-origin)*current.end/10000));
+    if(at===current.end)pause();else handle=requestAnimationFrame(frame);
+  }
+  handle=requestAnimationFrame(frame);
+};
+step.oninput=()=>{pause();show(Number(step.value))};
+get("reset").onclick=()=>{pause();show(1)};
+get("halt").onclick=()=>{pause();show(current.obs.length)};
+get("end").onclick=()=>{pause();show(current.end)};
+pick.onchange=select;select();
+</script>
+</html>
