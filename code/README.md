@@ -29,6 +29,7 @@ This directory provides a minimal, modular PyTorch reference implementation of *
   - The [D2.0 scripts](scripts/d20/) test Jacobian-guided stopping on soft paths. See the [report](../experiments/d20/README.md) and [interactive comparison](../experiments/d20/results.html).
   - The [D2.1 scripts](scripts/d21/) test nonlinear transport. See the [timings and controls](../experiments/d21/README.md), [route and gate bounds](../experiments/d21/bounds.md) and [offline comparison](../experiments/d21/results.html).
   - The [D2.2 scripts](scripts/d22/) test frozen routes on Apple Metal. See the [CPU and GPU measurements](../experiments/d22/README.md) and [offline maze explorer](../experiments/d22/results.html).
+  - The [D2.3 scripts](scripts/d23/) time complete hybrid requests against serial and parallel CPU controls. See the [measurements and retest](../experiments/d23/README.md) and [offline timing explorer](../experiments/d23/results.html).
 - [`tests/`](./tests/) — Unit tests (`test_jgar.py`, `test_tier2_tier3.py`, `test_v2_residual_jacobian.py`, `test_zeroshot.py`) verifying task generators, BFS exactness, mathematical JVP and residual-$J_G$ identities, **strict LM causality under JVP/FD probes**, Track A zero-shot stopping, and end-to-end smoke tests across Tier 1, Tier 2, and Tier 3.
 
 ## Running a Tier 1 Experiment
