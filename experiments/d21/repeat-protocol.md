@@ -1,0 +1,5 @@
+# Follow-up · Recheck the cost and temperature controls
+
+The [initial scores](transfer.json) at `3047b76` passed the primary timing and stability tests. Stay matched the Jacobian at lower cost. The generic D2.1 linear code also executes normalization machinery at zero mixture weight. In addition, the constructed strip uses a warmer temperature than D2.0 originally used. Test both caveats before drawing a conclusion about the practical gain.
+
+Keep the same eight fits and 864 random mazes. Time three complete passes per fit, cyclically rotating by panel, fit and repeat. Use D2.1 mixed JVP, mixed stay and square stay. Use the original optimized D2.0 linear implementation for two additional controls, the D2.1 linear stay weights at 0.24 and the original D2.0 window stay weights at 0.08. Require exact on-time solutions and compare per-fit medians, reporting mean and sample SD across fits. Use the rectangular-capable D2.1 linear implementation for the 0.08 strip check since D2.0's native implementation takes square grids only. This follow-up uses previously scored layouts, with no refitting or changes to the primary decisions.

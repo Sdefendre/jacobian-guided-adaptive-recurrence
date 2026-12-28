@@ -1,0 +1,397 @@
+{
+  "fits_sha256": "69765968411b698e58627238dddefd287cf44a152ee4637e4c0f3876084ffa43",
+  "runs": [
+    {
+      "contexts": 211,
+      "near_contexts": 96,
+      "p_lower": 0.9809114073164452,
+      "near_lower": 0.998560970535643,
+      "strip_linear_upper": {
+        "first_possible": 0.41055668746552576,
+        "deadline": 6.192138375647239e-05
+      },
+      "seed": 110201,
+      "skip": {
+        "stay": {
+          "wait_upper": -6.105466049990739,
+          "moving_upper": -4.305897575606447,
+          "arrival_lower": 3.3091800468382444,
+          "certified": true
+        },
+        "lookahead": {
+          "wait_upper": -6.105414038127655,
+          "moving_upper": -4.261910712604414,
+          "arrival_lower": 3.4154136859670627,
+          "certified": true
+        },
+        "jgar": {
+          "wait_upper": -6.105058563611329,
+          "moving_upper": -0.7784074593845348,
+          "arrival_lower": 2.4853375235080626,
+          "certified": true
+        }
+      },
+      "square": {
+        "stay": {
+          "wait_upper": -6.105449925376428,
+          "moving_upper": -4.306253822504513,
+          "arrival_lower": 3.738227787704715,
+          "certified": true
+        },
+        "lookahead": {
+          "wait_upper": -6.105456812501246,
+          "moving_upper": -4.2624711077521535,
+          "arrival_lower": 3.85139719312914,
+          "certified": true
+        },
+        "jgar": {
+          "certified": false,
+          "reason": "Coefficient signs outside this bound"
+        }
+      }
+    },
+    {
+      "contexts": 211,
+      "near_contexts": 96,
+      "p_lower": 0.9937334966754082,
+      "near_lower": 0.9990987322382558,
+      "strip_linear_upper": {
+        "first_possible": 0.41055668746552576,
+        "deadline": 1.322227059594494e-06
+      },
+      "seed": 110202,
+      "skip": {
+        "stay": {
+          "wait_upper": -6.0818033777758,
+          "moving_upper": -4.2926955404084275,
+          "arrival_lower": 3.2585292021600627,
+          "certified": true
+        },
+        "lookahead": {
+          "wait_upper": -6.081808183951916,
+          "moving_upper": -4.249075210922288,
+          "arrival_lower": 3.364143855637509,
+          "certified": true
+        },
+        "jgar": {
+          "wait_upper": -6.081800760112321,
+          "moving_upper": -0.7806514212212282,
+          "arrival_lower": 2.4375765415263855,
+          "certified": true
+        }
+      },
+      "square": {
+        "stay": {
+          "wait_upper": -6.08179858904939,
+          "moving_upper": -4.292869084628177,
+          "arrival_lower": 3.7153951110969925,
+          "certified": true
+        },
+        "lookahead": {
+          "wait_upper": -6.081803855469124,
+          "moving_upper": -4.249270585636558,
+          "arrival_lower": 3.8281048509683124,
+          "certified": true
+        },
+        "jgar": {
+          "certified": false,
+          "reason": "Coefficient signs outside this bound"
+        }
+      }
+    },
+    {
+      "contexts": 211,
+      "near_contexts": 96,
+      "p_lower": 0.9931642850899304,
+      "near_lower": 0.9995419614378642,
+      "strip_linear_upper": {
+        "first_possible": 0.41055668746552576,
+        "deadline": 1.1725370182460271e-05
+      },
+      "seed": 110203,
+      "skip": {
+        "stay": {
+          "wait_upper": -6.072006003390559,
+          "moving_upper": -4.289155130831958,
+          "arrival_lower": 3.2863482527351136,
+          "certified": true
+        },
+        "lookahead": {
+          "wait_upper": -6.071965801041341,
+          "moving_upper": -4.2455382810526565,
+          "arrival_lower": 3.3918091084612856,
+          "certified": true
+        },
+        "jgar": {
+          "wait_upper": -6.071717126791349,
+          "moving_upper": -0.7858886249535932,
+          "arrival_lower": 2.468668447165522,
+          "certified": true
+        }
+      },
+      "square": {
+        "stay": {
+          "wait_upper": -6.071999580514694,
+          "moving_upper": -4.289281956867027,
+          "arrival_lower": 3.70213482525046,
+          "certified": true
+        },
+        "lookahead": {
+          "wait_upper": -6.072001899545873,
+          "moving_upper": -4.245791421834948,
+          "arrival_lower": 3.814547839473065,
+          "certified": true
+        },
+        "jgar": {
+          "certified": false,
+          "reason": "Coefficient signs outside this bound"
+        }
+      }
+    },
+    {
+      "contexts": 211,
+      "near_contexts": 96,
+      "p_lower": 0.955213949383627,
+      "near_lower": 0.9990703594416137,
+      "strip_linear_upper": {
+        "first_possible": 0.41055668746552576,
+        "deadline": 0.0001866108530202045
+      },
+      "seed": 110204,
+      "skip": {
+        "stay": {
+          "wait_upper": -6.063041156098372,
+          "moving_upper": -4.276461611006057,
+          "arrival_lower": 3.2393494385712147,
+          "certified": true
+        },
+        "lookahead": {
+          "wait_upper": -6.0552766286044175,
+          "moving_upper": -4.206031023187661,
+          "arrival_lower": 3.3850967900777222,
+          "certified": true
+        },
+        "jgar": {
+          "wait_upper": -6.054547239188707,
+          "moving_upper": -0.6060923452562028,
+          "arrival_lower": 2.646159630231335,
+          "certified": true
+        }
+      },
+      "square": {
+        "stay": {
+          "wait_upper": -6.063010871229251,
+          "moving_upper": -4.277142362598005,
+          "arrival_lower": 3.6975239595740677,
+          "certified": true
+        },
+        "lookahead": {
+          "wait_upper": -6.063013083964662,
+          "moving_upper": -4.2336498089218715,
+          "arrival_lower": 3.809836375473432,
+          "certified": true
+        },
+        "jgar": {
+          "certified": false,
+          "reason": "Coefficient signs outside this bound"
+        }
+      }
+    },
+    {
+      "contexts": 211,
+      "near_contexts": 96,
+      "p_lower": 0.9622243710822289,
+      "near_lower": 0.9942311620171563,
+      "strip_linear_upper": {
+        "first_possible": 0.41055668746552576,
+        "deadline": 1.3654976692922817e-05
+      },
+      "seed": 110205,
+      "skip": {
+        "stay": {
+          "wait_upper": -6.084738566037237,
+          "moving_upper": -4.296833702700524,
+          "arrival_lower": 3.3151913717640262,
+          "certified": true
+        },
+        "lookahead": {
+          "wait_upper": -6.084748787046172,
+          "moving_upper": -4.252965530301197,
+          "arrival_lower": 3.421156309141645,
+          "certified": true
+        },
+        "jgar": {
+          "wait_upper": -6.084742199978432,
+          "moving_upper": -0.7734661337280266,
+          "arrival_lower": 2.489175918325092,
+          "certified": true
+        }
+      },
+      "square": {
+        "stay": {
+          "wait_upper": -6.08471275682694,
+          "moving_upper": -4.297656162771088,
+          "arrival_lower": 3.7440394241281405,
+          "certified": true
+        },
+        "lookahead": {
+          "wait_upper": -6.084725303857452,
+          "moving_upper": -4.253903122085312,
+          "arrival_lower": 3.8571219151366316,
+          "certified": true
+        },
+        "jgar": {
+          "certified": false,
+          "reason": "Coefficient signs outside this bound"
+        }
+      }
+    },
+    {
+      "contexts": 211,
+      "near_contexts": 96,
+      "p_lower": 0.9722073921060198,
+      "near_lower": 0.9987425481605526,
+      "strip_linear_upper": {
+        "first_possible": 0.41055668746552576,
+        "deadline": 4.717888548494379e-06
+      },
+      "seed": 110206,
+      "skip": {
+        "stay": {
+          "wait_upper": -6.050745231842358,
+          "moving_upper": -4.272351409892245,
+          "arrival_lower": 3.252941529485111,
+          "certified": true
+        },
+        "lookahead": {
+          "wait_upper": -6.0507465295783565,
+          "moving_upper": -4.228883476669841,
+          "arrival_lower": 3.357910738108536,
+          "certified": true
+        },
+        "jgar": {
+          "wait_upper": -6.050740210375033,
+          "moving_upper": -0.7826984825707646,
+          "arrival_lower": 2.4345258599475854,
+          "certified": true
+        }
+      },
+      "square": {
+        "stay": {
+          "wait_upper": -6.050716303225443,
+          "moving_upper": -4.272884509947732,
+          "arrival_lower": 3.6876774260799356,
+          "certified": true
+        },
+        "lookahead": {
+          "wait_upper": -6.050717042899235,
+          "moving_upper": -4.229521855301299,
+          "arrival_lower": 3.79970886596999,
+          "certified": true
+        },
+        "jgar": {
+          "certified": false,
+          "reason": "Coefficient signs outside this bound"
+        }
+      }
+    },
+    {
+      "contexts": 211,
+      "near_contexts": 96,
+      "p_lower": 0.9802205404558679,
+      "near_lower": 0.9990472710318572,
+      "strip_linear_upper": {
+        "first_possible": 0.41055668746552576,
+        "deadline": 8.662187950233979e-06
+      },
+      "seed": 110207,
+      "skip": {
+        "stay": {
+          "wait_upper": -6.1247055899886576,
+          "moving_upper": -4.318871674672712,
+          "arrival_lower": 3.3526063474616308,
+          "certified": true
+        },
+        "lookahead": {
+          "wait_upper": -6.124705800913757,
+          "moving_upper": -4.274726505554558,
+          "arrival_lower": 3.459325365049893,
+          "certified": true
+        },
+        "jgar": {
+          "wait_upper": -6.124710850757835,
+          "moving_upper": -0.7707007812995303,
+          "arrival_lower": 2.52206970350822,
+          "certified": true
+        }
+      },
+      "square": {
+        "stay": {
+          "wait_upper": -6.124688224379936,
+          "moving_upper": -4.319190941495112,
+          "arrival_lower": 3.7768202480774673,
+          "certified": true
+        },
+        "lookahead": {
+          "wait_upper": -6.124688619628745,
+          "moving_upper": -4.275115006695634,
+          "arrival_lower": 3.8907203584742738,
+          "certified": true
+        },
+        "jgar": {
+          "certified": false,
+          "reason": "Coefficient signs outside this bound"
+        }
+      }
+    },
+    {
+      "contexts": 211,
+      "near_contexts": 96,
+      "p_lower": 0.8558787519591947,
+      "near_lower": 0.9986228919454782,
+      "strip_linear_upper": {
+        "first_possible": 0.41055668746552576,
+        "deadline": 0.00019092550762978854
+      },
+      "seed": 110208,
+      "skip": {
+        "stay": {
+          "wait_upper": -6.115378197681002,
+          "moving_upper": -4.308123971553747,
+          "arrival_lower": 3.30052487010621,
+          "certified": true
+        },
+        "lookahead": {
+          "wait_upper": -6.1153354910285005,
+          "moving_upper": -4.263804070184112,
+          "arrival_lower": 3.4067693650984037,
+          "certified": true
+        },
+        "jgar": {
+          "wait_upper": -6.11518683263017,
+          "moving_upper": -0.7788072721985128,
+          "arrival_lower": 2.460317202784856,
+          "certified": true
+        }
+      },
+      "square": {
+        "stay": {
+          "wait_upper": -6.115345163076288,
+          "moving_upper": -4.3090805051647845,
+          "arrival_lower": 3.7402113768059224,
+          "certified": true
+        },
+        "lookahead": {
+          "wait_upper": -6.11534562860813,
+          "moving_upper": -4.2650081937303135,
+          "arrival_lower": 3.853444826963981,
+          "certified": true
+        },
+        "jgar": {
+          "certified": false,
+          "reason": "Coefficient signs outside this bound"
+        }
+      }
+    }
+  ]
+}
