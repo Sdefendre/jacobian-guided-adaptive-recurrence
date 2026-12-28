@@ -11,7 +11,7 @@ from scripts.d22.models import models
 from .calibrate import read_plan
 from .data import ROOT, CELLS, build, generate, prior
 from .evaluate import PANELS, summary
-from .measure import environment, measure, order, warmup
+from .measure import checkpoints, environment, measure, order, warmup
 from .router import POLICIES, runtime
 
 
@@ -67,8 +67,7 @@ def main():
     args = parser.parse_args()
     if args.out.exists():
         parser.error("Use a fresh output")
-    if args.cache:
-        args.cache.mkdir()
+    folder = checkpoints(args.out, args.cache)
     start = monotonic()
     plan, pin = read_plan()
     raw = (ROOT / "results.json").read_bytes()
@@ -87,7 +86,13 @@ def main():
             blocks = {}
             for cell, rotations in sequence(i):
                 blocks[cell] = measure(
-                    solve, batch, fit, cell, rotations, choice(*CELLS[cell])
+                    solve,
+                    batch,
+                    fit,
+                    cell,
+                    rotations,
+                    choice(*CELLS[cell]),
+                    checkpoint=folder / f"{i}_C_{cell}.json",
                 )
             totals = summary(blocks, 0)
             row = dict(seed=fit[0], blocks=blocks, totals=totals)

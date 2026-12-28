@@ -9,6 +9,7 @@ import numpy as np
 import torch
 
 from scripts.d22.models import PINS
+from scripts.d22.evaluate import save
 from scripts.d23.data import targets
 from scripts.d23.evaluate import grade, correct
 from .data import CELLS, request
@@ -94,7 +95,14 @@ def check_trials(rows, refs, rotations, selection=None):
     return ms
 
 
-def measure(solve, batch, fit, cell, rotations, selection=None):
+def checkpoints(out, cache):
+    """Every run gets a fresh directory even when panels are not requested."""
+    folder = cache if cache is not None else out.with_name(out.name + ".blocks")
+    folder.mkdir()
+    return folder
+
+
+def measure(solve, batch, fit, cell, rotations, selection=None, *, checkpoint):
     seed, route, opts = fit
     model = opts["square_stay"]
     data = request(batch, cell)
@@ -103,27 +111,45 @@ def measure(solve, batch, fit, cell, rotations, selection=None):
     _, workers = CELLS[cell]
     rows = {}
     load = os.getloadavg()[0]
-    for rotation in rotations:
-        for k in rotation:
-            start = perf_counter_ns()
-            tag, output = solve(k, x, workers, route, model)
-            elapsed = perf_counter_ns() - start
-            row = rows.setdefault(k, dict(choice=tag, wall_ns=[], device_ns=[]))
-            row["wall_ns"].append(elapsed)
-            row["device_ns"].append(round(sum(y.device for y in output) * 1e9))
-            scores = grade(output, data)
-            for result, score in zip(output, scores, strict=True):
-                n = score["n"] if result.device else 0
-                if tag == "half":
-                    n //= 2
-                score["gpu_cases"] = n
-                score["gpu_columns"] = int(
-                    result.stats[len(result.ticks) - n :, 0].sum()
-                )
-            del output, result
-            if tag != row["choice"] or row.setdefault("sides", scores) != scores:
-                raise ArithmeticError(f"Unstable choice or output {seed} {cell} {k}")
-    ms = check_trials(rows, refs, rotations, selection)
-    return dict(
-        seed=seed, cell=cell, load=load, refs=refs, order=rotations, trials=rows, ms=ms
+    block = dict(
+        seed=seed, cell=cell, load=load, refs=refs, order=rotations, trials=rows
     )
+    attempt = {}
+    try:
+        for rep, rotation in enumerate(rotations):
+            for k in rotation:
+                attempt = dict(stage="dispatch", round=rep, policy=k)
+                start = perf_counter_ns()
+                tag, output = solve(k, x, workers, route, model)
+                elapsed = perf_counter_ns() - start
+                attempt.update(stage="grade", choice=tag, wall_ns=elapsed)
+                row = rows.setdefault(k, dict(choice=tag, wall_ns=[], device_ns=[]))
+                row["wall_ns"].append(elapsed)
+                row["device_ns"].append(round(sum(y.device for y in output) * 1e9))
+                scores = grade(output, data)
+                for result, score in zip(output, scores, strict=True):
+                    n = score["n"] if result.device else 0
+                    if tag == "half":
+                        n //= 2
+                    score["gpu_cases"] = n
+                    score["gpu_columns"] = int(
+                        result.stats[len(result.ticks) - n :, 0].sum()
+                    )
+                del output, result
+                attempt.update(stage="compare", sides=scores)
+                if tag != row["choice"] or row.setdefault("sides", scores) != scores:
+                    raise ArithmeticError(
+                        f"Unstable choice or output {seed} {cell} {k}"
+                    )
+        attempt = dict(stage="validate")
+        block["ms"] = check_trials(rows, refs, rotations, selection)
+    except (Exception, KeyboardInterrupt) as exc:
+        if attempt.get("stage") == "dispatch":
+            attempt["wall_ns"] = perf_counter_ns() - start
+        attempt.update(error=type(exc).__name__, message=str(exc))
+        if hasattr(exc, "failures"):
+            attempt.update(failures=exc.failures, rejected_seconds=exc.seconds)
+        save(checkpoint, dict(block, status="failed", failure=attempt))
+        raise
+    save(checkpoint, block)
+    return block

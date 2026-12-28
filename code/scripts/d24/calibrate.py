@@ -9,7 +9,7 @@ from time import perf_counter_ns
 from scripts.d22.evaluate import save
 from scripts.d22.models import models, PINS
 from .data import ROOT, CELLS, generate, prior
-from .measure import environment, warmup, measure, order, check_trials
+from .measure import checkpoints, environment, warmup, measure, order, check_trials
 from .router import FIXED, runtime
 
 
@@ -47,8 +47,7 @@ def main():
     args = parser.parse_args()
     if args.out.exists():
         parser.error("Use a fresh output")
-    if args.cache:
-        args.cache.mkdir()
+    folder = checkpoints(args.out, args.cache)
     fit = models()[0]
     seen = prior()
     start = perf_counter_ns()
@@ -59,7 +58,14 @@ def main():
         start = perf_counter_ns()
         warmup(solve, batch, fit, FIXED)
         blocks = {
-            cell: measure(solve, batch, fit, cell, order(i, True))
+            cell: measure(
+                solve,
+                batch,
+                fit,
+                cell,
+                order(i, True),
+                checkpoint=folder / (cell + ".json"),
+            )
             for i, cell in enumerate(CELLS)
         }
         table = pick(blocks)

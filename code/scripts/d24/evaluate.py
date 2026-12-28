@@ -13,7 +13,7 @@ from scripts.d22.models import models
 from scripts.d23.data import targets
 from .calibrate import read_plan
 from .data import ROOT, BUDGETS, CELLS, generate, prior, request
-from .measure import environment, measure, order, warmup
+from .measure import checkpoints, environment, measure, order, warmup
 from .router import FIXED, POLICIES, runtime
 
 CONDITIONS = ("ordinary", "competing")
@@ -128,8 +128,7 @@ def main():
     args = parser.parse_args()
     if args.out.exists():
         parser.error("Use a new destination")
-    if args.cache:
-        args.cache.mkdir()
+    folder = checkpoints(args.out, args.cache)
     start = monotonic()
     plan, sha = read_plan()
     fits = models()
@@ -160,10 +159,9 @@ def main():
                         cell,
                         rotations,
                         plan["table"][cell],
+                        checkpoint=folder / f"{i}_{condition}_{panel}_{cell}.json",
                     )
                     scores[panel][cell] = block
-                    if args.cache:
-                        save(args.cache / f"{i}_{condition}_{panel}_{cell}.json", block)
             totals = {
                 name: summary(blocks, plan["cost_ns"])
                 for name, blocks in scores.items()
