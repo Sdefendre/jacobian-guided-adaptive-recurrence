@@ -1,0 +1,7 @@
+# Exploratory follow-up · Local scratch memory
+
+The first [locked experiment](transfer.json) passed transfer in all eight fits. Full sharpening ran faster than the same-temperature linear rule. It beat the original cool linear GPU rule by 10% in only one fit and lost to the CPU in all eight. The original implementation keeps even the active cells in device buffers. The long 65 × 65 batches dominate GPU time.
+
+Test a second Metal implementation specifically for the three learned stay rules. Keep the same transport probabilities, gate weights, float32 arithmetic, synchronous wave and full output. Place the field, wave queue and compact mass lists in threadgroup memory. A bounded local list must signal overflow, never drop positive mass. During the initial stationary phase before the wave has reached the start, the mass is exactly one at the start, every non-bias feature is zero and only the intercept can fire. Skip redundant mass arithmetic on those ticks while advancing the wave normally.
+
+Use all 640 locked cases again and remeasure all three CPU counterparts. Require the exact same masks and stopping ticks as the original GPU run. Use the same warmup, three passes, rotation, paired timings and 10% criteria on these three methods. Save results separately. These are exploratory measurements. They cannot amend the first study. No Jacobian speed claim can be made from this follow-up.

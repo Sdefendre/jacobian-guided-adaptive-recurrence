@@ -1,0 +1,5787 @@
+{
+  "commit": "e0ea0a0",
+  "status": "invalid",
+  "failing_seed": 110204,
+  "code": 4,
+  "reason": "Packed incoming list exceeded 256 cells. No scores for this seed.",
+  "completed": [
+    {
+      "seed": 110201,
+      "single": {
+        "sizes": {
+          "33": {
+            "square_stay": {
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 1008037,
+                "extra_columns": 0,
+                "max_spread": 0.0003774522093198396,
+                "max_drift": 2.220446049250313e-16,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.014081207977142185,
+                  0.013830833020620048,
+                  0.013592875038739294
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 248087,
+                "extra_columns": 0,
+                "max_spread": 0.00037747621536254883,
+                "max_drift": 0.0,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.010382000007666647,
+                  0.016912708000745624,
+                  0.018478957994375378
+                ],
+                "device": [
+                  0.009870874986518174,
+                  0.015620874997694045,
+                  0.018041541683487594
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "cool_stay": {
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 364603,
+                "extra_columns": 0,
+                "max_spread": 7.331371307373047e-06,
+                "max_drift": 5.960464477539062e-07,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.013757209002505988,
+                  0.012175500043667853,
+                  0.01588916702894494
+                ],
+                "device": [
+                  0.01335295831086114,
+                  0.011341208301018924,
+                  0.014951499993912876
+                ]
+              },
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 5918526,
+                "extra_columns": 0,
+                "max_spread": 7.3372903559576486e-06,
+                "max_drift": 6.8833827526759706e-15,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.046079249994363636,
+                  0.046183833037503064,
+                  0.045541291998233646
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "linear_stay": {
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 12858112,
+                "extra_columns": 0,
+                "max_spread": 0.04228245868875247,
+                "max_drift": 2.4202861936828413e-14,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.0986008329782635,
+                  0.09733033296652138,
+                  0.09785770799499005
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 1658805,
+                "extra_columns": 0,
+                "max_spread": 0.04228490591049194,
+                "max_drift": 3.337860107421875e-06,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.023880666005425155,
+                  0.025404750020243227,
+                  0.041914125031325966
+                ],
+                "device": [
+                  0.02306658332236111,
+                  0.025009125005453825,
+                  0.041040125011932105
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            }
+          },
+          "65": {
+            "square_stay": {
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 205803,
+                "extra_columns": 0,
+                "max_spread": 0.00037747621536254883,
+                "max_drift": 0.0,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.016359125031158328,
+                  0.01462045795051381,
+                  0.01907537499209866
+                ],
+                "device": [
+                  0.015958125004544854,
+                  0.013769583369139582,
+                  0.01816054165828973
+                ]
+              },
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 819292,
+                "extra_columns": 0,
+                "max_spread": 0.0003774522093198396,
+                "max_drift": 2.220446049250313e-16,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.010582542046904564,
+                  0.010546833043918014,
+                  0.01078208297258243
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "cool_stay": {
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 323241,
+                "extra_columns": 0,
+                "max_spread": 7.331371307373047e-06,
+                "max_drift": 2.0265579223632812e-06,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.021814500039909035,
+                  0.022109749959781766,
+                  0.021455499983858317
+                ],
+                "device": [
+                  0.02140450000297278,
+                  0.021590250020381063,
+                  0.02043245837558061
+                ]
+              },
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 5895650,
+                "extra_columns": 0,
+                "max_spread": 7.3372903559576486e-06,
+                "max_drift": 2.631228568361621e-14,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.04375300003448501,
+                  0.044115500000771135,
+                  0.044409000023733824
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "linear_stay": {
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 19283864,
+                "extra_columns": 0,
+                "max_spread": 0.08541487513175583,
+                "max_drift": 1.0513812043200232e-13,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.14819929201621562,
+                  0.1510161249898374,
+                  0.15658537502167746
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 1552013,
+                "extra_columns": 0,
+                "max_spread": 0.08541780710220337,
+                "max_drift": 9.298324584960938e-06,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.05970520799746737,
+                  0.05633070896146819,
+                  0.06501187500543892
+                ],
+                "device": [
+                  0.058739000000059605,
+                  0.05588724999688566,
+                  0.06446062499890104
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            }
+          }
+        },
+        "totals": {
+          "square_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 1827329,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.024413375067524612,
+              "max_drift": 2.220446049250313e-16
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 453890,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.03327183303190395,
+              "gpu_seconds": 0.0315790000022389,
+              "max_drift": 0.0
+            }
+          },
+          "cool_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 11814176,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.09019474999513477,
+              "max_drift": 2.631228568361621e-14
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 687844,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.03557170904241502,
+              "gpu_seconds": 0.03475745831383392,
+              "max_drift": 2.0265579223632812e-06
+            }
+          },
+          "linear_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 32141976,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.24887383298482746,
+              "max_drift": 1.0513812043200232e-13
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 3210818,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.0851099580177106,
+              "gpu_seconds": 0.08374812500551343,
+              "max_drift": 9.298324584960938e-06
+            }
+          }
+        },
+        "decision": {
+          "transfer": true,
+          "sharpening": false,
+          "same_temperature": true,
+          "acceleration": false
+        }
+      },
+      "packed": {
+        "sizes": {
+          "33": {
+            "square_stay": {
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 1008037,
+                "extra_columns": 0,
+                "max_spread": 0.0003774522093198396,
+                "max_drift": 2.220446049250313e-16,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.016304707969538867,
+                  0.014208417036570609,
+                  0.013986125006340444
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 248087,
+                "extra_columns": 0,
+                "max_spread": 0.00037747621536254883,
+                "max_drift": 0.0,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.009528083028271794,
+                  0.00764279201393947,
+                  0.00868949998402968
+                ],
+                "device": [
+                  0.008100666687823832,
+                  0.006799250026233494,
+                  0.008214125002268702
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "cool_stay": {
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 364603,
+                "extra_columns": 0,
+                "max_spread": 7.331371307373047e-06,
+                "max_drift": 5.960464477539062e-07,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.01009924995014444,
+                  0.009551082970574498,
+                  0.011382459022570401
+                ],
+                "device": [
+                  0.009599499986506999,
+                  0.008625624992419034,
+                  0.007651125022675842
+                ]
+              },
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 5918526,
+                "extra_columns": 0,
+                "max_spread": 7.3372903559576486e-06,
+                "max_drift": 6.8833827526759706e-15,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.05165929201757535,
+                  0.04640983301214874,
+                  0.0472931670374237
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "linear_stay": {
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 12858112,
+                "extra_columns": 0,
+                "max_spread": 0.04228245868875247,
+                "max_drift": 2.4202861936828413e-14,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.10029270802624524,
+                  0.09946350002428517,
+                  0.09705079201376066
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 1658805,
+                "extra_columns": 0,
+                "max_spread": 0.04228490591049194,
+                "max_drift": 3.337860107421875e-06,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.0266947079799138,
+                  0.03453058400191367,
+                  0.023479958006646484
+                ],
+                "device": [
+                  0.02567050000652671,
+                  0.03408045833930373,
+                  0.022676416614558548
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            }
+          },
+          "65": {
+            "square_stay": {
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 205803,
+                "extra_columns": 0,
+                "max_spread": 0.00037747621536254883,
+                "max_drift": 0.0,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.016314207983668894,
+                  0.0151133329491131,
+                  0.015729583043139428
+                ],
+                "device": [
+                  0.015791458368767053,
+                  0.014650124998297542,
+                  0.014804458303842694
+                ]
+              },
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 819292,
+                "extra_columns": 0,
+                "max_spread": 0.0003774522093198396,
+                "max_drift": 2.220446049250313e-16,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.010756874980870634,
+                  0.010633791971486062,
+                  0.013178666995372623
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "cool_stay": {
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 323241,
+                "extra_columns": 0,
+                "max_spread": 7.331371307373047e-06,
+                "max_drift": 2.0265579223632812e-06,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.028774833015631884,
+                  0.020845540973823518,
+                  0.019874499994330108
+                ],
+                "device": [
+                  0.018355124979279935,
+                  0.020450958341825753,
+                  0.018377458327449858
+                ]
+              },
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 5895650,
+                "extra_columns": 0,
+                "max_spread": 7.3372903559576486e-06,
+                "max_drift": 2.631228568361621e-14,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.061372124997433275,
+                  0.05070679198252037,
+                  0.06581708299927413
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "linear_stay": {
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 19283864,
+                "extra_columns": 0,
+                "max_spread": 0.08541487513175583,
+                "max_drift": 1.0513812043200232e-13,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.2540350839844905,
+                  0.14903750002849847,
+                  0.15023558301618323
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 1552013,
+                "extra_columns": 0,
+                "max_spread": 0.08541780710220337,
+                "max_drift": 9.298324584960938e-06,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.09148912504315376,
+                  0.07331454096129164,
+                  0.071211707952898
+                ],
+                "device": [
+                  0.090630708320532,
+                  0.07252775004599243,
+                  0.0706115416251123
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            }
+          }
+        },
+        "totals": {
+          "square_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 1827329,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.024965292017441243,
+              "max_drift": 2.220446049250313e-16
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 453890,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.02441908302716911,
+              "gpu_seconds": 0.022905124991666526,
+              "max_drift": 0.0
+            }
+          },
+          "cool_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 11814176,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.10866529203485698,
+              "max_drift": 2.631228568361621e-14
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 687844,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.030944790923967957,
+              "gpu_seconds": 0.027003083319868892,
+              "max_drift": 2.0265579223632812e-06
+            }
+          },
+          "linear_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 32141976,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.2496990830404684,
+              "max_drift": 1.0513812043200232e-13
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 3210818,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.10000924894120544,
+              "gpu_seconds": 0.09819825005251914,
+              "max_drift": 9.298324584960938e-06
+            }
+          }
+        },
+        "decision": {
+          "transfer": true,
+          "sharpening": true,
+          "same_temperature": true,
+          "acceleration": false
+        }
+      },
+      "identical": true
+    },
+    {
+      "seed": 110202,
+      "packed": {
+        "sizes": {
+          "33": {
+            "square_stay": {
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 234155,
+                "extra_columns": 0,
+                "max_spread": 3.9696693420410156e-05,
+                "max_drift": 0.0,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.007940583978779614,
+                  0.010651750024408102,
+                  0.008647792041301727
+                ],
+                "device": [
+                  0.007509125047363341,
+                  0.007617208349984139,
+                  0.007539083308074623
+                ]
+              },
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 952708,
+                "extra_columns": 0,
+                "max_spread": 3.9692305824678975e-05,
+                "max_drift": 1.1102230246251565e-16,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.013862791995052248,
+                  0.03564195899525657,
+                  0.01882879197364673
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "cool_stay": {
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 257399,
+                "extra_columns": 0,
+                "max_spread": 2.384185791015625e-07,
+                "max_drift": 0.0,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.007801333034876734,
+                  0.012694125005509704,
+                  0.008699666999746114
+                ],
+                "device": [
+                  0.006919708335772157,
+                  0.007481874956283718,
+                  0.007871958310715854
+                ]
+              },
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 4521632,
+                "extra_columns": 0,
+                "max_spread": 2.5008361725920025e-07,
+                "max_drift": 7.327471962526033e-15,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.038871040975209326,
+                  0.07816266699228436,
+                  0.04699291696306318
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "linear_stay": {
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 11255213,
+                "extra_columns": 0,
+                "max_spread": 0.026687647903967826,
+                "max_drift": 2.708944180085382e-14,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.09503799997037277,
+                  0.10866804199758917,
+                  0.0910787500324659
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 1187150,
+                "extra_columns": 0,
+                "max_spread": 0.026688039302825928,
+                "max_drift": 4.410743713378906e-06,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.026398791000247,
+                  0.019371124973986298,
+                  0.01884154201252386
+                ],
+                "device": [
+                  0.025494250003248453,
+                  0.018420833337586373,
+                  0.018330333346966654
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            }
+          },
+          "65": {
+            "square_stay": {
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 194263,
+                "extra_columns": 0,
+                "max_spread": 3.9696693420410156e-05,
+                "max_drift": 0.0,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.01657500001601875,
+                  0.016854583052918315,
+                  0.016032124985940754
+                ],
+                "device": [
+                  0.016166499990504235,
+                  0.016313624975737184,
+                  0.015159125032369047
+                ]
+              },
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 776718,
+                "extra_columns": 0,
+                "max_spread": 3.9692305824678975e-05,
+                "max_drift": 1.1102230246251565e-16,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.010231541004031897,
+                  0.010225625010207295,
+                  0.010196749994065613
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "cool_stay": {
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 4289746,
+                "extra_columns": 0,
+                "max_spread": 2.5008361725920025e-07,
+                "max_drift": 2.6423307986078726e-14,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.035235999966971576,
+                  0.03474062500754371,
+                  0.034727292018942535
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 217832,
+                "extra_columns": 0,
+                "max_spread": 2.384185791015625e-07,
+                "max_drift": 0.0,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.013855499972123653,
+                  0.014936416991986334,
+                  0.014804666978307068
+                ],
+                "device": [
+                  0.013394000008702278,
+                  0.014382166671566665,
+                  0.014337916683871299
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "linear_stay": {
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 15471028,
+                "extra_columns": 0,
+                "max_spread": 0.0543699021865055,
+                "max_drift": 9.903189379656396e-14,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.12816054199356586,
+                  0.12531033402774483,
+                  0.12696283299010247
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 1078715,
+                "extra_columns": 0,
+                "max_spread": 0.05437016487121582,
+                "max_drift": 1.3470649719238281e-05,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.06474016699939966,
+                  0.05685725004877895,
+                  0.054212542017921805
+                ],
+                "device": [
+                  0.06425012496765703,
+                  0.056247000000439584,
+                  0.05380200000945479
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            }
+          }
+        },
+        "totals": {
+          "square_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 1729426,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.029054416983854026,
+              "max_drift": 1.1102230246251565e-16
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 428418,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.025222792057320476,
+              "gpu_seconds": 0.02370558329857886,
+              "max_drift": 0.0
+            }
+          },
+          "cool_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 8811378,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.0817335419706069,
+              "max_drift": 2.6423307986078726e-14
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 475231,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.023504333978053182,
+              "gpu_seconds": 0.021819791640155017,
+              "max_drift": 0.0
+            }
+          },
+          "linear_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 26726241,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.22200083296047524,
+              "max_drift": 9.903189379656396e-14
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 2265865,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.07622837502276525,
+              "gpu_seconds": 0.07466783333802596,
+              "max_drift": 1.3470649719238281e-05
+            }
+          }
+        },
+        "decision": {
+          "transfer": true,
+          "sharpening": false,
+          "same_temperature": true,
+          "acceleration": true
+        }
+      },
+      "single": {
+        "sizes": {
+          "33": {
+            "square_stay": {
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 234155,
+                "extra_columns": 0,
+                "max_spread": 3.9696693420410156e-05,
+                "max_drift": 0.0,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.014480917016044259,
+                  0.015379499993287027,
+                  0.013629332999698818
+                ],
+                "device": [
+                  0.011827208334580064,
+                  0.014347249991260469,
+                  0.012559874972794205
+                ]
+              },
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 952708,
+                "extra_columns": 0,
+                "max_spread": 3.9692305824678975e-05,
+                "max_drift": 1.1102230246251565e-16,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.015611915965564549,
+                  0.01303879200713709,
+                  0.01420083298580721
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "cool_stay": {
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 257399,
+                "extra_columns": 0,
+                "max_spread": 2.384185791015625e-07,
+                "max_drift": 0.0,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.01212700002361089,
+                  0.017309166956692934,
+                  0.011152958031743765
+                ],
+                "device": [
+                  0.011268874979577959,
+                  0.016845833335537463,
+                  0.01025624998146668
+                ]
+              },
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 4521632,
+                "extra_columns": 0,
+                "max_spread": 2.5008361725920025e-07,
+                "max_drift": 7.327471962526033e-15,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.03968041599728167,
+                  0.04031595797277987,
+                  0.04169833299238235
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "linear_stay": {
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 11255213,
+                "extra_columns": 0,
+                "max_spread": 0.026687647903967826,
+                "max_drift": 2.708944180085382e-14,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.11533433297881857,
+                  0.10663141700206324,
+                  0.09105641703354195
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 1187150,
+                "extra_columns": 0,
+                "max_spread": 0.026688039302825928,
+                "max_drift": 4.410743713378906e-06,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.02996933297254145,
+                  0.018408209027256817,
+                  0.03753991599660367
+                ],
+                "device": [
+                  0.021097916644066572,
+                  0.016508041706401855,
+                  0.037028666643891484
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            }
+          },
+          "65": {
+            "square_stay": {
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 194263,
+                "extra_columns": 0,
+                "max_spread": 3.9696693420410156e-05,
+                "max_drift": 0.0,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.013802500034216791,
+                  0.017058499972335994,
+                  0.013289374997839332
+                ],
+                "device": [
+                  0.01327820832375437,
+                  0.016303791664540768,
+                  0.012251958309207112
+                ]
+              },
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 776718,
+                "extra_columns": 0,
+                "max_spread": 3.9692305824678975e-05,
+                "max_drift": 1.1102230246251565e-16,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.011949291976634413,
+                  0.010995207994710654,
+                  0.01118191605200991
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "cool_stay": {
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 4289746,
+                "extra_columns": 0,
+                "max_spread": 2.5008361725920025e-07,
+                "max_drift": 2.6423307986078726e-14,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.0366417919867672,
+                  0.03733212500810623,
+                  0.03881883301073685
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 217832,
+                "extra_columns": 0,
+                "max_spread": 2.384185791015625e-07,
+                "max_drift": 0.0,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.013651375018525869,
+                  0.01539320795563981,
+                  0.015646499989088625
+                ],
+                "device": [
+                  0.012999666680116206,
+                  0.0140255416627042,
+                  0.014643291651736945
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "linear_stay": {
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 15471028,
+                "extra_columns": 0,
+                "max_spread": 0.0543699021865055,
+                "max_drift": 9.903189379656396e-14,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.12863854097668082,
+                  0.14377941697603092,
+                  0.1341811660095118
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 1078715,
+                "extra_columns": 0,
+                "max_spread": 0.05437016487121582,
+                "max_drift": 1.3470649719238281e-05,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.046882708033081144,
+                  0.04184933297801763,
+                  0.03750616597244516
+                ],
+                "device": [
+                  0.046063791669439524,
+                  0.04102462501032278,
+                  0.03696216666139662
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            }
+          }
+        },
+        "totals": {
+          "square_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 1729426,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.02538274903781712,
+              "max_drift": 1.1102230246251565e-16
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 428418,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.02828341705026105,
+              "gpu_seconds": 0.025838083296548575,
+              "max_drift": 0.0
+            }
+          },
+          "cool_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 8811378,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.0776480829808861,
+              "max_drift": 2.6423307986078726e-14
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 475231,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.0275202079792507,
+              "gpu_seconds": 0.025294416642282158,
+              "max_drift": 0.0
+            }
+          },
+          "linear_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 26726241,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.24081258301157504,
+              "max_drift": 9.903189379656396e-14
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 2265865,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.07181866595055908,
+              "gpu_seconds": 0.06212254165438935,
+              "max_drift": 1.3470649719238281e-05
+            }
+          }
+        },
+        "decision": {
+          "transfer": true,
+          "sharpening": false,
+          "same_temperature": true,
+          "acceleration": false
+        }
+      },
+      "identical": true
+    },
+    {
+      "seed": 110203,
+      "single": {
+        "sizes": {
+          "33": {
+            "square_stay": {
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 236969,
+                "extra_columns": 0,
+                "max_spread": 4.738569259643555e-05,
+                "max_drift": 0.0,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.016034208005294204,
+                  0.014448957983404398,
+                  0.015367207990493625
+                ],
+                "device": [
+                  0.015491083322558552,
+                  0.013498499989509583,
+                  0.01442887500161305
+                ]
+              },
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 969493,
+                "extra_columns": 0,
+                "max_spread": 4.7370075153319036e-05,
+                "max_drift": 1.1102230246251565e-16,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.013036208983976394,
+                  0.013350041990634054,
+                  0.012880499998573214
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "cool_stay": {
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 5429219,
+                "extra_columns": 0,
+                "max_spread": 3.2605196986779106e-07,
+                "max_drift": 8.881784197001252e-15,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.04338887502672151,
+                  0.043819000013172626,
+                  0.04403358302079141
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 321953,
+                "extra_columns": 0,
+                "max_spread": 2.980232238769531e-07,
+                "max_drift": 0.0,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.013857249985449016,
+                  0.018829707987606525,
+                  0.02142391598317772
+                ],
+                "device": [
+                  0.012959000014234334,
+                  0.018387958349194378,
+                  0.020510166650637984
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "linear_stay": {
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 12456508,
+                "extra_columns": 0,
+                "max_spread": 0.013650376088186422,
+                "max_drift": 2.3314683517128287e-14,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.09971433400642127,
+                  0.09569099999498576,
+                  0.0945820829947479
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 1470560,
+                "extra_columns": 0,
+                "max_spread": 0.013650774955749512,
+                "max_drift": 3.337860107421875e-06,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.035103124973829836,
+                  0.03797279205173254,
+                  0.04446241701953113
+                ],
+                "device": [
+                  0.034084458369761705,
+                  0.03739154170034453,
+                  0.044035833328962326
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            }
+          },
+          "65": {
+            "square_stay": {
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 197540,
+                "extra_columns": 0,
+                "max_spread": 4.738569259643555e-05,
+                "max_drift": 0.0,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.015380957978777587,
+                  0.01754579198313877,
+                  0.013270791969262064
+                ],
+                "device": [
+                  0.014782833342906088,
+                  0.01709524996113032,
+                  0.012335999985225499
+                ]
+              },
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 791446,
+                "extra_columns": 0,
+                "max_spread": 4.7370075153319036e-05,
+                "max_drift": 1.1102230246251565e-16,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.010281374969054013,
+                  0.010451957990881056,
+                  0.010276749962940812
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "cool_stay": {
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 5307651,
+                "extra_columns": 0,
+                "max_spread": 3.2605196986779106e-07,
+                "max_drift": 3.064215547965432e-14,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.04097237501991913,
+                  0.04071495798416436,
+                  0.040634708013385534
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 292073,
+                "extra_columns": 0,
+                "max_spread": 2.980232238769531e-07,
+                "max_drift": 0.0,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.014327375043649226,
+                  0.020086665987037122,
+                  0.02004145795945078
+                ],
+                "device": [
+                  0.013919249991886318,
+                  0.019194791675545275,
+                  0.019634124997537583
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "linear_stay": {
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 1379930,
+                "extra_columns": 0,
+                "max_spread": 0.02800828218460083,
+                "max_drift": 1.3113021850585938e-05,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.05834262497955933,
+                  0.050703292014077306,
+                  0.06956666702171788
+                ],
+                "device": [
+                  0.057894291705451906,
+                  0.04975120833842084,
+                  0.069129541690927
+                ]
+              },
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 18262383,
+                "extra_columns": 0,
+                "max_spread": 0.02800542350411439,
+                "max_drift": 8.881784197001252e-14,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.14382958400528878,
+                  0.14322958403499797,
+                  0.14212166698416695
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            }
+          }
+        },
+        "totals": {
+          "square_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 1760939,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.023317583953030407,
+              "max_drift": 1.1102230246251565e-16
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 434509,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.030748165969271213,
+              "gpu_seconds": 0.02921170834451914,
+              "max_drift": 0.0
+            }
+          },
+          "cool_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 10736870,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.08453395799733698,
+              "max_drift": 3.064215547965432e-14
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 614026,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.03887116594705731,
+              "gpu_seconds": 0.03758275002473965,
+              "max_drift": 0.0
+            }
+          },
+          "linear_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 30718891,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.23892058402998373,
+              "max_drift": 8.881784197001252e-14
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 2850490,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.09631541703129187,
+              "gpu_seconds": 0.09528583340579644,
+              "max_drift": 1.3113021850585938e-05
+            }
+          }
+        },
+        "decision": {
+          "transfer": true,
+          "sharpening": true,
+          "same_temperature": true,
+          "acceleration": false
+        }
+      },
+      "packed": {
+        "sizes": {
+          "33": {
+            "square_stay": {
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 236969,
+                "extra_columns": 0,
+                "max_spread": 4.738569259643555e-05,
+                "max_drift": 0.0,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.009516416990663856,
+                  0.008724166022147983,
+                  0.007266458007507026
+                ],
+                "device": [
+                  0.008719208301045,
+                  0.007779958308674395,
+                  0.00650945829693228
+                ]
+              },
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 969493,
+                "extra_columns": 0,
+                "max_spread": 4.7370075153319036e-05,
+                "max_drift": 1.1102230246251565e-16,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.013520165986847132,
+                  0.013214875012636185,
+                  0.013039333978667855
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "cool_stay": {
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 5429219,
+                "extra_columns": 0,
+                "max_spread": 3.2605196986779106e-07,
+                "max_drift": 8.881784197001252e-15,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.043983542011119425,
+                  0.04373037500772625,
+                  0.044149458000902086
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 321953,
+                "extra_columns": 0,
+                "max_spread": 2.980232238769531e-07,
+                "max_drift": 0.0,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.009669292019680142,
+                  0.00906150002265349,
+                  0.009615791961550713
+                ],
+                "device": [
+                  0.008747416664846241,
+                  0.008656958350911736,
+                  0.008661791624035686
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "linear_stay": {
+              "cpu": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 12456508,
+                "extra_columns": 0,
+                "max_spread": 0.013650376088186422,
+                "max_drift": 2.3314683517128287e-14,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.09570516704116017,
+                  0.09458479098975658,
+                  0.09521045896690339
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 512,
+                "mask": 512,
+                "exact": 512,
+                "earliest": 512,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 131652,
+                "extra_calls": 0,
+                "columns": 1470560,
+                "extra_columns": 0,
+                "max_spread": 0.013650774955749512,
+                "max_drift": 3.337860107421875e-06,
+                "mask_digest": "26de8f5be6649ae6058ceaf37eae3c4fc6acdf372738ae6991605119f67021fc",
+                "tick_digest": "d89c44535a3b396bd324790ff260800a34653775a361064ea7691cf47dcc5b5b",
+                "families": {
+                  "islands": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15544
+                  },
+                  "rooms": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 15488
+                  },
+                  "slalom": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 84596
+                  },
+                  "forks": {
+                    "n": 128,
+                    "mask": 128,
+                    "exact": 128,
+                    "earliest": 128,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 16024
+                  }
+                },
+                "wall": [
+                  0.022782167012337595,
+                  0.031603333016391844,
+                  0.02511791599681601
+                ],
+                "device": [
+                  0.021646125009283423,
+                  0.030781875015236437,
+                  0.024695708299987018
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            }
+          },
+          "65": {
+            "square_stay": {
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 197540,
+                "extra_columns": 0,
+                "max_spread": 4.738569259643555e-05,
+                "max_drift": 0.0,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.01729050005087629,
+                  0.014803625002969056,
+                  0.016324917029123753
+                ],
+                "device": [
+                  0.01644345832755789,
+                  0.014392749988473952,
+                  0.015474791696760803
+                ]
+              },
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 791446,
+                "extra_columns": 0,
+                "max_spread": 4.7370075153319036e-05,
+                "max_drift": 1.1102230246251565e-16,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.010490207991097122,
+                  0.010359083011280745,
+                  0.010601499991025776
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "cool_stay": {
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 5307651,
+                "extra_columns": 0,
+                "max_spread": 3.2605196986779106e-07,
+                "max_drift": 3.064215547965432e-14,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.0414172500022687,
+                  0.04194912500679493,
+                  0.04116500000236556
+                ],
+                "device": []
+              },
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 292073,
+                "extra_columns": 0,
+                "max_spread": 2.980232238769531e-07,
+                "max_drift": 0.0,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.01813145901542157,
+                  0.019335582968778908,
+                  0.017968208994716406
+                ],
+                "device": [
+                  0.017524749971926212,
+                  0.018551499990280718,
+                  0.01754425000399351
+                ]
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            },
+            "linear_stay": {
+              "metal": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 1379930,
+                "extra_columns": 0,
+                "max_spread": 0.02800828218460083,
+                "max_drift": 1.3113021850585938e-05,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.06813870795303956,
+                  0.06896050000796095,
+                  0.06766649999190122
+                ],
+                "device": [
+                  0.06774133333237842,
+                  0.06806899997172877,
+                  0.06722899997839704
+                ]
+              },
+              "cpu": {
+                "n": 128,
+                "mask": 128,
+                "exact": 128,
+                "earliest": 128,
+                "early": 0,
+                "late": 0,
+                "timeouts": 0,
+                "rounds": 109908,
+                "extra_calls": 0,
+                "columns": 18262383,
+                "extra_columns": 0,
+                "max_spread": 0.02800542350411439,
+                "max_drift": 8.881784197001252e-14,
+                "mask_digest": "2217a5d5ef84bc5302e22be8e462013d49db69081ad03deb0e0ff17b5eb2a05e",
+                "tick_digest": "670c226275ed61c076807a86f187118931b3d3b2e77a0d7e1d8b09f40d9c7422",
+                "families": {
+                  "islands": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7972
+                  },
+                  "rooms": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 7968
+                  },
+                  "slalom": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 85532
+                  },
+                  "forks": {
+                    "n": 32,
+                    "mask": 32,
+                    "exact": 32,
+                    "earliest": 32,
+                    "early": 0,
+                    "late": 0,
+                    "timeouts": 0,
+                    "rounds": 8436
+                  }
+                },
+                "wall": [
+                  0.1430877920356579,
+                  0.14369516697479412,
+                  0.1421221669879742
+                ],
+                "device": []
+              },
+              "disagree": {
+                "mask": 0,
+                "ticks": 0
+              }
+            }
+          }
+        },
+        "totals": {
+          "square_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 1760939,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.023705083003733307,
+              "max_drift": 1.1102230246251565e-16
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 434509,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.025049083051271737,
+              "gpu_seconds": 0.0232547500054352,
+              "max_drift": 0.0
+            }
+          },
+          "cool_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 10736870,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.08540079201338813,
+              "max_drift": 3.064215547965432e-14
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 614026,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.027747250976972282,
+              "gpu_seconds": 0.026206041628029197,
+              "max_drift": 0.0
+            }
+          },
+          "linear_stay": {
+            "disagree": {
+              "mask": 0,
+              "ticks": 0
+            },
+            "cpu": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 30718891,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.2382982510025613,
+              "max_drift": 8.881784197001252e-14
+            },
+            "metal": {
+              "n": 640,
+              "exact": 640,
+              "earliest": 640,
+              "late": 0,
+              "early": 0,
+              "timeouts": 0,
+              "rounds": 241560,
+              "columns": 2850490,
+              "extra_columns": 0,
+              "extra_calls": 0,
+              "seconds": 0.09325662394985557,
+              "gpu_seconds": 0.09243704163236544,
+              "max_drift": 1.3113021850585938e-05
+            }
+          }
+        },
+        "decision": {
+          "transfer": true,
+          "sharpening": false,
+          "same_temperature": true,
+          "acceleration": false
+        }
+      },
+      "identical": true
+    }
+  ]
+}
