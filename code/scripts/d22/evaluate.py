@@ -20,6 +20,7 @@ from .metal import Metal
 
 TRIALS = 3
 BACKENDS = ("cpu", "metal")
+STAY = ("square_stay", "cool_stay", "linear_stay")
 
 
 def compare(a, b):
@@ -78,7 +79,7 @@ def grade(pred, y, d, arm):
 def bench(engines, batch, route, all_opts, i, j):
     x, y, d = batch
     seed = 122801 + 10 * i + j
-    names = list(METHODS)
+    names = list(all_opts)
     scores = {k: {} for k in names}
     for rep in range(TRIALS):
         shift = (rep + i + j) % len(names)
@@ -108,11 +109,11 @@ def bench(engines, batch, route, all_opts, i, j):
     return scores
 
 
-def totals(sizes):
+def totals(sizes, methods=METHODS):
     if set(sizes) != {str(k) for k in SIZES}:
         raise ValueError("Missing size")
     out = {}
-    for name in METHODS:
+    for name in methods:
         rows = [v[name] for v in sizes.values()]
         out[name] = dict(
             disagree={k: sum(r["disagree"][k] for r in rows) for k in ("mask", "ticks")}
@@ -176,6 +177,14 @@ def decisions(summary):
             and treatment["seconds"] <= 0.9 * baseline["seconds"]
         )
 
+    base = dict(
+        transfer=transfer,
+        sharpening=faster(m["cool_stay"]),
+        same_temperature=faster(m["linear_stay"]),
+        acceleration=faster(summary["square_stay"]["cpu"]),
+    )
+    if set(summary) == set(STAY):
+        return base
     j = m["skip_jgar"]
 
     def wins(name):
@@ -188,13 +197,7 @@ def decisions(summary):
         all(wins(a) for a in close)
         or (bool(ties) and all(j["seconds"] <= 0.9 * r["seconds"] for r in ties))
     )
-    return dict(
-        transfer=transfer,
-        sharpening=faster(m["cool_stay"]),
-        same_temperature=faster(m["linear_stay"]),
-        acceleration=faster(summary["square_stay"]["cpu"]),
-        distinct=distinct,
-    )
+    return dict(**base, distinct=distinct)
 
 
 def save(path, data):
@@ -205,11 +208,15 @@ def save(path, data):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--out", type=Path, default=ROOT / "transfer.json")
+    p.add_argument("--out", type=Path)
+    p.add_argument(
+        "--local", action="store_true", help="Stay-only local-memory follow-up"
+    )
     p.add_argument(
         "--cache", type=Path, help="New directory for panels and per-fit records"
     )
     args = p.parse_args()
+    args.out = args.out or ROOT / ("local.json" if args.local else "transfer.json")
     if args.out.exists():
         p.error("Use a new output")
     if args.cache:
@@ -217,6 +224,11 @@ def main():
     start = time.perf_counter()
     fits = models()
     info, batches = samples(args.cache)
+    if args.local:
+        original = json.loads((ROOT / "transfer.json").read_bytes())
+        if original["panels"] != info or original["pins"] != PINS:
+            raise ValueError("Unpaired study")
+        fits = [(s, r, {name: o[name] for name in STAY}) for s, r, o in fits]
     print(
         "Panel max path lengths",
         {k: max(v["lengths"]) for k, v in info.items()},
@@ -225,7 +237,10 @@ def main():
     cells = max(v[0].size for v in batches.values())
     count = max(len(v[0]) for v in batches.values())
     runs = []
-    with tempfile.TemporaryDirectory() as folder, Metal(folder, cells, count) as gpu:
+    with (
+        tempfile.TemporaryDirectory() as folder,
+        Metal(folder, cells, count, compact=args.local) as gpu,
+    ):
         engines = CPU(folder), Cold(folder), gpu
         print("Warming", gpu.name, flush=True)
         _, route, options = fits[0]
@@ -245,10 +260,21 @@ def main():
                     round(time.perf_counter() - start, 2),
                     flush=True,
                 )
-            summary = totals(scores)
+            summary = totals(scores, opts)
             run = dict(
                 seed=seed, sizes=scores, totals=summary, decision=decisions(summary)
             )
+            if args.local:
+                base = original["runs"][i]
+                if base["seed"] != seed:
+                    raise ValueError("Model mismatch")
+                run["identical"] = all(
+                    scores[n][a][backend][key] == base["sizes"][n][a][backend][key]
+                    for n in scores
+                    for a in STAY
+                    for backend in BACKENDS
+                    for key in ("mask_digest", "tick_digest")
+                )
             print(
                 seed,
                 run["decision"],

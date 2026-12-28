@@ -16,10 +16,10 @@ RESULT = np.dtype(
 
 
 class Metal:
-    def __init__(self, folder, cells, count):
+    def __init__(self, folder, cells, count, *, compact=False):
         if not 1 <= count <= 65536 or not count <= cells <= 2**24:
             raise ValueError("Invalid allocation")
-        dest = Path(folder) / "solver.dylib"
+        dest = Path(folder) / ("local.dylib" if compact else "solver.dylib")
         subprocess.run(
             [
                 "clang++",
@@ -39,7 +39,7 @@ class Metal:
         )
         lib = ct.CDLL(str(dest))
         p, u = ct.c_void_p, ct.c_uint32
-        lib.makeContext.argtypes = [ct.c_char_p, u, u, p]
+        lib.makeContext.argtypes = [ct.c_char_p, u, u, ct.c_bool, p]
         lib.makeContext.restype = p
         lib.releaseContext.argtypes = [p]
         lib.releaseContext.restype = None
@@ -47,9 +47,11 @@ class Metal:
         lib.launch.restype = ct.c_int
         self.lib = lib
         self.msg = ct.create_string_buffer(1024)
-        self.ctx = lib.makeContext(
-            (HERE / "route.metal").read_bytes(), cells, count, self.msg
-        )
+        self.compact = compact
+        source = (HERE / "route.metal").read_bytes()
+        if compact:
+            source += b"\n" + (HERE / "local.metal").read_bytes()
+        self.ctx = lib.makeContext(source, cells, count, compact, self.msg)
         if not self.ctx:
             raise RuntimeError(self.msg.value.decode())
         self.name = self.msg.value.decode()
@@ -85,6 +87,8 @@ class Metal:
         ):
             raise ValueError("Invalid grid or transport")
         x = np.ascontiguousarray(x)
+        if self.compact and (x.shape[1] > 65 or trace or arm != "stay"):
+            raise ValueError("Local kernel requires live stay gates and side <= 65")
         write = vector(route["write"], (3,))
         if not np.isin(write, [0, 1, 2]).all() or route["source"] != 3:
             raise ValueError("Invalid route")
