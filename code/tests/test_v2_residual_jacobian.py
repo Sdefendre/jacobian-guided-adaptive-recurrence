@@ -109,6 +109,15 @@ class TestV2ResidualJacobian(unittest.TestCase):
             for exact, fd in (("jgar_dir", "jgar_fd"), ("jgar_v2_dir", "jgar_v2_fd")):
                 self.assertLess((kappas(kind, fd) - kappas(kind, exact)).abs().max().item(), 1e-2, (kind, fd))
 
+    def test_unknown_mode_is_rejected_instead_of_running_residual_only(self):
+        for name in ("jgar_v2_df", "all"):
+            with self.assertRaisesRegex(ValueError, "Unknown mode"):
+                JGARTransformer(JGARConfig(d_model=24, n_heads=4, d_ff=48, mode=name))
+            with self.assertRaisesRegex(ValueError, "Unknown mode"):
+                JGARGridMazeModel(JGARGridMazeConfig(grid_size=7, d_model=24, n_heads=4, d_ff=48, mode=name))
+        with self.assertRaisesRegex(ValueError, "Unknown controller_type"):
+            JGARTransformer(JGARConfig(d_model=24, n_heads=4, d_ff=48, controller_type="gate"))
+
     def test_direct_g_fd_eliminates_fp32_cancellation_floor(self):
         """Verify direct-G FD matches exact JVP to <1e-4 even when ||h||>>1 and kappa_G<0.01."""
         torch.manual_seed(0)

@@ -947,6 +947,47 @@ Table~\ref{tab:confirmatory} and Figures~\ref{fig:maze-round2}--\ref{fig:lm-roun
   \item \textbf{Why a Valid Sensor Failed to Help a Learned Gate:} We identify two plausible mechanisms: (i)~under end-to-end PonderNet training, the hidden state $h^{(t)}$ and residual norm $\delta^{(t)}$ already expose sufficient in-distribution stopping cues for the halting MLP, leaving detached scalar $(\kappa_G, \rho_G)$ redundant; and (ii)~the geometric-prior KL regularizer compresses mean depth tightly around $1/\lambda_p$ ($\bar{T} \approx 4.0$ on Maze, $2.8$ on LM), leaving little dynamic headroom for subtle sensitivity signals to shift stopping trajectories.
 \end{enumerate}
 
+% For v1.0, place this subsection immediately after the Track A results.
+\subsection{Track E: The Cost of Residual Sensitivity on Apple Silicon}
+\label{sec:track-e-m3}
+
+How much of the recurrent computation must a stopping rule save to pay for its sensor? We isolate one term in this comparison by holding depth fixed and varying the implementation and cadence of the probe.
+
+\paragraph{Experimental protocol.}
+We use the Track~A causal language model architecture with one recurrent layer ($d=256$, eight heads, feed-forward width $1024$), batch size one, and six recurrent updates in \texttt{fp32}. For each seed ($1,2,3$), we initialize and freeze random weights and use synthetic token prefixes of length $L\in\{256,512,1024\}$. We compare a probe-free loop with four diagnostics at each cadence $m\in\{1,2\}$: direct-$G$ finite differences (FD, \eqref{eq:direct-g-fd}, $\eta_0=5\times10^{-4}$), exact \texttt{torch.func.jvp}, normalized residual magnitude, and a random scalar control. Both sensitivity implementations return per-token $(\kappa_G^{(t)},\rho_G^{(t)})$. We omit the final probe, giving five probes at $m=1$ and three at $m=2$. Each FD probe reuses the base residual and adds one forward pass. Each exact probe makes a separate JVP call.
+
+We run PyTorch~2.8.0 on one Apple M3 Pro (36~GiB, macOS~27.3.1), using four intra-op threads and one inter-op thread on CPU and native MPS with CPU fallback disabled. For each seed, length, and backend, we interleave all nine configurations over five warm-up and twenty timed rounds. We randomly permute the configurations and cyclically rotate their order within each nine-round block. Backend and length order remain fixed. Synchronized timings cover recurrent updates and scheduled diagnostics only, excluding setup, embedding, transfers, readout, and logging.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rlrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{$m=1$} & \multicolumn{2}{c}{$m=2$} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+$L$ & Backend & No probe & FD & JVP & FD & JVP \\
+\midrule
+256 & CPU & $9.362\pm2.590$ & $18.699\pm5.591$ & $46.047\pm9.801$ & $14.639\pm3.843$ & $30.399\pm4.281$ \\
+ & MPS & $4.605\pm0.146$ & $9.021\pm0.395$ & $30.518\pm2.308$ & $7.208\pm0.218$ & $19.687\pm1.088$ \\
+512 & CPU & $17.776\pm0.515$ & $33.484\pm0.861$ & $76.654\pm1.974$ & $27.201\pm0.662$ & $53.543\pm1.124$ \\
+ & MPS & $8.676\pm0.152$ & $16.334\pm0.247$ & $46.695\pm0.771$ & $13.282\pm0.229$ & $31.388\pm0.606$ \\
+1024 & CPU & $64.491\pm2.268$ & $118.802\pm2.603$ & $240.905\pm1.518$ & $98.650\pm8.011$ & $173.124\pm15.066$ \\
+ & MPS & $21.772\pm0.500$ & $41.041\pm0.806$ & $110.374\pm3.892$ & $33.856\pm0.701$ & $75.656\pm0.333$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Six-update latency (ms).} Entries report the mean $\pm$ sample SD across three seed medians (twenty runs per seed). The full sweep includes both scalar controls, for $3{,}240$ timings in total.}
+\label{tab:track-e-m3}
+\end{table}
+
+\paragraph{Numerical agreement.}
+We compare FD against exact JVP outside the timed loop. At $m=1$, pooling token--step pairs across seeds within each native backend and length, median absolute errors range from $1.643\times10^{-4}$ to $1.664\times10^{-4}$ for $\kappa_G$ and from $1.497\times10^{-4}$ to $1.608\times10^{-4}$ for $\rho_G$. The largest errors are $1.0311\times10^{-3}$ and $1.0342\times10^{-3}$, respectively, both on CPU at $L=1024$. All $172{,}032$ comparison records across both cadences and both reference schedules (native and shared CPU states) are finite. These observations are dependent and we specified no acceptance tolerance. In all 162 first-round checks, probe counts matched the schedule and final states matched the corresponding probe-free state exactly.
+
+\paragraph{Implications for Track~A.}
+FD costs less than exact JVP in every matched cell of Table~\ref{tab:track-e-m3}. Yet even FD takes $1.84$--$2.00\times$ the probe-free latency at $m=1$ and $1.53$--$1.57\times$ at $m=2$ (ratios of table means). At $L=1024$ on MPS, switching from JVP to FD at $m=2$ lowers latency from $75.656$ to $33.856$~ms, leaving $12.083$~ms above the baseline (computed before rounding). A stopping policy would still have to recover that cost or reduce the number of probes.
+
+In the FLOP model of \eqref{eq:breakeven}, a smaller $c_{\text{probe}}$ relaxes the requirement $\bar T/T_{\max}<1/(1+c_{\text{probe}}/m)$. Track~A charges the actual extra FD passes: relative to fixed depth, the LM validation NLL AUC penalty falls from $+0.0214$ to $+0.0119$ nats as $m$ rises from one to two, but remains positive. Our fixed schedules cost eleven and nine forward passes, respectively, against six without probes. Their latency ratios cannot substitute for FLOP coefficients or predict which probes survive early stopping. Random weights and fixed depth preclude claims about task quality or realized adaptive inference savings. Establishing such savings requires timing a trained stopping policy at matched quality, including its decision and readout costs. The measurements are specific to this hardware and software stack. The machine was shared (peak one-minute load average $6.82$, including the benchmark), and counterbalancing cannot eliminate background or thermal variation.
+
 %======================================================================
 \section{Open Collaboration and Pivoted Research Directions}
 \label{sec:contributions}

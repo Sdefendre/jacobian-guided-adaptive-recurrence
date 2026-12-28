@@ -1,0 +1,11 @@
+test_fixed_loop (test_pilot.PilotTests.test_fixed_loop) ... ok
+test_p95 (test_pilot.PilotTests.test_p95) ... ok
+test_schedule (test_pilot.PilotTests.test_schedule) ... ok
+test_source_hash (test_pilot.PilotTests.test_source_hash) ... ok
+test_summary (test_pilot.PilotTests.test_summary) ... ok
+test_syntax_and_imports (test_pilot.PilotTests.test_syntax_and_imports) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.012s
+
+OK

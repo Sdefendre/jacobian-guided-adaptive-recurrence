@@ -84,6 +84,21 @@ def _parse_seeds(spec: str) -> List[int]:
     return out
 
 
+def load_resumable(path: Path, settings: Dict[str, object]) -> List[Dict[str, object]]:
+    """Load finished seeds, refusing rows recorded under other settings.
+
+    Rows written before settings were recorded can only be checked on the fields they hold.
+    """
+    rows = json.loads(path.read_text())
+    for r in rows:
+        saved = r.get("settings", r)
+        changed = {k: (saved[k], v) for k, v in settings.items() if k in saved and saved[k] != v}
+        if changed:
+            detail = ", ".join(f"{k}: saved {a}, requested {b}" for k, (a, b) in changed.items())
+            raise ValueError(f"Cannot resume {path}: seed {r['seed']} used other settings ({detail})")
+    return rows
+
+
 def run_maze_seed(
     seed: int,
     device_str: str = "auto",
@@ -384,11 +399,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     seeds = _parse_seeds(args.seeds)
 
     if args.benchmark in ("maze", "both"):
+        settings: Dict[str, object] = dict(
+            grid_size=args.grid_size,
+            train_size=args.train_size,
+            eval_size=args.eval_size,
+            epochs=args.maze_epochs,
+            max_steps=args.maze_max_steps,
+            ood_max_steps=args.maze_ood_max_steps,
+        )
         out_path = Path(args.maze_output_json) if args.maze_output_json else None
         rows: List[Dict[str, object]] = []
         done_seeds = set()
         if out_path is not None and out_path.exists():
-            rows = json.loads(out_path.read_text())
+            rows = load_resumable(out_path, settings)
             done_seeds = {int(r["seed"]) for r in rows}
             print(f"[maze] Resuming with {len(done_seeds)} completed seed(s): {sorted(done_seeds)}", flush=True)
         if out_path is not None:
@@ -397,16 +420,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         for s in seeds:
             if s in done_seeds:
                 continue
-            res = run_maze_seed(
-                seed=s,
-                device_str=args.device,
-                grid_size=args.grid_size,
-                train_size=args.train_size,
-                eval_size=args.eval_size,
-                epochs=args.maze_epochs,
-                max_steps=args.maze_max_steps,
-                ood_max_steps=args.maze_ood_max_steps,
-            )
+            res = run_maze_seed(seed=s, device_str=args.device, **settings)  # type: ignore[arg-type]
+            res["settings"] = settings
             rows.append(res)
             rows.sort(key=lambda r: int(r["seed"]))
             if out_path is not None:
@@ -429,13 +444,24 @@ def main(argv: Sequence[str] | None = None) -> int:
         _print_maze_summary(rows)
 
     if args.benchmark in ("lm", "both"):
+        settings = dict(
+            dataset_name=args.dataset,
+            n_prelude_layers=args.lm_prelude_layers,
+            n_recurrent_layers=args.lm_recurrent_layers,
+            max_steps=args.lm_max_steps,
+            train_steps=args.lm_train_steps,
+            eval_batches=args.lm_eval_batches,
+            lr=args.lm_lr,
+            verify_state_freeze=not args.no_state_freeze,
+        )
+        lm_settings = dict(settings, tokenizer=args.tokenizer)
         print(f"\nLoading LM dataset '{args.dataset}' (tokenizer={args.tokenizer})...", flush=True)
         train_stream, val_stream, vocab_size, _ = load_lm_tokens(args.dataset, tokenizer_type=args.tokenizer)
         out_path = Path(args.lm_output_json) if args.lm_output_json else None
         rows = []
         done_seeds = set()
         if out_path is not None and out_path.exists():
-            rows = json.loads(out_path.read_text())
+            rows = load_resumable(out_path, lm_settings)
             done_seeds = {int(r["seed"]) for r in rows}
             print(f"[lm] Resuming with {len(done_seeds)} completed seed(s): {sorted(done_seeds)}", flush=True)
         if out_path is not None:
@@ -449,16 +475,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 train_stream=train_stream,
                 val_stream=val_stream,
                 vocab_size=vocab_size,
-                dataset_name=args.dataset,
                 device_str=args.device,
-                n_prelude_layers=args.lm_prelude_layers,
-                n_recurrent_layers=args.lm_recurrent_layers,
-                max_steps=args.lm_max_steps,
-                train_steps=args.lm_train_steps,
-                eval_batches=args.lm_eval_batches,
-                lr=args.lm_lr,
-                verify_state_freeze=not args.no_state_freeze,
+                **settings,  # type: ignore[arg-type]
             )
+            res["settings"] = lm_settings
             rows.append(res)
             rows.sort(key=lambda r: int(r["seed"]))
             if out_path is not None:

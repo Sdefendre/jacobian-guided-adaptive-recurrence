@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Dict, List, Literal, Optional
+from typing import Dict, List, Literal, Optional, get_args
 
 import torch
 import torch.nn as nn
@@ -48,6 +48,14 @@ ControllerMode = Literal[
 
 ControllerType = Literal["concat", "diag_only", "gated"]
 TaskLossType = Literal["halt", "uniform", "mix"]
+
+
+def check_controller(mode: str, controller_type: str) -> None:
+    """Reject unknown names, which would otherwise run as an unlabelled ``residual_only`` / ``concat`` arm."""
+    if mode not in get_args(ControllerMode):
+        raise ValueError(f"Unknown mode {mode!r}. Choose from {', '.join(get_args(ControllerMode))}")
+    if controller_type not in get_args(ControllerType):
+        raise ValueError(f"Unknown controller_type {controller_type!r}. Choose from {', '.join(get_args(ControllerType))}")
 
 
 @dataclass
@@ -220,6 +228,7 @@ class JGARTransformer(nn.Module):
 
     def __init__(self, cfg: JGARConfig):
         super().__init__()
+        check_controller(cfg.mode, cfg.controller_type)
         self.cfg = cfg
         self.token_emb = nn.Embedding(cfg.vocab_size, cfg.d_model)
         self.pos_emb = nn.Embedding(cfg.max_seq_len, cfg.d_model)

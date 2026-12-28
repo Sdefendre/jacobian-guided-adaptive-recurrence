@@ -1,0 +1,8 @@
+2026-12-28 UTC; adapted runner source SHA256 6fe783967b939fa044976ac6b8677710f94189e8cbefb43e2b2752877202d080
+Pinned upstream source hashes: matched.
+Six focused tests: PASS.
+Tiny L8, width32, seed1, one warmup/one timed repeat, CPU/MPS fallback=0, torch2.8.0: 18 timings, 256 error rows, 0 failures, 18 final-state/probe-count checks passed.
+Optional NumPy not installed warning; no NumPy used.
+Strict L256 saved-data verifier: PASS.
+Original L256 artifact bytes unchanged. No further L256 or larger benchmark run.
+This is a sanitized verification summary, not a verbatim console log.
