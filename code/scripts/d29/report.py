@@ -184,6 +184,34 @@ def summarize(rows, arm, rival):
     )
 
 
+def predicted_branch(info):
+    """Exploratory rule recorded after session one. No observed time enters."""
+    return "fixed256" if info["eligible"] < 256 and info["broad"] >= 1024 else "flex8"
+
+
+def proxy(rows, inputs):
+    """Reuse a control median. This proxy excludes the decision cost."""
+    proposed = []
+    agreement = 0
+    misses = []
+    for row in rows:
+        choice = predicted_branch(inputs[row["batch"]])
+        times = row["twice_ns"]
+        chosen = times[choice]
+        best = times[row["best"]]
+        agreement += int(best == chosen)
+        if 10 * chosen > 11 * best:
+            misses.append(
+                (row["batch"], row["seed"], choice, 100 * (chosen / best - 1))
+            )
+        proposed.append(dict(twice_ns={**times, "proxy": chosen}))
+    return dict(
+        agreement=agreement,
+        misses=misses,
+        **{k: summarize(proposed, "proxy", k) for k in ("best", "flex8", "fixed256")},
+    )
+
+
 def describe(data):
     for session, v in data["sessions"].items():
         print(session, {k: t for k, t in v.items() if k not in ("rows", "inputs")})
@@ -202,6 +230,7 @@ def describe(data):
                 print(arm, summarize(rows, arm, "best"))
         for title, names in (("main", MAIN), ("transfer", SHIFT)):
             rows = [r for r in v["rows"] if r["batch"] in names]
+            print(session, title, "Untimed proxy", proxy(rows, v["inputs"]))
             for arm in CANDIDATES:
                 print(session, title, arm, verdict(rows, arm))
                 for rival in (
