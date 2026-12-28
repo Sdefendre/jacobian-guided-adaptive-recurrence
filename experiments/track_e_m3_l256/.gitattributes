@@ -1,0 +1,2 @@
+# Preserve the byte-identical original CSV files and their RFC 4180 CRLF endings.
+*.csv -text whitespace=cr-at-eol

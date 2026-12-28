@@ -1,0 +1,73 @@
+{
+  "commit": "ed691c22405c2299083191464e899392d1131b6b",
+  "source_hashes": {
+    "lm.py": {
+      "git_blob_sha1": "4a93a1001b0579a3c1a06e0ae59e9739488bbaa9",
+      "sha256": "426e67c088e2b623101e09e89d67d5adaee465d7b8c51f3722d9b8b87aa74dc8"
+    },
+    "model.py": {
+      "git_blob_sha1": "00eec23d51d72de6aa678451540f7040450515bc",
+      "sha256": "3a9b540a9431d47d1c072656b801b25122f5cd3e571dea9d413f87ff44309af0"
+    },
+    "probes.py": {
+      "git_blob_sha1": "be673e281da4853fa834600101dc6073c742902e",
+      "sha256": "eeaff51a58c88c64792071bab7753dc0ca69841984e90d9ca08c15b7212598b3"
+    }
+  },
+  "script_sha256": "bd058352060bd34a955982f36cd9c20379f7c9d19794d480135cef34cd1421f3",
+  "mode": "COUNTERBALANCED_SWEEP",
+  "python": "3.12.10 (main, Apr  8 2025, 11:35:47) [Clang 16.0.0 (clang-1600.0.26.6)]",
+  "torch": "2.8.0",
+  "platform": "macOS-27.3.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "processor": "arm",
+  "hardware": {
+    "hw.model": "Mac15,7",
+    "hw.memsize": "38654705664",
+    "machdep.cpu.brand_string": "Apple M3 Pro",
+    "hw.ncpu": "12"
+  },
+  "macos": [
+    "27.3.1",
+    [
+      "",
+      "",
+      ""
+    ],
+    "arm64"
+  ],
+  "threads": 4,
+  "interop": 1,
+  "mps_built": true,
+  "mps_available": true,
+  "fallback": "0",
+  "backend_flags": {
+    "PYTORCH_ENABLE_MPS_FALLBACK": "0"
+  },
+  "args": {
+    "out": "sweep-L256",
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "lengths": [
+      256
+    ],
+    "backends": [
+      "cpu",
+      "mps"
+    ],
+    "warmup": 5,
+    "repeats": 20,
+    "threads": 4,
+    "smoke": false,
+    "rebuild": null,
+    "verify_only": false,
+    "expected_torch": "2.8.0"
+  },
+  "steps": 6,
+  "fd_step": 0.0005,
+  "weight_policy": "random frozen Track A architecture; no checkpoint; confirmed 2026-12-28 UTC",
+  "order_policy": "randomized cyclic balanced blocks of nine, per backend/seed/length/phase"
+}

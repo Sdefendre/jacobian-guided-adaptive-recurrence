@@ -1,0 +1,1 @@
+2026-12-28 UTC: 9 focused unittest tests PASS; 6 frozen pilot tests and 3 counterbalanced sweep tests. Tiny L8 width32 native CPU/MPS smoke: 36 timings / 256 comparison rows / 18 exact first-round parity/count checks / zero failures. No upstream suite claim.

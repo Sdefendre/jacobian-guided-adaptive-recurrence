@@ -1,0 +1,6752 @@
+[
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "warmup",
+    "round": 0,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "warmup",
+    "round": 1,
+    "configs": [
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "warmup",
+    "round": 2,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "warmup",
+    "round": 3,
+    "configs": [
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "warmup",
+    "round": 4,
+    "configs": [
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 0,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 1,
+    "configs": [
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 2,
+    "configs": [
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 3,
+    "configs": [
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 4,
+    "configs": [
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 5,
+    "configs": [
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 6,
+    "configs": [
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 7,
+    "configs": [
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 8,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 9,
+    "configs": [
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 10,
+    "configs": [
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 11,
+    "configs": [
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 12,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 13,
+    "configs": [
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 14,
+    "configs": [
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 15,
+    "configs": [
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 16,
+    "configs": [
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 17,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 18,
+    "configs": [
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 19,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "warmup",
+    "round": 0,
+    "configs": [
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "warmup",
+    "round": 1,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "warmup",
+    "round": 2,
+    "configs": [
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "warmup",
+    "round": 3,
+    "configs": [
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "warmup",
+    "round": 4,
+    "configs": [
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 0,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 1,
+    "configs": [
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 2,
+    "configs": [
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 3,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 4,
+    "configs": [
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 5,
+    "configs": [
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 6,
+    "configs": [
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 7,
+    "configs": [
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 8,
+    "configs": [
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 9,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 10,
+    "configs": [
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 11,
+    "configs": [
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 12,
+    "configs": [
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 13,
+    "configs": [
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 14,
+    "configs": [
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 15,
+    "configs": [
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 16,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 17,
+    "configs": [
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 18,
+    "configs": [
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 1,
+    "length": 512,
+    "phase": "timed",
+    "round": 19,
+    "configs": [
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "warmup",
+    "round": 0,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "warmup",
+    "round": 1,
+    "configs": [
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "warmup",
+    "round": 2,
+    "configs": [
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "warmup",
+    "round": 3,
+    "configs": [
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "warmup",
+    "round": 4,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 0,
+    "configs": [
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 1,
+    "configs": [
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 2,
+    "configs": [
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 3,
+    "configs": [
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 4,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 5,
+    "configs": [
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 6,
+    "configs": [
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 7,
+    "configs": [
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 8,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 9,
+    "configs": [
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 10,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 11,
+    "configs": [
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 12,
+    "configs": [
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 13,
+    "configs": [
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 14,
+    "configs": [
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 15,
+    "configs": [
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 16,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 17,
+    "configs": [
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 18,
+    "configs": [
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 19,
+    "configs": [
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "warmup",
+    "round": 0,
+    "configs": [
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "warmup",
+    "round": 1,
+    "configs": [
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "warmup",
+    "round": 2,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "warmup",
+    "round": 3,
+    "configs": [
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "warmup",
+    "round": 4,
+    "configs": [
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 0,
+    "configs": [
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 1,
+    "configs": [
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 2,
+    "configs": [
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 3,
+    "configs": [
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 4,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 5,
+    "configs": [
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 6,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 7,
+    "configs": [
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 8,
+    "configs": [
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 9,
+    "configs": [
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 10,
+    "configs": [
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 11,
+    "configs": [
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 12,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 13,
+    "configs": [
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 14,
+    "configs": [
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 15,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 16,
+    "configs": [
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 17,
+    "configs": [
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 18,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 2,
+    "length": 512,
+    "phase": "timed",
+    "round": 19,
+    "configs": [
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "warmup",
+    "round": 0,
+    "configs": [
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "warmup",
+    "round": 1,
+    "configs": [
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "warmup",
+    "round": 2,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "warmup",
+    "round": 3,
+    "configs": [
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "warmup",
+    "round": 4,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 0,
+    "configs": [
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 1,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 2,
+    "configs": [
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 3,
+    "configs": [
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 4,
+    "configs": [
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 5,
+    "configs": [
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 6,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 7,
+    "configs": [
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 8,
+    "configs": [
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 9,
+    "configs": [
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 10,
+    "configs": [
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 11,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 12,
+    "configs": [
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 13,
+    "configs": [
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 14,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 15,
+    "configs": [
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 16,
+    "configs": [
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 17,
+    "configs": [
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 18,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "cpu",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 19,
+    "configs": [
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "warmup",
+    "round": 0,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "warmup",
+    "round": 1,
+    "configs": [
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "warmup",
+    "round": 2,
+    "configs": [
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "warmup",
+    "round": 3,
+    "configs": [
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "warmup",
+    "round": 4,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 0,
+    "configs": [
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 1,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 2,
+    "configs": [
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 3,
+    "configs": [
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 4,
+    "configs": [
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 5,
+    "configs": [
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 6,
+    "configs": [
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 7,
+    "configs": [
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 8,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "direct_fd",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 9,
+    "configs": [
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 10,
+    "configs": [
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 11,
+    "configs": [
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 12,
+    "configs": [
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 13,
+    "configs": [
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 14,
+    "configs": [
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 15,
+    "configs": [
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 16,
+    "configs": [
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 17,
+    "configs": [
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "random_probe",
+        2
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 18,
+    "configs": [
+      [
+        "exact_jvp",
+        2
+      ],
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ]
+    ]
+  },
+  {
+    "backend": "mps",
+    "seed": 3,
+    "length": 512,
+    "phase": "timed",
+    "round": 19,
+    "configs": [
+      [
+        "residual_only",
+        2
+      ],
+      [
+        "no_probe",
+        0
+      ],
+      [
+        "random_probe",
+        2
+      ],
+      [
+        "random_probe",
+        1
+      ],
+      [
+        "direct_fd",
+        1
+      ],
+      [
+        "exact_jvp",
+        1
+      ],
+      [
+        "direct_fd",
+        2
+      ],
+      [
+        "residual_only",
+        1
+      ],
+      [
+        "exact_jvp",
+        2
+      ]
+    ]
+  }
+]
