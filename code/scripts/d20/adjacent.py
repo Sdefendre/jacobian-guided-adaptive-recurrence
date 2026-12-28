@@ -1,0 +1,197 @@
+"""Paired support intervention. No changes to the gate, optimizer or recurrence."""
+
+import argparse
+import hashlib
+import json
+import tempfile
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from scripts.d16.data import digest, key
+from scripts.d17.data import training
+from scripts.d18.data import panel
+from .engine import ARMS, TEMP, Engine
+from .fit import ROOT, PARENT, parents, fit, exclude
+from .evaluate import EXPECTED, verify, fresh, score, totals, decision
+
+
+def adjacent(grid, rng):
+    """Change only the goal on a bordered grid. Return the two-cell target."""
+    x = grid.copy()
+    i, j = map(int, np.argwhere(x == 2)[0])
+    x[x == 3] = 1
+    options = [v for v in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)) if x[v]]
+    x[options[rng.integers(len(options))]] = 3
+    return x, (x >= 2).astype(np.uint8)
+
+
+def intervention(rows, seed):
+    result = rows.copy()
+    rng = np.random.default_rng(seed + 2800)
+    for i in rng.choice(2000, 250, replace=False):
+        x, y = adjacent(rows[i, 0].reshape(11, 11), rng)
+        result[i] = np.stack([x.ravel(), y.ravel()])
+    return result
+
+
+def refit(args, old, engine):
+    seen = set() if args.inputs else exclude()
+    runs = []
+    for prev, parent in zip(old, parents(), strict=True):
+        s = prev["seed"]
+        before = (
+            np.load(args.inputs / f"train_{s}.npy")
+            if args.inputs
+            else training(s, seen)
+        )
+        if digest(before) != prev["sha256"]:
+            raise ValueError("Original training split changed")
+        rows = intervention(before, s)
+        if args.cache:
+            np.save(args.cache / f"train_{s}", rows)
+        run = fit(engine, rows, parent, s)
+        print(
+            s,
+            [(k, a["exact"], a["earliest"]) for k, a in run["arms"].items()],
+            flush=True,
+        )
+        runs.append(run)
+    return dict(parent=PARENT, torch=torch.__version__, numpy=np.__version__, runs=runs)
+
+
+def read_panels(inputs):
+    if not inputs:
+        yield from fresh()
+        return
+    for k in EXPECTED:
+        with np.load(inputs / f"{k}.npz") as f:
+            yield k, (f["x"], f["y"], f["d"])
+
+
+def samples(args):
+    seen = set()
+    first = json.loads((ROOT / "transfer.json").read_bytes())
+    for k, (x, y, d) in read_panels(args.inputs):
+        if digest(np.stack([x, y], 1)) != first["panels"][k]["digest"]:
+            raise ValueError("D2.0 panel drift")
+        seen.update(key(g) for g in x)
+    info, panels, challenge = {}, {}, {}
+    for j, (k, n) in enumerate(EXPECTED.items()):
+        side, kind = k.split("_")
+        x, y, d = panel(113201 + j, seen, kind, n, int(side))
+        rng = np.random.default_rng(114201 + j)
+        pairs = np.stack([np.stack(adjacent(g, rng)) for g in x])
+        panels[k] = x, y, d
+        challenge[k] = pairs[:, 0], pairs[:, 1], np.ones(n, dtype=np.int32)
+        info[k] = dict(
+            digest=digest(np.stack([x, y], 1)),
+            lengths=d.tolist(),
+            adjacent_digest=digest(pairs),
+        )
+        if args.cache:
+            with (args.cache / f"{k}.npz").open("xb") as dest:
+                np.savez_compressed(dest, x=x, y=y, d=d, pairs=pairs)
+    return info, panels, challenge
+
+
+def evaluate(args, old, engine):
+    raw = args.fits.read_bytes()
+    fits = verify(raw)
+    if (
+        json.loads(raw).get("original_sha256")
+        != hashlib.sha256((ROOT / "fits.json").read_bytes()).hexdigest()
+    ):
+        raise ValueError("Expected intervention fits from this study")
+    info, panels, challenge = samples(args)
+    print("Paired panels generated", flush=True)
+    results = []
+    for i, (original, new, parent) in enumerate(zip(old, fits, parents(), strict=True)):
+        r = dict(seed=new["seed"])
+        for name, models, grids, temp in [
+            ("original", original, panels, TEMP),
+            ("main", new, panels, TEMP),
+            ("original_adjacent", original, challenge, TEMP),
+            ("adjacent", new, challenge, TEMP),
+            ("warm", new, panels, 0.20),
+        ]:
+            rows = {}
+            for j, (k, data) in enumerate(grids.items()):
+                offset = (i + j) % len(ARMS)
+                rows[k] = {
+                    a: score(
+                        engine,
+                        data,
+                        parent["route"],
+                        models,
+                        a,
+                        temp,
+                        115201 + 100 * i + j,
+                    )
+                    for a in ARMS[offset:] + ARMS[:offset]
+                }
+            r[name] = rows
+            r[name + "_totals"] = totals(rows, "main")
+        n = sum(EXPECTED.values())
+        reliable = r["adjacent_totals"]["jgar"]["earliest"] == n
+        reproduced = all(
+            v["jgar"]["tick_digest"] == digest(np.full(EXPECTED[k], 4, dtype="<i4"))
+            and v["jgar"]["exact"] == EXPECTED[k]
+            for k, v in r["original_adjacent"].items()
+        )
+        r["decision"] = {
+            k: v and reliable for k, v in decision(new, r["main_totals"]).items()
+        }
+        r["delay_reproduced"] = reproduced
+        results.append(r)
+        print(
+            r["seed"],
+            r["decision"],
+            r["delay_reproduced"],
+            r["warm_totals"]["jgar"]["earliest"],
+            flush=True,
+        )
+    return dict(fits_sha256=hashlib.sha256(raw).hexdigest(), panels=info, runs=results)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("action", choices=("fit", "evaluate"))
+    p.add_argument(
+        "--inputs",
+        type=Path,
+        help="Optional cache of original D2.0 training or evaluation arrays",
+    )
+    p.add_argument(
+        "--cache", type=Path, help="New directory to store intervention data"
+    )
+    p.add_argument("--fits", type=Path, default=ROOT / "adjacent-fits.json")
+    p.add_argument("--out", type=Path)
+    args = p.parse_args()
+    out = args.out or ROOT / (
+        "adjacent-fits.json" if args.action == "fit" else "adjacent-transfer.json"
+    )
+    if out.exists():
+        p.error("Use a fresh destination")
+    original = (ROOT / "fits.json").read_bytes()
+    old = verify(original)
+    if args.cache:
+        args.cache.mkdir()
+    torch.set_num_threads(1)
+    start = time.perf_counter()
+    with tempfile.TemporaryDirectory() as d:
+        engine = Engine(d)
+        result = (refit if args.action == "fit" else evaluate)(args, old, engine)
+    result.update(
+        original_sha256=hashlib.sha256(original).hexdigest(),
+        seconds=time.perf_counter() - start,
+    )
+    with out.open("x") as f:
+        json.dump(result, f, indent=2, allow_nan=False)
+        f.write("\n")
+
+
+if __name__ == "__main__":
+    main()

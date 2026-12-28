@@ -13,6 +13,7 @@ else:
     from jgar.probes import directional_contraction_jvp, residual_jacobian_jvp
     from scripts.d17.data import training
     from scripts.d20.engine import Engine, ARMS
+    from scripts.d20.adjacent import intervention
     from scripts.d20.evaluate import decision, totals
     from scripts.d20.fit import parents, rewards
 
@@ -143,6 +144,20 @@ class TransportTests(unittest.TestCase):
             self.engine(x, r)
         with self.assertRaises(ValueError):
             self.engine(x, r, arm="stay", weights=[1] * 4)
+
+    def test_intervention_preserves_layout_start_and_tied_class(self):
+        before = np.tile(self.rows, (500, 1, 1))
+        after = intervention(before, 123)
+        np.testing.assert_array_equal(before[:, 0] > 0, after[:, 0] > 0)
+        np.testing.assert_array_equal(before[:, 0] == 2, after[:, 0] == 2)
+        np.testing.assert_array_equal(before[2000:], after[2000:])
+        changed = (before != after).any((1, 2))
+        self.assertEqual(int(changed.sum()), 250)
+        for x, y in after[changed]:
+            grid = x.reshape(11, 11)
+            a, b = (np.argwhere(grid == v)[0] for v in (2, 3))
+            self.assertEqual(abs(a - b).sum(), 1)
+            np.testing.assert_array_equal(y, x >= 2)
 
     def test_distinguish_timing_from_unique_efficiency(self):
         fit = {"arms": {"jgar": {"earliest": 4000}}}
