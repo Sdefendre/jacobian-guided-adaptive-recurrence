@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JGAR D2.7 · Choosing the GPU quarter</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#123344;--sub:#465f6d;--rule:#d4deda;--green:#007662;--blue:#537993;--tan:#a14212}
+body{margin:0;color:var(--ink);background:#f5f4ee;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1210px;margin:auto;padding:28px 4vw 46px}
+header,.line,.legend{display:flex;gap:7px 13px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+header,.micro{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+header{border-bottom:1px solid #b4c1c4;padding-bottom:13px;color:var(--sub)}
+h1,h2,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.08}
+h1{font-size:clamp(35px,5vw,62px);letter-spacing:-.045em;margin:22px 0 10px}
+h2{font-size:26px;letter-spacing:-.025em}
+.lead{font-size:17px;color:var(--sub);max-width:890px}
+.banner,.filters,.grid{display:grid;gap:15px}
+.banner{grid-template-columns:1fr 1fr 1.2fr;background:#113345;color:white;border-radius:14px;margin:20px 0;padding:19px 22px;align-items:center}
+.banner .micro{color:#a4ead7}
+.banner strong{font:500 33px/1.1 Georgia,serif;display:block;margin:4px 0}
+.banner p{font-size:13px;color:#e5f0f7}
+#load{border-left:1px solid #496878;padding-left:20px}
+.filters{grid-template-columns:2fr 1fr 1fr;margin-bottom:15px}
+label{font-size:13px;font-weight:600;min-width:0}
+select,button{font:15px system-ui,sans-serif;color:inherit;background:white;border:1px solid #afbfbd;cursor:pointer}
+select{display:block;height:40px;margin-top:4px;border-radius:8px;padding:6px 9px;width:100%}
+:focus-visible{outline:3px solid #ec9f36;outline-offset:2px}
+.grid{grid-template-columns:1.25fr 1fr}
+section{background:white;border:1px solid var(--rule);border-radius:14px;min-width:0;padding:22px}
+.legend,.note,footer{font-size:13px;color:var(--sub)}
+.legend{justify-content:flex-start;margin:12px 0}
+.legend span:before{content:"";background:var(--color);display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+#plots{display:grid;gap:4px}
+.pair{display:grid;grid-template-columns:80px 1fr 70px;gap:10px;align-items:center;padding:9px;border-radius:8px;border-color:transparent;text-align:left}
+.pair:hover{background:#f2f6f5}
+.pair[aria-pressed=true]{background:#edf8f5;border-color:var(--green)}
+.pair strong{display:block;font-size:15px;line-height:1.25}
+.pair small{display:block;color:var(--sub);font-size:12px}
+.pair>span:last-child{text-align:right;font-weight:650;font-size:14px}
+.bars{display:grid;gap:4px}.bars i{background:var(--green);height:12px;border-radius:2px}
+.bars i+i{background:var(--blue)}
+.ok,#scope{color:var(--green)}.miss{color:var(--tan)}
+#scope{margin-bottom:6px}
+#delta{font-size:35px;letter-spacing:-.035em;margin-bottom:6px}
+#times{margin:14px 0;border-top:1px solid var(--rule)}
+#times .line{padding:10px 0;border-bottom:1px solid var(--rule)}
+#times strong{font-size:14px}
+#pass{font-size:17px;font-weight:650;margin-bottom:4px}
+#why,#hint{margin-top:12px}
+.lower{margin-top:15px;grid-template-columns:1fr 1.25fr}
+table{border-collapse:collapse;width:100%;font-size:14px}
+caption{text-align:left;padding:8px 0;color:var(--sub);font-size:13px}
+th,td{padding:7px 3px;text-align:right;border-bottom:1px solid var(--rule)}
+th{font-size:12px;color:var(--sub)}
+th:first-child,td:first-child{text-align:left}
+td:last-child{font-weight:650}
+footer{margin-top:16px;max-width:980px}
+@media(max-width:930px){.grid{grid-template-columns:1fr}.banner{grid-template-columns:1fr 1fr}#load{grid-column:1/-1;border-left:0;border-top:1px solid #496878;padding:12px 0 0}.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
+@media(max-width:560px){main{padding:16px 10px 32px}.lead{font-size:15px}.banner,section{padding:14px}header,.micro{font-size:10px}.banner strong{font-size:27px}.banner p{font-size:12px}.filters,.grid,.banner{gap:9px}select{font-size:14px;padding:5px}h2{font-size:23px}table{font-size:12px}th{font-size:11px}th,td{padding:7px 1px}.pair{grid-template-columns:65px 1fr 62px;gap:6px;padding:7px 5px}.pair>span:last-child{font-size:13px}.pair small{font-size:11px}.pair strong{font-size:14px}.legend{gap:5px 12px}}
+#dots{display:grid;grid-template-columns:repeat(8,1fr);margin:10px 0;gap:4px}
+#dots span{display:grid;text-align:center;padding:6px 0;border-radius:4px;font-size:10px;font-weight:600;background:#f5e8db;color:#843e1a}
+#dots span.good{background:#ccf0e8;color:#08594c}
+#family{display:flex;height:22px;margin:16px 0 8px;border-radius:4px;overflow:hidden}
+#labels{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#labels .line{justify-content:flex-start;gap:6px;font-size:13px}
+#labels i{width:10px;height:10px;border-radius:2px}
+#explain{border-top:1px solid var(--rule);margin-top:16px;padding-top:12px}
+#context{padding-bottom:0}
+#scope,.ok{font-weight:650}
+#load{font-size:14px}
+@media(max-width:390px){#dots{grid-template-columns:repeat(4,1fr)}#labels{grid-template-columns:1fr}.pair>span:last-child{font-size:12px}.banner strong{font-size:24px}}
+</style>
+<main>
+<header><span>JGAR / D2.7</span><span>Apple M4 Pro · 8 CPU workers</span></header>
+<h1>Does density help choose the GPU batch?</h1>
+<p class="lead">Each hybrid sends 512 of 2,048 small mazes to Metal. The CPU solves the rest and all 128 large mazes. Dense8 picks the most open grids. Vary the room share to see when sorting helps, or choose “Island check” to explore the wall-based rule.</p>
+<div class="banner">
+<div><div class="micro">Mixed batches</div><strong id="primary"></strong><p>Dense8 saved at least 10%</p></div>
+<div><div class="micro">All rooms</div><strong id="control"></strong><p>Same test on a uniform mix</p></div>
+<p id="load">Both totals use the faster of a random quarter and the last quarter in each pair. The test required all 80 mixed pairs to pass.</p>
+</div>
+<div class="filters">
+<label>Comparison<select id="comparison">
+<option value="selection">Dense8 vs faster simple split</option>
+<option value="random">Dense8 vs Random8</option>
+<option value="tail">Dense8 vs Tail8</option>
+<option value="dense8">Dense8 vs faster CPU</option>
+<option value="tail8">Tail8 vs faster CPU</option>
+<option value="random8">Random8 vs faster CPU</option>
+<option value="sort8">Sort8 vs faster CPU</option>
+<option value="span8">Span8 vs faster CPU</option>
+<option value="order">Sort8 vs Random8</option>
+<option value="span">Span8 vs faster simple split</option>
+<option value="density">Span8 vs Dense8</option>
+</select></label>
+<label>Session<select id="session"><option value="all">Both sessions</option><option value="first">First</option><option value="second">Second</option><option value="islands">Island check</option></select></label>
+<label>Fitted model<select id="fit"><option value="all">All eight fits</option></select></label>
+</div>
+<section id="extra" hidden style="margin-bottom:15px"><h2>Follow-up · no rooms</h2>
+<p class="note" style="margin-top:8px">After seeing the main results, we varied island share among new mazes. The headline counts exclude these pairs. The 683-island batch repeats the original no-room mix. Span8 ranked first in all 32 pairs with at least 512 islands. Below that level, it lost to CPU in 15 of 16 pairs.</p></section>
+<div class="grid">
+<section>
+<h2 id="chart">Time by room share</h2>
+<div class="legend"><span id="left" style="--color:var(--green)"></span><span id="right" style="--color:var(--blue)"></span></div>
+<div id="plots"></div>
+<p id="hint" class="note">Select a mix to see its results. Shorter bars mean less time. Positive percentages show time saved. All room mazes have the same open-cell count.</p>
+</section>
+<section aria-live="polite">
+<div class="micro" id="scope"></div>
+<h2 id="delta"></h2>
+<p class="note" id="format"></p>
+<div id="times"></div>
+<p id="pass"></p><p id="worst" class="note"></p>
+<div id="dots"></div><p class="note" id="key"></p>
+<p id="why" class="note"></p>
+</section>
+</div>
+<div class="grid lower">
+<section>
+<h2>Which mazes went to Metal?</h2>
+<p id="context" class="note"></p><div id="family"></div><div id="labels"></div>
+<p id="explain"></p>
+</section>
+<section>
+<h2>Strategy ranking</h2>
+<table><caption id="units"></caption><thead><tr><th>Strategy</th><th>Selection</th><th>GPU</th><th>Total</th></tr></thead><tbody id="rank"></tbody></table>
+<p class="note" style="margin-top:10px">Selection and GPU work can overlap CPU work. The total includes copies, synchronization and restoring input order.</p>
+</section>
+</div>
+<footer id="footer"></footer>
+</main>
+<script>
+const data=/* DATA */;
+const el=id=>document.getElementById(id);
+const names={cpu8:"CPU8",metal:"Metal",queue8:"Queue8",tail8:"Tail8",random8:"Random8",dense8:"Dense8",sort8:"Sort8",span8:"Span8"};
+const hints={
+ tail8:"Tail8 takes the last 512 mazes in the shuffled input, so it can use a contiguous slice.",
+ random8:"Random8 draws 512 mazes without replacement using a separate seed per fit, mix and session.",
+ dense8:"Dense8 counts nonzero cells in each small maze and sends the 512 densest, in increasing density order. Ties follow input order.",
+ sort8:"Sort8 uses exactly the same mazes as Random8. It sorts those 512 by density to test whether GPU order alone matters.",
+ span8:"Span8 samples four cells per interior line. It favors mazes with fewer rows or columns that appear blocked."
+};
+const mean=a=>a.reduce((s,t)=>s+t,0)/a.length;
+const fmt=a=>mean(a).toFixed(2)+(a.length>1?" ± "+Math.sqrt(a.reduce((s,t)=>s+(t-mean(a))**2,0)/(a.length-1)).toFixed(2):"");
+const precision=n=>Math.abs(n-10)<0.05?2:1;
+const signed=n=>(n>0?"+":"")+n.toFixed(precision(n))+"%";
+const label=n=>Number((100*n/2048).toFixed(1))+"%";
+const all=Object.values(data.sessions).flatMap(s=>s.rows);
+const passes=(rows,k)=>rows.filter(r=>r.tests[k].passed).length;
+const ratio=rows=>passes(rows,"selection")+" / "+rows.length;
+for(const f of data.fits)el("fit").add(new Option(String(f)));
+el("primary").textContent=ratio(all.filter(r=>r.level!==2048));
+el("control").textContent=ratio(all.filter(r=>r.level===2048));
+el("footer").textContent="Each pair fixes one session, room share and fitted model. Both sessions used fresh layouts and the same eight fits. Median system loads were "+Object.values(data.sessions).map(s=>s.load.toFixed(2)).join(" and ")+". Bar percentages compare mean caller times. The 10% test uses exact paired medians. No Jacobian probes ran.";
+let active=512;
+function refresh(){
+ const id=el("session").value,k=el("comparison").value,f=el("fit").value;
+ const [arm,controls]=data.tests[k],left=names[arm];
+ const right=controls.length===1?names[controls[0]]:controls[0]==="cpu8"?"Faster CPU":"Faster simple split";
+ el("left").textContent=left;el("right").textContent=right;
+ const extra=id==="islands",noun=extra?" islands":" rooms";
+ el("extra").hidden=!extra;
+ el("chart").textContent=extra?"Time by island share":"Time by room share";
+ el("hint").textContent="Select a mix to see its results. Shorter bars mean less time. Positive percentages show time saved. "+(extra?"The other mazes are slalom and forks.":"All room mazes have the same open-cell count.");
+ const subset=(extra?data.extra.rows:id==="all"?all:data.sessions[id].rows).filter(r=>f==="all"||String(r.seed)===f);
+ const levels=[...new Set(subset.map(r=>r.level))].sort((a,b)=>a-b);
+ if(!levels.includes(active))active=extra?683:512;
+ const points=levels.map(n=>{
+  const rows=subset.filter(r=>r.level===n).sort((a,b)=>a.seed-b.seed);
+  const a=rows.map(r=>r.ms[arm]),b=rows.map(r=>r.ms[r.tests[k].best]);
+  return {n,rows,a,b,pct:100*(1-mean(a)/mean(b)),worst:100*Math.min(...a.map((v,i)=>1-v/b[i]))};
+ });
+ const max=Math.max(...points.flatMap(x=>[mean(x.a),mean(x.b)]));
+ const plots=el("plots");plots.replaceChildren();
+ for(const x of points){
+  const b=document.createElement("button");
+  b.dataset.rooms=x.n;b.className="pair";b.setAttribute("aria-pressed",String(active===x.n));
+  b.innerHTML='<span><strong>'+label(x.n)+'</strong><small>'+x.n.toLocaleString("en-US")+noun+'</small></span><span class="bars"><i style="width:'+100*mean(x.a)/max+'%"></i><i style="width:'+100*mean(x.b)/max+'%"></i></span><span class="'+(x.pct>=0?"ok":"miss")+'">'+signed(x.pct)+'</span>';
+  b.onclick=()=>{active=x.n;refresh();plots.querySelector('[aria-pressed=true]').focus({preventScroll:true});};
+  plots.appendChild(b);
+ }
+ const x=points.find(p=>p.n===active),pass=passes(x.rows,k),count=x.rows.length;
+ el("scope").textContent=label(active)+noun+" · "+(extra?"Follow-up":active===2048?"Control":"Mixed batch");
+ el("delta").textContent=Math.abs(x.pct).toFixed(precision(x.pct))+(x.pct>=0?"% less time":"% more time");
+ el("format").textContent=count>1?"Mean ± sample SD across "+count+" paired medians of eight calls.":"Median of eight complete calls for fit "+f+".";
+ el("times").innerHTML=[[left,x.a],[count>1?right:names[x.rows[0].tests[k].best],x.b]].map(([name,v])=>'<div class="line"><span>'+name+'</span><strong>'+fmt(v)+' ms</strong></div>').join("");
+ el("pass").textContent=pass+" of "+count+" saved at least 10%.";
+ el("worst").textContent="Smallest paired saving was "+x.worst.toFixed(2)+"%.";
+ el("dots").innerHTML=x.rows.map((r,i)=>'<span class="'+(r.tests[k].passed?"good":"")+'" title="Fit '+r.seed+' · '+(id==="all"?(i%2?"second":"first"):id)+'">'+signed(100*(1-x.a[i]/x.b[i]))+'</span>').join("");
+ el("key").textContent="Savings per pair in fit order. "+(id==="all"?"Each fit shows session one then two. ":"")+"Green clears 10%.";
+ el("why").textContent=active===2048?"Dense8 and Tail8 send identical mazes in identical order here. Timing includes selection overhead and system variability.":controls.length===1?hints[controls[0]]:"The comparison uses the faster of "+controls.map(p=>names[p]).join(" and ")+" separately for every pair.";
+ const colors=["#426789","#007662","#ce7b37","#946695"];
+ const values=[0,1,2,3].map(i=>mean(x.rows.map(r=>r.families[arm][i])));
+ el("context").textContent=left+" · "+label(active)+noun+" · "+(count>1?"average counts":"counts")+" out of 512";
+ el("family").innerHTML=values.map((v,i)=>'<span style="width:'+100*v/512+'%;background:'+colors[i]+'"></span>').join("");
+ el("labels").innerHTML=["Islands","Rooms","Slalom","Forks"].map((n,i)=>'<div class="line"><i style="background:'+colors[i]+'"></i>'+n+' <b>'+Number(values[i].toFixed(1))+'</b></div>').join("");
+ el("explain").textContent=hints[arm];
+ const time=(p,field)=>mean(x.rows.map(r=>r[field][p]));
+ el("units").textContent="Milliseconds per request · "+label(active)+noun;
+ el("rank").innerHTML=[...data.policies].sort((a,b)=>time(a,"ms")-time(b,"ms")).map(p=>'<tr><td class="'+(p===arm?"ok":"")+'">'+names[p]+'</td><td>'+(hints[p]?time(p,"selection").toFixed(3):"—")+'</td><td>'+(time(p,"device")?time(p,"device").toFixed(2):"—")+'</td><td>'+time(p,"ms").toFixed(2)+'</td></tr>').join("");
+}
+for(const id of ["comparison","session","fit"])el(id).onchange=refresh;
+refresh();
+</script>
+</html>
