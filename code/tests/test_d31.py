@@ -4,6 +4,7 @@ from copy import deepcopy
 from itertools import permutations
 import json
 from pathlib import Path
+from statistics import median
 import shutil
 import sys
 import tempfile
@@ -20,7 +21,8 @@ else:
     from scripts.d22.models import models
     from scripts.d23.data import targets
     from scripts.d23.evaluate import correct, grade
-    from scripts.d31 import packing
+    from scripts.d31 import confirm, packing
+    from scripts.d31.data import exclusions, generate
     from scripts.d31.design import (
         MAIN,
         SHIFT,
@@ -38,7 +40,6 @@ else:
     from scripts.d31.measure import assignments, check_trials, measure
     from scripts.d31.report import (
         audit,
-        regenerate,
         render,
         diagnostics,
         variation,
@@ -260,9 +261,11 @@ class ReplayTests(unittest.TestCase):
         # Reuse the actual disjoint panel for negative tests. A seed alone
         # can regenerate earlier fork layouts rejected by the live session.
         cls.packing = []
+        _, seen = exclusions()
 
         def inputs():
-            for session, data in zip(SESSIONS, regenerate(), strict=True):
+            for session in SESSIONS:
+                data = generate(session, seen)
                 if session == "first":
                     cls.x = data[2]["S1792"][0][0]
                     cls.labels = data[3]["S1792"]
@@ -275,6 +278,36 @@ class ReplayTests(unittest.TestCase):
                 yield data
 
         cls.study = audit(inputs())
+        cls.checks = []
+        for session in SESSIONS:
+            check = json.loads((ROOT / f"confirm-{session}.json").read_bytes())
+            data = confirm.generate(session, seen)
+            confirm.validate(check, session, data)
+            cls.checks.append(check)
+        cls.total = len(seen)
+
+    def test_new_s896_inputs_and_matched_timing(self):
+        self.assertEqual(self.total, 418176)
+        for doc in self.checks:
+            blocks = doc["blocks"]
+            self.assertEqual(len(blocks), 96)
+            for b in blocks:
+                a, b_order = b["sequence"][::2], b["sequence"][1::2]
+                self.assertEqual(a.count("stable"), 5)
+                self.assertTrue(all(i != j for i, j in zip(a, b_order, strict=True)))
+                self.assertEqual([s["timely"] for s in b["sides"]], [2048, 128])
+            stats = confirm.summarize(blocks)
+            self.assertEqual(
+                stats["all"]["n"], sum(v["n"] for k, v in stats.items() if k != "all")
+            )
+            self.assertEqual(
+                stats["all"]["wins"],
+                sum(
+                    median(b["trials"]["axes"]["wall_ns"])
+                    < median(b["trials"]["stable"]["wall_ns"])
+                    for b in blocks
+                ),
+            )
 
     def test_offline_rejects_changed_work_and_routes(self):
         doc = json.loads((ROOT / "first.json").read_bytes())
