@@ -138,6 +138,19 @@ Times are mean ± sample SD in milliseconds across eight fits. The score is the 
 - Mean ticks per maze were 364.25 and 363.93. The longest reference paths were 1,502 and 1,504 steps. Median one-minute loads at block start were 7.93 and 6.80, both under 32. The CPU and GPU shared a 12-core Apple M4 Pro running macOS 27.4, Python 3.11.15, NumPy 2.4.6 and PyTorch 2.16.0.
 - We kept D2.2 fits 110201–110208, full squaring, temperature 0.24 and the stay gate fixed. No training or Jacobian probes ran. This is a device scheduling test. The two complete recordings and the incomplete progress summaries should be considered together when judging repeatability.
 
+## Next test
+
+An exploratory comparison after the recordings suggests a test for D2.9. The two slalom-heavy batches and two fork-heavy batches had almost identical numbers of qualifying mazes. The better GPU quota differed sharply.
+
+| Batch | Session | Qualifying | 512th score | Fixed256 ms | Flex8 ms | Fixed256 wins |
+|---|---|---:|---:|---:|---:|---:|
+| Slalom-heavy | First | 128 | 7 | 12.196 | 12.520 | 8/8 |
+| Slalom-heavy | Second | 127 | 7 | 12.514 | 13.334 | 8/8 |
+| Fork-heavy | First | 127 | 30 | 9.392 | 5.125 | 0/8 |
+| Fork-heavy | Second | 128 | 30 | 7.697 | 5.310 | 1/8 |
+
+Fixed256 beat Flex8 in 16/16 slalom-heavy comparisons and only 1/16 fork-heavy comparisons. Each row contains eight fits on a single layout set. The 512th score is available from the same input scan. For D2.9, test whether raising the GPU allocation to 256 when fewer than 256 qualify and the 512th score is at most seven helps on fresh mixtures. Include intermediate proportions of forks and slaloms and retain Flex8 and Fixed256 as controls. The proposed rule was motivated by these data and needs independent testing.
+
 ## Recording history and reproduction
 
 We committed the [protocol](protocol.md) at `ace905b` and the initial scorer at `2952388`. The original workspace disappeared during the last fit of the first recording. The process failed to save a checkpoint. We retained all surviving progress summaries in the [interruption record](interruption.md), including the observed misses. The missing raw timing files prevent a full replay of that attempt. None of its timings enter these tables.
