@@ -16,7 +16,7 @@ struct Context {
     id<MTLComputePipelineState> pipeline;
     id<MTLBuffer> buffers[6];
     uint32_t maxCells, maxCount;
-    bool compact;
+    uint32_t owners;
 };
 
 static int fail(char *msg, NSString *reason) {
@@ -27,7 +27,7 @@ static int fail(char *msg, NSString *reason) {
 extern "C" void releaseContext(Context *ctx) { delete ctx; }
 
 extern "C" Context *makeContext(const char *src, uint32_t cells,
-                                 uint32_t count, bool compact, char *msg) {
+                                 uint32_t count, uint32_t owners, char *msg) {
     @autoreleasepool {
         id<MTLDevice> device=MTLCreateSystemDefaultDevice();
         if (!device) { fail(msg,@"Metal device unavailable"); return nullptr; }
@@ -37,16 +37,16 @@ extern "C" Context *makeContext(const char *src, uint32_t cells,
         id<MTLLibrary> lib=[device newLibraryWithSource:[NSString stringWithUTF8String:src]
                                                options:options error:&err];
         if (!lib) { fail(msg,err.localizedDescription); return nullptr; }
-        id<MTLFunction> fn=[lib newFunctionWithName:compact ? @"compact" : @"simulate"];
+        id<MTLFunction> fn=[lib newFunctionWithName:owners ? @"compact" : @"simulate"];
         id<MTLComputePipelineState> pipeline=[device newComputePipelineStateWithFunction:fn error:&err];
         if (!pipeline) { fail(msg,err.localizedDescription); return nullptr; }
         Context *ctx=new Context{};
-        ctx->compact=compact;
+        ctx->owners=owners;
         ctx->pipeline=pipeline;
         ctx->queue=[device newCommandQueue];
         ctx->maxCells=cells;
         ctx->maxCount=count;
-        NSUInteger bytes[]={cells,1024*5*sizeof(float),compact ? 4ul : cells*44ul,cells*sizeof(int),
+        NSUInteger bytes[]={cells,1024*5*sizeof(float),owners ? 4ul : cells*44ul,cells*sizeof(int),
                             count*sizeof(Result),count*19*4*sizeof(float)};
         for (int i=0;i<6;++i) {
             ctx->buffers[i]=[device newBufferWithLength:bytes[i] options:MTLResourceStorageModeShared];
@@ -79,7 +79,7 @@ extern "C" int launch(Context *ctx, const uint8_t *x, uint32_t count, Params *pa
         for (int i=0;i<6;++i) [encoder setBuffer:buf[i] offset:0 atIndex:i];
         [encoder setBytes:params length:sizeof(Params) atIndex:6];
         [encoder dispatchThreads:MTLSizeMake(count,1,1)
-           threadsPerThreadgroup:MTLSizeMake(ctx->compact ? 1 : ctx->pipeline.threadExecutionWidth,1,1)];
+           threadsPerThreadgroup:MTLSizeMake(ctx->owners ? ctx->owners : ctx->pipeline.threadExecutionWidth,1,1)];
         [encoder endEncoding];
         [cmd commit];
         [cmd waitUntilCompleted];

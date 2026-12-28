@@ -117,13 +117,17 @@ def panel(n, kind, count, seed, seen):
     raise RuntimeError("Exhausted panel attempts")
 
 
-def samples(cache=None):
-    seen = set()
+def samples(cache=None, *, seed_base=122201, previous=None):
+    seen = (
+        set()
+        if previous is None
+        else {key(g) for x, _, _ in previous.values() for g in x}
+    )
     info, batches = {}, {}
     for i, (n, count) in enumerate(SIZES.items()):
         groups = []
         for j, kind in enumerate(FAMILIES):
-            seed = 122201 + len(FAMILIES) * i + j
+            seed = seed_base + len(FAMILIES) * i + j
             x, y, d, t = panel(n, kind, count, seed, seen)
             groups.append((x, y, d))
             name = f"{n}_{kind}"
