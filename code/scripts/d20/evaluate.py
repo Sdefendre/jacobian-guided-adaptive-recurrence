@@ -20,8 +20,14 @@ MODES = ("main", "warm")
 PROBES = {"jgar", "residual_jvp", "lookahead"}
 
 
-def verify(raw):
+def verify(raw, *, window=False):
     f = json.loads(raw)
+    # The original and support-change files predate the window flag.
+    if f.get("window", False) is not window:
+        raise ValueError(
+            "Gate feature mismatch. Use scripts.d20.adjacent evaluate --window "
+            "for the two-tick motion gates."
+        )
     runs = f["runs"]
     if f["parent"] != PARENT or tuple(r["seed"] for r in runs) != SEEDS:
         raise ValueError("Expected all eight frozen models")

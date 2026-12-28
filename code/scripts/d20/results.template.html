@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D2.0 · When is the maze path complete?</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f3f4ef;color:#192723;font:15px/1.45 system-ui,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1000px;margin:auto;padding:4vw 28px}
+header{color:#126553;font-size:12px;font-weight:650;letter-spacing:.14em}
+h1{font-size:clamp(24px,4vw,40px);line-height:1.12;letter-spacing:-.045em;margin:10px 0}
+p{margin:.5em 0;color:#485953;max-width:760px}
+form{display:flex;gap:12px;align-items:flex-end;margin:28px 0 18px;flex-wrap:wrap}
+label{flex:1 1 180px;min-width:0;color:#43574f;font-size:13px}
+select{display:block;font:15px system-ui;color:#193a31;width:100%;padding:10px 8px;background:#fff;border:1px solid #aab6ac;border-radius:6px;margin-top:5px;min-height:44px}
+.panel{background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 5px #2432270c}
+.summary{background:#133d35;color:#f4fff9;display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding:23px}
+b{font-size:25px;font-weight:550;letter-spacing:-.03em;display:block}
+.summary small{color:#b9d8cd;font-size:13px}
+.summary div{flex:1 1 160px}
+.row{display:grid;grid-template-columns:1.15fr .6fr .6fr 1.2fr .75fr;align-items:center;gap:14px;border-bottom:1px solid #e5e9e5;padding:16px 23px}
+.row span{text-align:right}.head{font-size:12px;color:#51625c;background:#fafbf8}
+.row>span:first-child{text-align:left;font-weight:550}
+.cost{display:grid;grid-template-columns:1fr 66px;align-items:center;gap:10px}
+.bar{display:block;background:#eef2ef;height:8px;border-radius:2px}
+.bar i{height:100%;display:block;background:#90aaa2;border-radius:2px}
+.row[data-method="0"] .bar i{background:#ca6724}
+.row[data-method="5"] .bar i{background:#137861}
+.row[data-method="0"] span:first-child{color:#a24913}
+.row[data-method="5"] span:first-child{color:#126553}
+.notes{padding:15px 23px;color:#51625c;font-size:13px}
+footer{margin-top:18px;font-size:14px;color:#455853}
+@media(max-width:720px){main{padding:20px 12px}.row{padding:13px;gap:8px;font-size:13px;grid-template-columns:1fr .6fr .6fr .7fr}.row>span:last-child,.bar{display:none}.cost{display:block}.head{font-size:11px}.summary{padding:14px;gap:9px}.summary div{flex:1 1 118px}b{font-size:20px}.notes{padding:12px}form{margin:18px 0 14px;gap:8px}}
+@media(max-width:390px){.row{padding:10px 8px;gap:5px;font-size:12px}.head{font-size:11px}}
+</style>
+<main>
+<header>JGAR &nbsp; / &nbsp; D2.0 &nbsp; / &nbsp; MAZE EXPERIMENTS</header>
+<h1>When is the maze path complete?</h1>
+<p>Compare six stopping rules on the same soft routes. Exact means the final path matches the reference. On time means it also stopped at the earliest possible tick.</p>
+<form>
+<label>Training setup<select id="stage"><option>Original gate</option><option>Added one-move examples</option><option selected>Two-tick motion history</option></select></label>
+<label>Test cases<select id="test"><option value="main">Fresh mazes · 0.08</option><option value="adjacent">Adjacent pairs · 0.08</option><option value="warm">Warmer transport · 0.20</option></select></label>
+<label>Training split<select id="seed"><option>Mean of all eight fits</option></select></label>
+</form>
+<div class="panel" aria-live="polite">
+<div class="summary">
+<div><small>Jacobian on time</small><b id="timely"></b></div>
+<div><small>Stay control on time</small><b id="control"></b></div>
+<div><small>Jacobian time ÷ stay time</small><b id="ratio"></b></div>
+</div>
+<div class="row head"><span>Stopping rule</span><span>Exact</span><span>On time</span><span>CPU time, ms</span><span>Extra calls</span></div>
+<div id="rows"></div>
+<div class="notes" id="notes"></div>
+</div>
+<footer id="detail"></footer>
+</main>
+<script>
+const records=/* RECORDS */;
+const methods=["Jacobian","Residual only","Random probe","Residual JVP","Lookahead","Stay probability"];
+const get=id=>document.getElementById(id);
+const stage=get("stage"), test=get("test"), seed=get("seed");
+for(const r of records[0])seed.add(new Option(String(r.seed)));
+function update(){
+  const i=stage.selectedIndex;
+  test.options[1].disabled=i===0;
+  if(i===0 && test.value==="adjacent")test.value="main";
+  const runs=seed.selectedIndex ? [records[i][seed.selectedIndex-1]] : records[i];
+  const mean=(k,v,group=test.value)=>runs.reduce((s,r)=>s+r[group][k][v],0)/runs.length;
+  const num=n=>n.toLocaleString("en-US",{maximumFractionDigits:3});
+  const n=mean(0,0);
+  get("timely").textContent=num(mean(0,2))+" / "+n;
+  get("control").textContent=num(mean(5,2))+" / "+n;
+  get("ratio").textContent=(mean(0,4)/mean(5,4)).toFixed(2)+"×";
+  const top=Math.max(...methods.map((_,k)=>mean(k,4)));
+  get("rows").replaceChildren(...methods.map((label,k)=>{
+    const div=document.createElement("div");div.className="row";div.dataset.method=k;
+    const ms=mean(k,4);
+    div.innerHTML="<span>"+label+"</span><span>"+num(mean(k,1))+"</span><span>"+num(mean(k,2))+
+      '</span><span class="cost"><span class="bar"><i style="width:'+100*ms/top+'%"></i></span>'+ms.toFixed(2)+
+      "</span><span>"+num(mean(k,5))+"</span>";
+    return div;
+  }));
+  get("notes").textContent=n+" cases per fit. CPU time includes online decisions and probes. Extra calls count Jacobian products or additional transport steps. "+
+    (runs.length===1?"Showing one fit.":"Values are means across eight fits sharing these cases.");
+  const group=test.value==="main"?"original":"original_adjacent";
+  get("detail").textContent=test.value==="warm"?
+    "The same gates are tested with probability spread more widely across routes. No retraining.":
+    i===0?"The original gate stopped one tick late on four adjacent pairs. The follow-ups use separate held-out mazes.":
+    "On these same cases the original Jacobian gate stopped on time on "+num(mean(0,2,group))+" of "+n+". Each training setup has a distinct test set. Adjacent pairs reuse its layouts.";
+}
+for(const input of [stage,test,seed])input.addEventListener("change",update);
+update();
+</script>
+</html>

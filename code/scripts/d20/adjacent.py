@@ -119,9 +119,7 @@ def samples(args):
 
 def evaluate(args, old, engine):
     raw = args.fits.read_bytes()
-    fits = verify(raw)
-    if json.loads(raw).get("window", False) != args.window:
-        raise ValueError("Gate feature mismatch")
+    fits = verify(raw, window=args.window)
     if (
         json.loads(raw).get("original_sha256")
         != hashlib.sha256((ROOT / "fits.json").read_bytes()).hexdigest()

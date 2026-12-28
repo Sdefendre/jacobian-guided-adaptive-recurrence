@@ -14,8 +14,9 @@ else:
     from scripts.d17.data import training
     from scripts.d20.engine import Engine, ARMS
     from scripts.d20.adjacent import intervention
-    from scripts.d20.evaluate import decision, totals
-    from scripts.d20.fit import parents, rewards
+    from scripts.d20.evaluate import decision, totals, verify
+    from scripts.d20.fit import ROOT, parents, rewards
+    from scripts.d20.report import study, STUDIES
 
 
 def dense(x, r, temp):
@@ -192,3 +193,24 @@ class TransportTests(unittest.TestCase):
         self.assertFalse(any(decision(fit, a).values()))
         with self.assertRaises(ValueError):
             totals({}, "main")
+
+    def test_frozen_gate_history_must_match_evaluator(self):
+        for prefix in STUDIES:
+            raw = (ROOT / f"{prefix}fits.json").read_bytes()
+            window = prefix == "window-"
+            self.assertEqual(len(verify(raw, window=window)), 8)
+            with self.assertRaisesRegex(ValueError, "Gate feature mismatch"):
+                verify(raw, window=not window)
+
+    def test_published_scores_and_decisions(self):
+        first, added, window = (study(k) for k in STUDIES)
+        for a, b, c in zip(first, added, window, strict=True):
+            self.assertEqual(a["main"][0][:3], [864, 864, 860])
+            self.assertEqual(b["adjacent"][0][:3], [864, 864, 0])
+            self.assertEqual(c["original_adjacent"][0][:3], [864, 864, 0])
+            self.assertEqual(c["adjacent"][0][:3], [864, 864, 864])
+            self.assertEqual(c["main"][0][:3], [864, 864, 864])
+            for i in (1, 2):
+                self.assertEqual(c["main"][i][:3], [864, 864, 0])
+            for i in (3, 4, 5):
+                self.assertEqual(c["main"][i][:4], c["main"][0][:4])
