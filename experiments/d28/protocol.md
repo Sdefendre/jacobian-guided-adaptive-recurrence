@@ -46,3 +46,7 @@ Warm all eight strategies on D2.4 calibration inputs with the first fit, includi
 Use ascending fits in session one and descending in session two. Start with slots 5, 1, 9, 4, 7, 10, 2, 12, 6, 3, 11, 8 then reverse for session two. Rotate left by five slots per fit position. Use policy order CPU8, Metal, Queue8, Span8, Fixed256, Fixed512, Gate8, Flex8. In each block shift indices 0,1,7,2,6,3,5,4 by round plus block number modulo eight. Reverse rounds and columns for session two. Every policy appears once in each position and follows each other policy once within rounds.
 
 Check every path and tick against the canonical reference at 2d + 1 for distance d. Require no timeout or extra columns. Check ordered GPU membership against an independent implementation, validate per-grid work against CPU8 and Metal and compare repeat digests. Save all elapsed times, device times, score statistics, work, checkpoints and failed attempts. This study tests scheduling, with no change to the model.
+
+## Recording history
+
+See the [interruption and recovery amendment](interruption.md) for the lost checkpoint directory, all surviving summaries, seed change from 130000 to 132000 for the first session and expanded exclusions. The original threshold and tests above remain in force.
