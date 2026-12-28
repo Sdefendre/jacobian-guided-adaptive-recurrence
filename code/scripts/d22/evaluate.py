@@ -180,9 +180,11 @@ def decisions(summary):
     base = dict(
         transfer=transfer,
         sharpening=faster(m["cool_stay"]),
-        same_temperature=faster(m["linear_stay"]),
         acceleration=faster(summary["square_stay"]["cpu"]),
     )
+    if set(summary) == set(STAY[:2]):
+        return base
+    base["same_temperature"] = faster(m["linear_stay"])
     if set(summary) == set(STAY):
         return base
     j = m["skip_jgar"]

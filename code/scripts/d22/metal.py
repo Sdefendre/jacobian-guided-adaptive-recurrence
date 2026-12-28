@@ -25,13 +25,18 @@ class CapacityError(ArithmeticError):
 
 
 class Metal:
-    def __init__(self, folder, cells, count, *, compact=False, packed_side=None):
+    def __init__(
+        self, folder, cells, count, *, compact=False, packed_side=None, small=False
+    ):
         if not 1 <= count <= 65536 or not count <= cells <= 2**24:
             raise ValueError("Invalid allocation")
         if packed_side is not None and packed_side not in (33, 65):
             raise ValueError("Packed grids require side 33 or 65")
         self.side = packed_side
-        self.owners = {33: 4, 65: 2}.get(packed_side, int(bool(compact)))
+        if small and not packed_side:
+            raise ValueError("Byte fields require packed dispatch")
+        widths = {33: 12, 65: 5} if small else {33: 4, 65: 2}
+        self.owners = widths.get(packed_side, int(bool(compact)))
         dest = Path(folder) / f"solver-{self.owners}.dylib"
         subprocess.run(
             [
@@ -63,6 +68,8 @@ class Metal:
         source = (HERE / "route.metal").read_bytes()
         if self.side:
             source += f"\n#define PACK_WIDTH {self.owners}\n#define PACK_SIDE {self.side}\n".encode()
+        if small:
+            source += b"\n#define BYTE_FIELD 1\n"
         if self.owners:
             source += b"\n" + (HERE / "local.metal").read_bytes()
         self.ctx = lib.makeContext(source, cells, count, self.owners, self.msg)

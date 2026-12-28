@@ -17,19 +17,28 @@ from .metal import Metal, CapacityError
 from .models import ROOT, PINS, models
 
 
-def second(cache=None):
+def replication(cache=None, *, third=False):
     original = json.loads((ROOT / "transfer.json").read_bytes())
     info, first = samples()
     if info != original["panels"] or original["pins"] != PINS:
         raise ValueError("Earlier panels changed")
+    if third:
+        packed = json.loads((ROOT / "packed.json").read_bytes())
+        info, other = samples(seed_base=122301, previous=first)
+        if info != packed["panels"] or packed["pins"] != PINS:
+            raise ValueError("Second panels changed")
+        earlier = dict(enumerate([*first.values(), *other.values()]))
+        return samples(cache, seed_base=122401, previous=earlier)
     return samples(cache, seed_base=122301, previous=first)
 
 
 def identical(a, b):
+    if a.keys() != b.keys() or any(a[n].keys() != b[n].keys() for n in a):
+        return False
     return all(
         a[n][name][backend][metric] == b[n][name][backend][metric]
         for n in a
-        for name in STAY
+        for name in a[n]
         for backend in BACKENDS
         for metric in ("mask_digest", "tick_digest")
     )
@@ -38,8 +47,9 @@ def identical(a, b):
 class Recover:
     """Reject the whole launch on overflow. Time it and the complete retry."""
 
-    def __init__(self, fast, single, events):
+    def __init__(self, fast, single, events, label="packed"):
         self.fast, self.single, self.events = fast, single, events
+        self.label = label
 
     def __call__(self, x, route, **opts):
         try:
@@ -47,6 +57,7 @@ class Recover:
         except CapacityError as exc:
             self.events.append(
                 dict(
+                    kernel=self.label,
                     side=x.shape[1],
                     temperature=opts["temp"],
                     mix=opts["mix"],
@@ -64,39 +75,48 @@ def main():
     p.add_argument(
         "--strict", action="store_true", help="Reproduce the original capacity failure"
     )
-    p.add_argument("--out", type=Path, default=ROOT / "packed.json")
+    p.add_argument("--out", type=Path)
+    p.add_argument("--small", action="store_true", help="Compare byte fields on set 3")
     args = p.parse_args()
+    if args.small and args.strict:
+        p.error("--strict only applies to the original packed study")
+    args.out = args.out or ROOT / ("small.json" if args.small else "packed.json")
     if args.out.exists():
         p.error("Use a new output")
     if args.cache:
         args.cache.mkdir()
     start = time.perf_counter()
     fits = models()
-    info, batches = second(args.cache)
+    info, batches = replication(args.cache, third=args.small)
+    methods = STAY[:2] if args.small else STAY
+    labels = ("packed", "small") if args.small else ("single", "packed")
     runs = []
     with tempfile.TemporaryDirectory() as folder, ExitStack() as stack:
         cpu, cold = CPU(folder), Cold(folder)
         cells = max(v[0].size for v in batches.values())
         count = max(len(v[0]) for v in batches.values())
         single = stack.enter_context(Metal(folder, cells, count, compact=True))
-        packed = {
-            n: stack.enter_context(Metal(folder, x.size, len(x), packed_side=n))
-            for n, (x, _, _) in batches.items()
-        }
         events = []
-        if not args.strict:
-            packed = {
-                n: Recover(engine, single, events) for n, engine in packed.items()
-            }
+        gpu = {}
+        for label in labels:
+            for n, (x, _, _) in batches.items():
+                if label == "single":
+                    gpu[label, n] = single
+                    continue
+                engine = stack.enter_context(
+                    Metal(folder, x.size, len(x), packed_side=n, small=label == "small")
+                )
+                gpu[label, n] = (
+                    engine if args.strict else Recover(engine, single, events, label)
+                )
 
         def engines(label, n):
-            return cpu, cold, single if label == "single" else packed[n]
+            return cpu, cold, gpu[label, n]
 
-        labels = ("single", "packed")
         _, route, opts = fits[0]
         for label in labels:
             for n, (x, _, _) in batches.items():
-                for name in STAY:
+                for name in methods:
                     for backend in BACKENDS:
                         trial(
                             engines(label, n),
@@ -111,14 +131,14 @@ def main():
         warmup = events.copy()
         for i, (seed, route, opts) in enumerate(fits):
             events.clear()
-            selected = {k: opts[k] for k in STAY}
+            selected = {k: opts[k] for k in methods}
             run = dict(seed=seed)
             for label in labels if i % 2 == 0 else labels[::-1]:
                 scores = {
                     str(n): bench(engines(label, n), batch, route, selected, i, j)
                     for j, (n, batch) in enumerate(batches.items())
                 }
-                summary = totals(scores, STAY)
+                summary = totals(scores, methods)
                 run[label] = dict(
                     sizes=scores, totals=summary, decision=decisions(summary)
                 )
@@ -126,10 +146,12 @@ def main():
                     seed,
                     label,
                     run[label]["decision"],
-                    [round(summary[k]["metal"]["seconds"] * 1000, 2) for k in STAY],
+                    [round(summary[k]["metal"]["seconds"] * 1000, 2) for k in methods],
                     flush=True,
                 )
-            run["identical"] = identical(run["single"]["sizes"], run["packed"]["sizes"])
+            run["identical"] = identical(
+                run[labels[0]]["sizes"], run[labels[1]]["sizes"]
+            )
             run["fallbacks"] = events.copy()
             runs.append(run)
             if args.cache:
