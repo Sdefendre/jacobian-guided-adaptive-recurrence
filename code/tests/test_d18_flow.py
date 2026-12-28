@@ -1,5 +1,6 @@
 """Check gradient paths, serialization and independent synchronous execution."""
 
+import json
 import shutil
 import tempfile
 import unittest
@@ -12,8 +13,9 @@ except ImportError:
 else:
     from scripts.d17.data import training
     from scripts.d18.audit import gradient
-    from scripts.d18.flow import Flow, restore
-    from scripts.d18.flow_eval import Router, passed
+    from scripts.d18.flow import ROOT, Flow, restore
+    from scripts.d18.flow_eval import Router, interventions, passed
+    from scripts.d18.inspect_flow import margins
 
 
 def synchronous(x, r):
@@ -111,8 +113,11 @@ class FlowTests(unittest.TestCase):
         row = dict(
             train=dict(exact=4000),
             fresh={
-                "21_prim": dict(gt8=[19, 20], gt16=[10, 10]),
-                "101_dfs": dict(exact=128, n=128),
+                f"{n}_{kind}": dict(gt8=[19, 20], gt16=[10, 10], exact=64, n=64)
+                if n != 101
+                else dict(exact=128, n=128)
+                for n in (21, 31, 101)
+                for kind in ("dfs", "prim", "tied")
             },
         )
         self.assertTrue(passed(row))
@@ -121,3 +126,25 @@ class FlowTests(unittest.TestCase):
         row["fresh"]["21_prim"]["gt16"] = [10, 10]
         row["fresh"]["21_prim"]["gt8"] = [18, 20]
         self.assertFalse(passed(row))
+        row["fresh"]["21_prim"]["gt8"] = [19, 20]
+        row["fresh"].pop("31_dfs")
+        self.assertFalse(passed(row))
+
+    def test_frozen_policy_on_every_local_configuration(self):
+        fits = json.loads((ROOT / "flow.json").read_text())["runs"]
+        results = json.loads((ROOT / "flow-transfer.json").read_text())["runs"]
+        self.assertEqual(len(fits), 16)
+        for fit, result in zip(fits, results, strict=True):
+            sampled = fit["arm"] == "sampled"
+            self.assertEqual(passed(result), result["passed"])
+            self.assertEqual(result["passed"], sampled)
+            r = restore(fit).readout()
+            if sampled:
+                # 3 residues × (3^4 - 2^4) neighborhoods with a closer cell,
+                # plus 2^4 - 1 nonempty neighborhoods at the goal.
+                cert = margins(r)
+                self.assertEqual(cert["strict"], 210)
+                self.assertGreater(cert["min_gap"], 0)
+                self.assertLess(margins(interventions(r)["reverse"])["min_gap"], 0)
+            else:
+                self.assertIsNone(margins(r))

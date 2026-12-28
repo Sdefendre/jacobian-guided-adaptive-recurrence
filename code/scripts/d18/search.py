@@ -118,13 +118,8 @@ def climb(engine, rows, seed, budget=BUDGET):
                 first = hit_at
                 break
             continue
-        if (hits == n).any():
-            j = int(np.argmax(hits == n))
-            current = cand[order][j].copy()
-            current_hits = n
-            first = used - take + j + 1
-            best, best_hits = current.copy(), n
-            history.append(dict(evaluations=first, hits=n))
+        # A plateau at the cap cannot spend an extra evaluation on a restart.
+        if used == budget:
             break
         current = draw(rng)
         current_hits = int(engine.score(rows, current)[0])

@@ -135,9 +135,12 @@ def fresh():
 
 
 def passed(row):
-    if row["train"]["exact"] != 4000:
+    expected = {f"{n}_{kind}" for n in (21, 31, 101) for kind in KINDS}
+    if row["train"]["exact"] != 4000 or row["fresh"].keys() != expected:
         return False
     for k, v in row["fresh"].items():
+        if v["n"] != (128 if k.startswith("101_") else 64):
+            return False
         if k.startswith("101_"):
             if v["exact"] <= 0.9 * v["n"]:
                 return False
