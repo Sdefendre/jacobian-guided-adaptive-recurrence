@@ -13,6 +13,7 @@ except ImportError:
 else:
     from scripts.d17.data import training
     from scripts.d19.engine import Engine
+    from scripts.d19.evaluate import EXPECTED, decision, metrics
     from scripts.d19.gate import local, objective, histories, clock_stop
 
 
@@ -46,6 +47,32 @@ def reference(x, r):
 
 @unittest.skipUnless(torch is not None, "Requires PyTorch and NumPy")
 class GateTests(unittest.TestCase):
+    def test_timeout_and_pooled_threshold(self):
+        y = np.ones((4, 3, 3), np.uint8)
+        out = metrics(y, np.full(4, 2), y, np.array([0, 4, 5, 6]))
+        self.assertEqual(
+            [
+                out[k]
+                for k in ("mask", "exact", "earliest", "early", "late", "timeouts")
+            ],
+            [4, 3, 1, 1, 1, 1],
+        )
+        self.assertEqual(out["rounds"], 19 + 4 + 5 + 6)
+        train = {"local": {"exact": 4000}}
+        fresh = {
+            k: dict(local=dict(n=n, earliest=n, rounds=80), d18=dict(rounds=100))
+            for k, n in EXPECTED.items()
+        }
+        self.assertTrue(decision(train, fresh)["passed"])
+        fresh["101_dfs"]["local"]["rounds"] += 1
+        self.assertFalse(decision(train, fresh)["passed"])
+        fresh["101_dfs"]["local"]["rounds"] -= 1
+        fresh["201_tied"]["local"]["earliest"] -= 1
+        self.assertFalse(decision(train, fresh)["passed"])
+        fresh.pop("201_tied")
+        with self.assertRaises(ValueError):
+            decision(train, fresh)
+
     def test_marginal_probability(self):
         z = torch.zeros((1, 3), dtype=torch.float64, requires_grad=True)
         c = torch.tensor([[0.0, 1.0, 1.0], [0.0, 0.0, 0.0]])
