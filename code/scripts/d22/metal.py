@@ -15,6 +15,15 @@ RESULT = np.dtype(
 )
 
 
+class CapacityError(ArithmeticError):
+    """The bounded kernel rejected a batch before returning any predictions."""
+
+    def __init__(self, codes, seconds):
+        self.failures = [(int(i), int(codes[i])) for i in np.flatnonzero(codes)]
+        self.seconds = seconds
+        super().__init__(f"Local scratch exhausted at {self.failures}")
+
+
 class Metal:
     def __init__(self, folder, cells, count, *, compact=False, packed_side=None):
         if not 1 <= count <= 65536 or not count <= cells <= 2**24:
@@ -132,6 +141,8 @@ class Metal:
         if status:
             raise RuntimeError(self.msg.value.decode())
         if result["error"].any():
+            if self.owners > 1 and np.isin(result["error"], [0, 4, 6]).all():
+                raise CapacityError(result["error"], elapsed.value)
             raise ArithmeticError(
                 f"Metal kernel error codes {np.unique(result['error'])}"
             )

@@ -13,7 +13,7 @@ from scripts.d20.engine import Engine as Cold
 from scripts.d21.engine import Engine as CPU
 from .evaluate import STAY, BACKENDS, bench, decisions, save, totals, trial
 from .data import samples
-from .metal import Metal
+from .metal import Metal, CapacityError
 from .models import ROOT, PINS, models
 
 
@@ -35,9 +35,35 @@ def identical(a, b):
     )
 
 
+class Recover:
+    """Reject the whole launch on overflow. Time it and the complete retry."""
+
+    def __init__(self, fast, single, events):
+        self.fast, self.single, self.events = fast, single, events
+
+    def __call__(self, x, route, **opts):
+        try:
+            return self.fast(x, route, **opts)
+        except CapacityError as exc:
+            self.events.append(
+                dict(
+                    side=x.shape[1],
+                    temperature=opts["temp"],
+                    mix=opts["mix"],
+                    failures=exc.failures,
+                    rejected_seconds=exc.seconds,
+                )
+            )
+            marks, ticks, stats, seconds, trace = self.single(x, route, **opts)
+            return marks, ticks, stats, seconds + exc.seconds, trace
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--cache", type=Path)
+    p.add_argument(
+        "--strict", action="store_true", help="Reproduce the original capacity failure"
+    )
     p.add_argument("--out", type=Path, default=ROOT / "packed.json")
     args = p.parse_args()
     if args.out.exists():
@@ -57,6 +83,11 @@ def main():
             n: stack.enter_context(Metal(folder, x.size, len(x), packed_side=n))
             for n, (x, _, _) in batches.items()
         }
+        events = []
+        if not args.strict:
+            packed = {
+                n: Recover(engine, single, events) for n, engine in packed.items()
+            }
 
         def engines(label, n):
             return cpu, cold, single if label == "single" else packed[n]
@@ -77,7 +108,9 @@ def main():
                             backend,
                         )
         print("Warmup complete", flush=True)
+        warmup = events.copy()
         for i, (seed, route, opts) in enumerate(fits):
+            events.clear()
             selected = {k: opts[k] for k in STAY}
             run = dict(seed=seed)
             for label in labels if i % 2 == 0 else labels[::-1]:
@@ -97,6 +130,7 @@ def main():
                     flush=True,
                 )
             run["identical"] = identical(run["single"]["sizes"], run["packed"]["sizes"])
+            run["fallbacks"] = events.copy()
             runs.append(run)
             if args.cache:
                 save(args.cache / f"fit_{seed}.json", run)
@@ -108,6 +142,7 @@ def main():
                 python=platform.python_version(),
                 numpy=np.__version__,
                 pins=PINS,
+                warmup_fallbacks=warmup,
                 panels=info,
                 runs=runs,
                 seconds=time.perf_counter() - start,
