@@ -38,6 +38,7 @@ This directory provides a minimal, modular PyTorch reference implementation of *
   - The [D2.9 scripts](scripts/d29/) measure when raising the GPU quota helps on slalom and fork mixtures. See the [results and follow-up prediction](../experiments/d29/README.md) and [interactive timings](../experiments/d29/results.html).
   - The [D3.0 scripts](scripts/d30/) test the live GPU crossover and CPU queue ordering with repeated controls. See the [study results](../experiments/d30/README.md) and [interactive comparison](../experiments/d30/results.html).
   - The [D3.1 scripts](scripts/d31/) match the CPU queues across GPU quotas and isolate the effect of ordering cases on Metal. See the [study results](../experiments/d31/README.md) and [interactive comparison](../experiments/d31/results.html).
+  - The [D3.2 scripts](scripts/d32/) test GPU tie ordering with adaptive quotas and repeated controls. See the [results and fresh S896 and S897 check](../experiments/d32/README.md) and [interactive comparison](../experiments/d32/results.html).
 - [`tests/`](./tests/) — Unit tests (`test_jgar.py`, `test_tier2_tier3.py`, `test_v2_residual_jacobian.py`, `test_zeroshot.py`) verifying task generators, BFS exactness, mathematical JVP and residual-$J_G$ identities, **strict LM causality under JVP/FD probes**, Track A zero-shot stopping, and end-to-end smoke tests across Tier 1, Tier 2, and Tier 3.
 
 ## Running a Tier 1 Experiment

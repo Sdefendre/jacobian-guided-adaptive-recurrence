@@ -20,6 +20,8 @@ else:
     from scripts.d22.models import models
     from scripts.d23.data import targets
     from scripts.d23.evaluate import correct, grade
+    from scripts.d32 import confirm
+    from scripts.d32.data import exclusions
     from scripts.d32.design import (
         MAIN,
         BOUNDARY,
@@ -39,6 +41,8 @@ else:
     from scripts.d32.measure import assignments, check_trials, measure
     from scripts.d32.report import (
         audit,
+        confirmations,
+        replication,
         regenerate,
         render,
         diagnostics,
@@ -49,6 +53,22 @@ else:
 
 @unittest.skipIf(torch is None, "requires NumPy and PyTorch")
 class RoutingTests(unittest.TestCase):
+    def test_confirmation_schedule(self):
+        self.assertEqual(tuple(confirm.MIXES), ("S896-1", "S897-2", "S896-3", "S897-4"))
+        self.assertEqual((confirm.PRIOR, confirm.PER_SESSION), (516736, 8320))
+        for name, counts in confirm.MIXES.items():
+            self.assertEqual(counts, MIXES[name.split("-")[0]])
+        for session, direction in zip(SESSIONS, (1, -1), strict=True):
+            blocks = list(confirm.schedule(session))
+            self.assertEqual(len(blocks), 32)
+            self.assertEqual(
+                [b[2] for b in blocks], [b[2] for b in list(schedule(session))[:32]]
+            )
+            slots = tuple(confirm.MIXES)[::direction]
+            for j, seed in enumerate(SEEDS[::direction]):
+                for i in range(4):
+                    self.assertEqual(blocks[4 * j + i][:2], (seed, slots[(i + j) % 4]))
+
     def test_registered_schedule(self):
         self.assertEqual((len(MAIN), len(SHIFT)), (12, 8))
         self.assertEqual(len(MIXES), 24)
@@ -243,14 +263,46 @@ class ReplayTests(unittest.TestCase):
     def setUpClass(cls):
         # Reuse the actual disjoint panel for negative tests. A seed alone
         # can regenerate earlier fork layouts rejected by the live session.
+        _, seen = exclusions()
+
         def inputs():
-            for session, data in zip(SESSIONS, regenerate(), strict=True):
+            for session, data in zip(SESSIONS, regenerate(seen), strict=True):
                 if session == "first":
                     cls.x = data[2]["S1792"][0][0]
                     cls.labels = data[3]["S1792"]
                 yield data
 
         cls.study = audit(inputs())
+        cls.confirmation = confirmations(seen)
+        cls.size = len(seen)
+
+    def test_follow_up(self):
+        self.assertEqual(self.size, 533376)
+        self.assertEqual(
+            self.confirmation, json.loads((ROOT / "confirmation.json").read_bytes())
+        )
+        self.assertEqual(self.confirmation["pooled"]["batches"], 8)
+        for s in self.confirmation["sessions"].values():
+            self.assertEqual(s["within"] + len(s["misses"]), 32)
+            self.assertEqual(sum(v["count"] for v in s["ordering"].values()), 32)
+
+    def test_distinct_decisions(self):
+        rows = deepcopy(
+            [
+                r
+                for r in self.study["sessions"]["first"]["rows"]
+                if r["batch"] == "S896"
+            ][:2]
+        )
+        for r in rows:
+            r["twice_ns"].update(stepaxes=110, step8=111, flex8=112, fixedaxes=100)
+            r.update(best="fixedaxes", within={"stepaxes": True})
+        self.assertTrue(replication(rows)["narrow_pass"])
+        self.assertFalse(replication(rows)["original_pass"])
+        rows[0]["twice_ns"]["stepaxes"] = 111
+        rows[0]["within"]["stepaxes"] = False
+        self.assertFalse(replication(rows)["narrow_pass"])
+        self.assertEqual(len(replication(rows)["misses"]), 1)
 
     def test_offline_rejects_changed_work_and_routes(self):
         doc = json.loads((ROOT / "first.json").read_bytes())

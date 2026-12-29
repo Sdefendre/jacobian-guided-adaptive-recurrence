@@ -144,22 +144,19 @@ def validate(session, doc, generated, *, confirmation=False):
     )
 
 
-def regenerate():
+def regenerate(seen=None):
     """Rebuild in order so the second session excludes the entire first."""
-    _, seen = exclusions()
+    if seen is None:
+        _, seen = exclusions()
     for session in SESSIONS:
         yield generate(session, seen)
 
 
-def audit(inputs=None):
-    if tuple(f[0] for f in models()) != SEEDS:
-        raise ValueError("Unexpected fits")
-    sessions = {}
+def read_sessions(inputs, *, confirmation=False):
+    prefix = "confirm-" if confirmation else ""
     last = config = None
-    for session, generated in zip(
-        SESSIONS, regenerate() if inputs is None else inputs, strict=True
-    ):
-        doc = json.loads((ROOT / f"{session}.json").read_bytes())
+    for session, generated in zip(SESSIONS, inputs, strict=True):
+        doc = json.loads((ROOT / f"{prefix}{session}.json").read_bytes())
         meta = doc["metadata"]
         stamp = datetime.fromisoformat(meta["created"])
         machine = tuple(
@@ -168,7 +165,13 @@ def audit(inputs=None):
         if last is not None and (stamp <= last or machine != config):
             raise ValueError("Changed session order or machine")
         last, config = stamp, machine
-        sessions[session] = validate(session, doc, generated)
+        yield session, validate(session, doc, generated, confirmation=confirmation)
+
+
+def audit(inputs=None):
+    if tuple(f[0] for f in models()) != SEEDS:
+        raise ValueError("Unexpected fits")
+    sessions = dict(read_sessions(regenerate() if inputs is None else inputs))
     return dict(
         sessions=sessions,
         policies=POLICIES,
@@ -338,6 +341,55 @@ def summary(study):
     return result
 
 
+def replication(rows):
+    """Keep the follow-up's Step8 comparison separate from the original gate."""
+    arm = "stepaxes"
+    control = verdict(rows, arm)
+    faster = sum(r["twice_ns"][arm] - r["twice_ns"]["step8"] for r in rows) < 0
+    return dict(
+        beats_step8=faster,
+        within=control["within"],
+        narrow_pass=faster and control["within"] == len(rows),
+        original_pass=control["passed"],
+        comparisons={
+            k: summarize(rows, arm, k) for k in ("step8", *BRANCHES, "best", "repeat")
+        },
+        ordering={
+            k: paired([r for r in rows if bool(r["moved"][arm]) == moved], arm, "step8")
+            for k, moved in (("same", False), ("changed", True))
+        },
+        misses=[
+            dict(
+                session=r["session"],
+                batch=r["batch"],
+                seed=r["seed"],
+                control=r["best"],
+                overhead=100 * (r["twice_ns"][arm] / r["twice_ns"][r["best"]] - 1),
+            )
+            for r in rows
+            if not r["within"][arm]
+        ],
+    )
+
+
+def confirmations(seen):
+    from . import confirm
+
+    sessions = {}
+    rows = []
+    inputs = (confirm.generate(s, seen) for s in SESSIONS)
+    for session, report in read_sessions(inputs, confirmation=True):
+        current = report["rows"]
+        sessions[session] = replication(current)
+        rows.extend(current)
+    return dict(
+        sessions=sessions,
+        passed_both=all(s["narrow_pass"] for s in sessions.values()),
+        original_passed_both=all(s["original_pass"] for s in sessions.values()),
+        pooled=paired(rows, "stepaxes", "step8"),
+    )
+
+
 def render(data):
     template = Path(__file__).with_name("results.template.html").read_text()
     return template.replace(
@@ -348,10 +400,23 @@ def render(data):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=ROOT / "results.html")
+    parser.add_argument(
+        "--confirmation",
+        type=Path,
+        help="Also replay the fresh S896 and S897 follow-up",
+    )
     args = parser.parse_args()
-    if args.out.exists():
+    if args.out.exists() or (
+        args.confirmation
+        and (args.confirmation.exists() or args.confirmation == args.out)
+    ):
         parser.error("Use a fresh destination")
-    data = audit()
+    _, seen = exclusions()
+    data = audit(regenerate(seen))
+    if args.confirmation:
+        check = confirmations(seen)
+        with args.confirmation.open("x") as f:
+            print(json.dumps(check, indent=2, allow_nan=False), file=f)
     print(json.dumps(summary(data), indent=2, allow_nan=False))
     with args.out.open("x") as f:
         f.write(render(data))
