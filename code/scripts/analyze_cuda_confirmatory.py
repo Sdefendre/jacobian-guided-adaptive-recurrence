@@ -29,7 +29,7 @@ from compare_tier1_arms import t_critical  # noqa: E402
 
 GROK_THRESHOLD = 0.85
 
-# Published Track E Apple M3 Pro MPS reference medians (PR #24, paper Table 5)
+# Published Track E Apple M3 Pro MPS reference medians (PR #24, paper Table 8)
 M3_PRO_MPS_REF_MS: Dict[Tuple[int, str, int], float] = {
     (256, "no_probe", 0): 4.605,
     (256, "direct_fd", 1): 9.021,
@@ -478,10 +478,11 @@ def render_report(
             for r in s2a:
                 if r["mode"] in ("no_probe", "residual_only", "direct_g_fd", "exact_jvp"):
                     label = f"`{r['mode']}` (m={r['cadence']})" if r["cadence"] > 0 else "`no_probe`"
+                    vram_str = f"{r['peak_vram_mib']:.2f}" if isinstance(r["peak_vram_mib"], (int, float)) else "—"
                     lines.append(
                         f"| {r['d_model']} | {r['total_steps']} | {label} | {r['median_ms']:.3f} | {r['p95_ms']:.3f} | "
                         f"{r['latency_ratio']:.2f}× | {r['c_probe_emp']:.3f} | {r['breakeven_ratio_emp']:.3f} | "
-                        f"{r['token_steps_per_s']:,.0f} | {r['peak_vram_mib']} |"
+                        f"{r['token_steps_per_s']:,.0f} | {vram_str} |"
                     )
 
             errs = systems_payload["study_2a_dt_scaling"]["numerical_errors"]
@@ -504,7 +505,7 @@ def render_report(
         if "study_2a_exact_jacobian" in systems_payload:
             lines += [
                 "",
-                "### 2.3 Exact Full Materialized Jacobian (`torch.func.jacrev`, Table 1 $\\mathcal{O}(D^2)$ Wall, $B=1, L=16$)",
+                "### 2.3 Exact Full Materialized Jacobian (`torch.func.jacrev`, Table 2 $\\mathcal{O}(D^2)$ Wall, $B=1, L=16$)",
                 "",
                 "| $D$ | State $N=LD$ | $J$ Matrix (MiB) | `no_probe` (ms) | `direct_g_fd` (ms) | `exact_jvp` (ms) | `exact_jacobian` (ms) | Jac / JVP | Jac / FD | $\\Delta$VRAM FD / JVP / Jac (MiB) | $|\\kappa_{\\text{JVP}} - \\kappa_{\\text{Jac}}|$ | $|\\kappa_{\\text{FD}} - \\kappa_{\\text{Jac}}|$ |",
                 "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
@@ -512,11 +513,18 @@ def render_report(
             for r in systems_payload["study_2a_exact_jacobian"]:
                 k_jj = f"{r['kappa_jvp_vs_jac_abs_err']:.2e}" if r["kappa_jvp_vs_jac_abs_err"] != "" else "—"
                 k_fj = f"{r['kappa_fd_vs_jac_abs_err']:.2e}" if r["kappa_fd_vs_jac_abs_err"] != "" else "—"
-                vram_triple = f"{r['direct_g_fd_delta_vram_mib']} / {r['exact_jvp_delta_vram_mib']} / {r['exact_jacobian_delta_vram_mib']}"
+                vram_triple = (
+                    f"{r['direct_g_fd_delta_vram_mib']:.2f} / {r['exact_jvp_delta_vram_mib']:.2f} / {r['exact_jacobian_delta_vram_mib']:.2f}"
+                    if isinstance(r["exact_jacobian_delta_vram_mib"], (int, float))
+                    else f"{r['direct_g_fd_delta_vram_mib']} / {r['exact_jvp_delta_vram_mib']} / {r['exact_jacobian_delta_vram_mib']}"
+                )
+                jac_ms = f"{r['exact_jacobian_ms']:.3f}" if isinstance(r["exact_jacobian_ms"], (int, float)) else str(r["exact_jacobian_ms"])
+                j_jvp = f"{r['jac_over_jvp_ratio']:.2f}×" if isinstance(r["jac_over_jvp_ratio"], (int, float)) else f"{r['jac_over_jvp_ratio']}"
+                j_fd = f"{r['jac_over_fd_ratio']:.2f}×" if isinstance(r["jac_over_fd_ratio"], (int, float)) else f"{r['jac_over_fd_ratio']}"
                 lines.append(
                     f"| {r['d_model']} | {r['state_dim']:,} | {r['jacobian_fp32_mib']:.1f} | {r['no_probe_ms']:.3f} | "
-                    f"{r['direct_g_fd_ms']:.3f} | {r['exact_jvp_ms']:.3f} | {r['exact_jacobian_ms']} | "
-                    f"{r['jac_over_jvp_ratio']}× | {r['jac_over_fd_ratio']}× | {vram_triple} | {k_jj} | {k_fj} |"
+                    f"{r['direct_g_fd_ms']:.3f} | {r['exact_jvp_ms']:.3f} | {jac_ms} | "
+                    f"{j_jvp} | {j_fd} | {vram_triple} | {k_jj} | {k_fj} |"
                 )
 
         if "study_2b_track_e_cuda" in systems_payload:
@@ -525,7 +533,7 @@ def render_report(
             lengths = sorted({r["length"] for r in te["summary"]})
             lines += [
                 "",
-                f"### 2.4 Track E Direct Replication on NVIDIA RTX 4090 CUDA vs. Apple M3 Pro MPS (PR #24, Table 5)",
+                f"### 2.4 Track E Direct Replication on NVIDIA RTX 4090 CUDA vs. Apple M3 Pro MPS (PR #24, Table 8)",
                 "",
                 f"Frozen Track A Causal LM (`d=256, H=8, d_ff=1024, T=6, B=1, FP32`), seeds `1–3`, 5 warm-up + 20 counterbalanced timed rounds (`{te['n_raw_timings']}` CUDA timings, `{te['n_integrity_checks']}` parity checks, all parity OK: `{te['all_parity_ok']}`).",
                 "",
@@ -539,7 +547,7 @@ def render_report(
 
                 def _vcell(mode: str, cad: int) -> str:
                     r = by_key[(L, mode, cad)]
-                    return f"{r['peak_vram_mib_mean']}"
+                    return f"{r['peak_vram_mib_mean']:.2f}" if isinstance(r["peak_vram_mib_mean"], (int, float)) else str(r["peak_vram_mib_mean"])
 
                 lines.append(
                     f"| {L} | **RTX 4090 CUDA (ms)** | {_cell('no_probe', 0)} | {_cell('direct_fd', 1)} | "
