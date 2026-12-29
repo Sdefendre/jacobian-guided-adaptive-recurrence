@@ -1,0 +1,9 @@
+# Prospective check of the two points just above the switch
+
+The natural S896 and S897 observations in commit `222aee4` motivated this follow-up. StepAxes saved 5.97% against Step8 and stayed within 10% of the faster matched control on all 32 comparisons. We chose this slice after inspecting the data. The original D3.2 verdict is fixed.
+
+**Question.** On fresh unfiltered S896 and S897 batches, does StepAxes reduce mean caller time vs Step8 in both sessions and retain the clean 10% record vs the faster of Flex8 and FixedAxes? Require both conditions in both fresh sessions. Also report the original D3.2 test against both matched control means separately. This narrow replication cannot change the full-sweep result.
+
+- Use bases 172000 and 173000. Use the [D3.2 protocol](protocol.md) family offsets and shuffling, with one new shared large panel per session and slots 1–4 alternating S896, S897, S896, S897. Exclude all 516,736 earlier layouts, including the first two D3.2 sessions, and every new layout already accepted. Do not filter on Q, label, timing or order changes.
+- Use separate processes, eight frozen fits, ten policies and the same timed implementation, calibration, load check and numerical checks as D3.2. Use ascending fits and slots in the first session, reversed in the second. Rotate slots left one place per fit position. Use the first 32 ten-round policy schedules of the corresponding D3.2 session. Preserve all checkpoints, including failures. No retries.
+- Report each session separately and both pooled descriptively. Count cases where the GPU order changed, include all batches in the result and report every breach. These 64 comparisons cover only eight independently shuffled small batches. The intended test is ordering under a fixed quota. StepAxes and FixedAxes should select the same members and order here, so a mean difference between them alone would be weak evidence.
