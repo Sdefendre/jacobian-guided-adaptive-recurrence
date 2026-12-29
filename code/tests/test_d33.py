@@ -292,3 +292,73 @@ class ScoringTests(unittest.TestCase):
         self.assertTrue(prediction(study)["confirmed"])
         rows[1]["twice_ns"]["fixedaxes"] = 111
         self.assertFalse(prediction(study)["perfect"])
+
+
+@unittest.skipIf(torch is None, "requires NumPy and PyTorch")
+class ReplayTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from scripts.d33 import report
+        from scripts.d33.data import exclusions
+
+        _, seen = exclusions()
+
+        def inputs():
+            for i, data in enumerate(report.regenerate(seen)):
+                if i == 0:
+                    cls.x = data[2]["S704"][0][0]
+                    cls.labels = data[3]["S704"]
+                yield data
+
+        cls.study = report.audit(inputs())
+        cls.size = len(seen)
+
+    def test_full_replay(self):
+        from scripts.d33.design import ROOT
+        from scripts.d33 import report
+        from scripts.d33.tables import tables
+
+        self.assertEqual(self.size, 664704)
+        for session in self.study["sessions"].values():
+            self.assertEqual(
+                (session["calls"], session["predictions"]), (25600, 55705600)
+            )
+            self.assertEqual(len(session["rows"]), 256)
+            for name, v in session["inputs"].items():
+                q, broad = v["eligible"], v["broad"]
+                early = (
+                    192 if 0 < q < 256 and 768 <= broad < 896 else v["gpu"]["stepaxes"]
+                )
+                self.assertEqual(v["gpu"]["earlyaxes"], early)
+                if name == "Half forks":
+                    self.assertEqual(early, 256)
+                if name == "S704":
+                    self.assertEqual(early, 192)
+        stats = report.summary(self.study)
+        self.assertEqual(stats, json.loads((ROOT / "summary.json").read_bytes()))
+        self.assertEqual(report.render(self.study), (ROOT / "results.html").read_text())
+        self.assertEqual(tables(self.study), (ROOT / "details.md").read_text())
+
+    def test_modified_repeat_rejected(self):
+        from copy import deepcopy
+        from scripts.d33.design import ROOT
+        from scripts.d33.measure import check_trials
+
+        b = next(
+            b
+            for b in json.loads((ROOT / "first.json").read_bytes())["blocks"]
+            if b["batch"] == "S704"
+        )
+        group, _, info, _ = assignments(self.x)
+        self.assertEqual(info, b["scores"])
+        for key in ("order", "work", "clock"):
+            trials = deepcopy(b["trials"])
+            repeat = trials["stablerepeat"]
+            if key == "order":
+                repeat["gpu_small"]["order"] = "bad"
+            elif key == "work":
+                repeat["sides"][0]["columns"] += 1
+            else:
+                repeat["wall_ns"][0] = 0
+            with self.assertRaises(ValueError):
+                check_trials(trials, b["refs"], group, self.labels)
