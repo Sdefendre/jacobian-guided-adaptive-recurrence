@@ -25,6 +25,7 @@ from .design import ROOT, SEEDS, SESSIONS, MIXES, twice_median
 from .dispatch import runtime, select
 from .measure import assignments
 from .packing import orders
+from scripts.recordings import matches_source
 from .run import source_hash
 
 ARMS = ("stable", "axes")
@@ -181,8 +182,8 @@ def validate(doc, session, generated):
         doc["inputs"],
         meta["session"],
         meta["pins"],
-        meta["source"],
-    ) != (panels, inputs, session, PINS, version()):
+        matches_source(ROOT / f"confirm-{session}.json", doc, version()),
+    ) != (panels, inputs, session, PINS, True):
         raise ValueError("Changed panel, fits or source")
     refs = {k: reference(v)[0] for k, v in batches.items()}
     for block, (seed, slot, order) in zip(
