@@ -29,8 +29,16 @@ from .measure import assignments, check_trials
 from .run import source_hash
 
 
-def validate(session, doc, generated):
+def validate(session, doc, generated, *, confirmation=False):
     meta = doc["metadata"]
+    if confirmation:
+        from . import confirm
+
+        if meta["confirmation_source"] != confirm.version():
+            raise ValueError("Changed follow-up runner")
+        sequence, mixes = confirm.schedule(session), confirm.MIXES
+    else:
+        sequence, mixes = schedule(session), MIXES
     panels, inputs, batches, labels = generated
     if (
         doc["panels"] != panels
@@ -60,7 +68,7 @@ def validate(session, doc, generated):
     calls = predictions = ticks = columns = 0
     drift = 0
     rows = []
-    for b, (seed, name, order) in zip(doc["blocks"], schedule(session), strict=True):
+    for b, (seed, name, order) in zip(doc["blocks"], sequence, strict=True):
         groups, _, info, _ = selections[name]
         if (b["seed"], b["batch"], b["order"], b["scores"], b["refs"]) != (
             seed,
@@ -103,7 +111,7 @@ def validate(session, doc, generated):
                 **result,
             )
         )
-    expected_calls = len(SEEDS) * len(MIXES) * len(POLICIES) ** 2
+    expected_calls = len(SEEDS) * len(mixes) * len(POLICIES) ** 2
     if (calls, predictions) != (expected_calls, expected_calls * 2176):
         raise ValueError("Incomplete recording")
     loads = [r["load"] for r in rows]
