@@ -221,3 +221,55 @@ class NativeTests(unittest.TestCase):
                     np.testing.assert_array_equal(keep, wanted[k])
                     self.assertTrue(correct(grade(out, (small, large)), refs))
                     self.assertEqual(out[0].device > 0, bool(len(chosen)))
+
+
+@unittest.skipIf(torch is None, "requires NumPy and PyTorch")
+class ScoringTests(unittest.TestCase):
+    def test_secondary_conditions(self):
+        from scripts.d33.report import allocation, order_test, paired
+
+        self.assertIsNone(order_test([]))
+        self.assertIsNone(allocation([]))
+        rows = []
+        for batch in ("a", "b"):
+            for _ in range(2):
+                rows.append(
+                    dict(
+                        session="first",
+                        batch=batch,
+                        within=dict(earlyaxes=True, stepaxes=True),
+                        twice_ns=dict(
+                            fixedaxes=95,
+                            fixed256=100,
+                            fixedrepeat=99,
+                            stablerepeat=100,
+                            earlyaxes=100,
+                            stepaxes=101,
+                        ),
+                        device_twice_ns=dict(
+                            fixedaxes=90, fixed256=100, fixedrepeat=90, stablerepeat=100
+                        ),
+                    )
+                )
+        self.assertEqual(paired(rows, "earlyaxes", "stepaxes")["batch_wins"], 2)
+        self.assertTrue(order_test(rows)["passed"])
+        self.assertTrue(allocation(rows)["passed"])
+        rows[0]["within"]["earlyaxes"] = False
+        self.assertFalse(allocation(rows)["passed"])
+        rows[0]["device_twice_ns"]["fixedrepeat"] = 91
+        self.assertFalse(order_test(rows)["passed"])
+        rows[0]["device_twice_ns"]["fixedrepeat"] = 90
+        rows[0]["twice_ns"]["fixedaxes"] = 115
+        self.assertFalse(order_test(rows)["passed"])
+
+    def test_no_layout_shortcuts(self):
+        from scripts.d33.data import generate, from_archive
+
+        for session in SESSIONS:
+            with self.assertRaises(ValueError):
+                generate(session, set())
+        with tempfile.TemporaryDirectory() as folder:
+            bad = Path(folder) / "incomplete.zip"
+            bad.write_bytes(b"incomplete")
+            with self.assertRaises(ValueError):
+                from_archive(bad)
