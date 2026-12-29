@@ -284,6 +284,45 @@ def split(rows):
     )
 
 
+def quota_comparison(rows):
+    """A separate prediction recorded after session one, before timing two."""
+    changed = [r for r in rows if r["quota"]["earlyaxes"] != r["quota"]["stepaxes"]]
+    if not changed:
+        return None
+    result = {}
+    for k in ("fixedaxes", "fixedrepeat"):
+        part = paired(changed, k, "earlyaxes")
+        part["within"] = sum(
+            10 * r["twice_ns"][k] <= 11 * r["twice_ns"]["earlyaxes"] for r in changed
+        )
+        part["per_batch"] = {
+            name: paired([r for r in changed if r["batch"] == name], k, "earlyaxes")
+            for name in COHORTS["extra"]
+            if any(r["batch"] == name for r in changed)
+        }
+        result[k] = part
+    return result
+
+
+def prediction(study):
+    by_session = {
+        s: quota_comparison(
+            [r for r in study["sessions"][s]["rows"] if r["batch"] in COHORTS["extra"]]
+        )
+        for s in SESSIONS
+    }
+    second = by_session["second"]
+    return dict(
+        sessions=by_session,
+        confirmed=bool(second)
+        and all(
+            p["lower"] and 2 * p["batch_wins"] > p["batches"] for p in second.values()
+        ),
+        perfect=bool(second)
+        and second["fixedaxes"]["within"] == second["fixedaxes"]["n"],
+    )
+
+
 def summary(study):
     stats = {}
     for name, group in COHORTS.items():
@@ -321,6 +360,7 @@ def summary(study):
         earlier_step=passed("extra", "allocation"),
         ordering=passed("main", "ordering"),
     )
+    stats["supplemental_prediction"] = prediction(study)
     return stats
 
 

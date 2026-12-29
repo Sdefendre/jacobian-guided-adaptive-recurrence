@@ -273,3 +273,22 @@ class ScoringTests(unittest.TestCase):
             bad.write_bytes(b"incomplete")
             with self.assertRaises(ValueError):
                 from_archive(bad)
+
+    def test_prediction_needs_both_and_strict_batch_majority(self):
+        from scripts.d33.report import prediction
+
+        def row(name, t):
+            return dict(
+                session="second",
+                batch=name,
+                quota=dict(earlyaxes=192, stepaxes=128),
+                twice_ns=dict(earlyaxes=100, fixedaxes=90, fixedrepeat=t),
+            )
+
+        rows = [row("S640-2", 70), row("S704-4", 101)]
+        study = dict(sessions=dict(first=dict(rows=[]), second=dict(rows=rows)))
+        self.assertFalse(prediction(study)["confirmed"])
+        rows[1]["twice_ns"]["fixedrepeat"] = 99
+        self.assertTrue(prediction(study)["confirmed"])
+        rows[1]["twice_ns"]["fixedaxes"] = 111
+        self.assertFalse(prediction(study)["perfect"])
