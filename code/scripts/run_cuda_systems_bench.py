@@ -443,7 +443,7 @@ def run_exact_jacobian_wall(
             def flat_g(x_flat):
                 return block.residual_update(x_flat.view(1, seq_len, d_model), anchor).reshape(-1)
 
-            jac = torch.func.jacrev(flat_g)(h.reshape(-1))
+            jac = torch.func.jacrev(flat_g, chunk_size=128)(h.reshape(-1))
             w_g = jac @ u_hat
             return w_g.norm(), (u_hat * w_g).sum()
 
