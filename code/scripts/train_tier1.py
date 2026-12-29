@@ -179,6 +179,7 @@ def run_single_experiment(
     kl_warmup_delay_epochs: float = 0.0,
     task_loss: str = "halt",
     uniform_weight: float = 1.0,
+    controller_type: str = "concat",
 ) -> Dict[str, object]:
     """Train and evaluate one (task, mode, seed) configuration."""
     import torch
@@ -186,6 +187,9 @@ def run_single_experiment(
 
     torch.manual_seed(seed)
     device = torch.device(resolve_device(device_str))
+    if device.type == "cuda":
+        torch.cuda.manual_seed_all(seed)
+        torch.cuda.reset_peak_memory_stats(device)
 
     train_data, id_data, ood_data, vocab_size, num_classes, seq_len = build_task_splits(
         task=task,
@@ -203,6 +207,7 @@ def run_single_experiment(
         max_seq_len=seq_len,
         max_steps=max_steps,
         mode=mode,  # type: ignore[arg-type]
+        controller_type=controller_type,  # type: ignore[arg-type]
         probe_cadence=probe_cadence,
         hutchinson_probes=hutchinson_probes,
         detach_diagnostics=detach_diagnostics,
@@ -228,6 +233,8 @@ def run_single_experiment(
 
     # Training loop
     use_warmup = kl_warmup_enabled(kl_warmup_epochs, kl_warmup_delay_epochs)
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
     t_train_start = time.perf_counter()
     model.train()
     n_train = tr_x.shape[0]
@@ -271,7 +278,14 @@ def run_single_experiment(
                 **{k: v / max(1, epoch_batches) for k, v in epoch_sums.items()},
             }
         )
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
     train_seconds = time.perf_counter() - t_train_start
+    peak_cuda_memory_mb = (
+        round(torch.cuda.max_memory_allocated(device) / (1024.0 * 1024.0), 3)
+        if device.type == "cuda"
+        else None
+    )
 
     def evaluate(x_all, y_all, depths_all: List[int], eval_steps: int) -> Dict[str, object]:
         model.eval()
@@ -284,7 +298,10 @@ def run_single_experiment(
         step_flags: List[List[int]] = []
         delta_means: List[List[float]] = []
         kappa_means: List[List[float]] = []
+        rayleigh_means: List[List[float]] = []
 
+        if device.type == "cuda":
+            torch.cuda.synchronize(device)
         t0 = time.perf_counter()
         with torch.no_grad():
             for start in range(0, x_all.shape[0], batch_size):
@@ -304,6 +321,9 @@ def run_single_experiment(
                 expected_steps_all.extend(out.expected_steps.detach().cpu().tolist())
                 delta_means.append([d.mean().item() for d in out.diagnostics["delta"]])
                 kappa_means.append([k.mean().item() for k in out.diagnostics["kappa"]])
+                rayleigh_means.append([r.mean().item() for r in out.diagnostics["rayleigh"]])
+        if device.type == "cuda":
+            torch.cuda.synchronize(device)
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
         # Per-depth stratification (accuracy & mean expected steps for each exact d*(x))
@@ -324,6 +344,7 @@ def run_single_experiment(
         # Average per-step trajectory across batches
         avg_delta = [sum(col) / len(col) for col in zip(*delta_means)] if delta_means else []
         avg_kappa = [sum(col) / len(col) for col in zip(*kappa_means)] if kappa_means else []
+        avg_rayleigh = [sum(col) / len(col) for col in zip(*rayleigh_means)] if rayleigh_means else []
 
         return {
             "accuracy": correct / max(1, total),
@@ -338,6 +359,7 @@ def run_single_experiment(
             else [],
             "trajectory_delta": avg_delta,
             "trajectory_kappa": avg_kappa,
+            "trajectory_rayleigh": avg_rayleigh,
         }
 
     id_metrics = evaluate(id_x, id_y, id_depths, eval_steps=max_steps)
@@ -346,10 +368,12 @@ def run_single_experiment(
     return {
         "task": task,
         "mode": mode,
+        "controller_type": controller_type,
         "seed": seed,
         "device": str(device),
         "params": param_count,
         "train_seconds": round(train_seconds, 3),
+        "peak_cuda_memory_mb": peak_cuda_memory_mb,
         "config": asdict(cfg),
         "task_loss": {"type": task_loss, "uniform_weight": uniform_weight, "applies_to_fixed": False},
         "kl_schedule": {
@@ -443,6 +467,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "(PonderNet, default); 'uniform' = mean_t CE_t (deep supervision); 'mix' = halt + w * uniform.",
     )
     p.add_argument("--uniform-weight", type=float, default=1.0, help="w for --task-loss mix.")
+    p.add_argument(
+        "--controller-type",
+        default="concat",
+        choices=("concat", "diag_only", "gated"),
+        help="Halting controller architecture ('concat', 'diag_only', or v0.2 'gated').",
+    )
     p.add_argument("--device", default="auto", choices=("auto", "cpu", "cuda", "mps"))
     p.add_argument("--output-json", default="", help="Optional path to save full JSON logs & trajectories.")
     return p.parse_args(argv)
@@ -478,6 +508,9 @@ def collect_run_metadata(
             ).stdout.strip()
         except Exception:  # noqa: BLE001
             cpu_brand = ""
+    resolved = resolve_device(args.device)
+    cuda_device = torch.cuda.get_device_name(0) if resolved == "cuda" and torch.cuda.is_available() else ""
+    cuda_version = torch.version.cuda if resolved == "cuda" and torch.cuda.is_available() else ""
     return {
         "argv": list(sys.argv[1:] if argv is None else argv),
         "args": vars(args),
@@ -485,10 +518,12 @@ def collect_run_metadata(
         "seeds": seeds,
         "git_commit": _git("rev-parse", "HEAD"),
         "git_dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
-        "device_resolved": resolve_device(args.device),
+        "device_resolved": resolved,
+        "cuda_device": cuda_device,
+        "cuda_version": cuda_version,
         "torch_version": torch.__version__,
         "python_version": platform.python_version(),
-        "platform": platform.platform(),
+        "platform": platform.system(),
         "machine": platform.machine(),
         "cpu_brand": cpu_brand,
         "torch_num_threads": torch.get_num_threads(),
@@ -530,6 +565,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 kl_warmup_delay_epochs=args.kl_warmup_delay_epochs,
                 task_loss=args.task_loss,
                 uniform_weight=args.uniform_weight,
+                controller_type=args.controller_type,
             )
             results.append(res)
             print(
