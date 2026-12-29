@@ -8,6 +8,7 @@ from scripts.d16.data import digest
 from scripts.d22.evaluate import save
 from scripts.d23.data import targets
 from scripts.d23.evaluate import correct, grade
+from scripts.d24.measure import check_times, valid_work
 from .design import POLICIES, decision
 from .dispatch import dispatch
 
@@ -39,38 +40,63 @@ def assignment(xs):
     return groups
 
 
-def check_trials(rows, refs, masks):
+def control_work(row, refs):
+    """Per-maze counts on the two full-device controls, in original order."""
+    values = row.get("work")
+    if not isinstance(values, list) or len(values) != 2:
+        raise ValueError("Missing per-grid control work")
+    for counts, ref in zip(values, refs, strict=True):
+        limit = np.iinfo(np.int64).max // ref["n"]
+        if (
+            not isinstance(counts, list)
+            or len(counts) != ref["n"]
+            or any(type(x) is not int or not 0 < x <= limit for x in counts)
+        ):
+            raise ValueError("Invalid per-grid control work")
+    return [np.asarray(v, dtype="<i8") for v in values]
+
+
+def check_trials(rows, refs, masks, *, archived=False):
     result = decision(rows)
+    if not archived:
+        cpu = control_work(rows["cpu8"], refs)
+        gpu = control_work(rows["metal"], refs)
     for k in POLICIES:
         row = rows[k]
-        times = row["device_ns"]
-        has_gpu = any(m.any() for m in masks[k])
-        if (
-            len(times) != 8
-            or any(type(v) is not int or (v <= 0 if has_gpu else v != 0) for v in times)
-            or not correct(row["sides"], refs)
-        ):
-            raise ValueError(f"Invalid timing or output for {k}")
+        counts = [int(mask.sum()) for mask in masks[k]]
+        check_times(row, 8, counts, archived)
+        if not correct(row["sides"], refs):
+            raise ValueError(f"Invalid output for {k}")
         for j, (s, mask) in enumerate(zip(row["sides"], masks[k], strict=True)):
-            n = int(mask.sum())
+            n = counts[j]
             g = s["gpu_columns"]
-            if (
-                s["gpu_cases"] != n
-                or s["metal"] != bool(n)
-                or s["assignment"] != digest(mask)
-                or s["extra_columns"] != 0
-                or s["columns"] <= 0
-                or not 0 <= g <= s["columns"]
-                or (g == 0) != (n == 0)
-                or (g == s["columns"]) != (n == s["n"])
-                or not 0 <= s["max_drift"] <= 0.01
-            ):
+            if not valid_work(s, n) or s["assignment"] != digest(mask):
                 raise ValueError(f"Device work changed for {k}")
             if n in (0, s["n"]):
                 control = "metal" if n else "cpu8"
                 if s != rows[control]["sides"][j]:
                     raise ValueError(f"Unmatched work for {k}")
+            elif (
+                g + s["n"] - n > rows["metal"]["sides"][j]["columns"]
+                or s["columns"] - g + n > rows["cpu8"]["sides"][j]["columns"]
+            ):
+                raise ValueError(f"Split work exceeds full controls for {k}")
+            if not archived:
+                expected = np.where(mask, gpu[j], cpu[j])
+                if (
+                    s.get("column_digest") != digest(expected)
+                    or s["columns"] != int(expected.sum())
+                    or g != int(expected[mask].sum())
+                ):
+                    raise ValueError(f"Changed per-grid work for {k}")
     return result
+
+
+def column_counts(answer):
+    values = answer.stats[:, 0]
+    if (values < 1).any() or (values != np.floor(values)).any():
+        raise ValueError("Invalid per-maze column count")
+    return values.astype("<i8")
 
 
 def measure(router, batch, fit, label, order, checkpoint):
@@ -97,11 +123,13 @@ def measure(router, batch, fit, label, order, checkpoint):
                 out = dispatch(router, k, xs, route, model)
                 elapsed = perf_counter_ns() - start
                 attempt.update(stage="grade", wall_ns=elapsed)
-                row = rows.setdefault(k, dict(wall_ns=[], device_ns=[]))
+                row = rows.setdefault(k, dict(wall_ns=[], device_ns=[], command_ns=[]))
                 row["wall_ns"].append(elapsed)
-                row["device_ns"].append(round(sum(y.device for y in out) * 1e9))
+                commands = [round(y.device * 1e9) for y in out]
+                row["command_ns"].append(commands)
+                row["device_ns"].append(sum(commands))
                 scores = grade(out, batch)
-                work = tuple(y.stats[:, 0].astype("<i8") for y in out)
+                work = tuple(column_counts(y) for y in out)
                 for v, mask, s in zip(work, masks[k], scores, strict=True):
                     s.update(
                         gpu_cases=int(mask.sum()),
@@ -116,7 +144,10 @@ def measure(router, batch, fit, label, order, checkpoint):
                     or row.setdefault("sides", scores) != scores
                 ):
                     raise ArithmeticError(f"Incorrect or unstable result from {k}")
-                columns.setdefault(k, work)
+                if k not in columns:
+                    columns[k] = work
+                    if k in ("cpu8", "metal"):
+                        row["work"] = [v.tolist() for v in work]
         for k in POLICIES:
             attempt = dict(stage="work", policy=k)
             for cpu, gpu, mask, actual in zip(
