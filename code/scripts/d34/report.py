@@ -266,6 +266,44 @@ def split(rows):
     )
 
 
+def prediction(rows):
+    """Score the supplemental split independently of the registered decisions."""
+    changed = [
+        r
+        for r in rows
+        if r["batch"] in COHORTS["extra"]
+        and r["quota"]["lowjump"] != r["quota"]["direct256"]
+    ]
+    bands = {
+        "below": [r for r in changed if r["broad"] < 640],
+        "above": [r for r in changed if r["broad"] >= 640],
+        "natural": [r for r in rows if r["batch"] == "S512"],
+    }
+    results = {}
+    for name, group in bands.items():
+        comparisons = {}
+        for ref in ("direct256", "directrepeat"):
+            comparison = paired(group, "lowjump", ref)
+            if comparison:
+                slow = paired(group, ref, "lowjump")
+                direction = slow if name == "below" else comparison
+                comparison.update(
+                    batch_losses=slow["batch_wins"],
+                    supported=direction["lower"]
+                    and 2 * direction["batch_wins"] > direction["batches"],
+                )
+            comparisons[ref] = comparison
+        results[name] = dict(
+            comparisons=comparisons,
+            supported=all(v and v["supported"] for v in comparisons.values()),
+        )
+    return dict(
+        bands=results,
+        split=results["below"]["supported"] and results["above"]["supported"],
+        natural=results["natural"]["supported"],
+    )
+
+
 def summary(study):
     stats = {}
     for name, group in COHORTS.items():
@@ -293,6 +331,9 @@ def summary(study):
         direct_extra=passed("extra", "direct"),
         earlier_extra=passed("extra", "earlier"),
     )
+    stats["supplemental"] = {
+        s: prediction(study["sessions"][s]["rows"]) for s in SESSIONS
+    }
     return stats
 
 

@@ -1,7 +1,7 @@
 """Per-batch D3.4 timings and complete candidate miss tables."""
 
 from .design import CANDIDATES, COHORTS, SESSIONS
-from .report import assess, contrast
+from .report import assess, contrast, prediction
 from scripts.d33.tables import table
 
 NAMES = {
@@ -19,6 +19,45 @@ def tables(data):
         "[Findings](README.md) · [Protocol](protocol.md) · [Interactive report](results.html) · [Summary JSON](summary.json)",
         "Each row averages eight fit medians of ten calls each. Times are milliseconds for the full request. Q and L count small mazes scoring at most five and at most 15. The extra sweep suffix is the slot within that group. The fits share the same layouts in a batch.",
     ]
+    bands = []
+    for session in SESSIONS:
+        result = prediction(data["sessions"][session]["rows"])
+        for name, label in (
+            ("below", "Extra L < 640"),
+            ("above", "Extra L ≥ 640"),
+            ("natural", "Natural S512"),
+        ):
+            for ref, v in result["bands"][name]["comparisons"].items():
+                row = [
+                    session.title(),
+                    label,
+                    "Direct256" if ref == "direct256" else "DirectRepeat",
+                ]
+                if v:
+                    row.extend(
+                        [
+                            f"{v['time']:.3f}",
+                            f"{v['ref']:.3f}",
+                            f"{v['saving']:+.2f}%",
+                            f"{v['batch_wins']}/{v['batches']}",
+                            f"{v['batch_losses']}/{v['batches']}",
+                            "Yes" if v["supported"] else "No",
+                        ]
+                    )
+                else:
+                    row.extend(["—"] * 5 + ["No"])
+                bands.append(row)
+    out.extend(
+        [
+            "## Supplemental prediction",
+            "The [prediction](second-prediction.md) came from the first session. Only the second tests it. For additional batches where the quotas differ, expect LowJump to lose below 640 and win at or above it on mean time and a strict majority of batch means. Expect it to win natural S512 separately. Wins and losses count batch means from LowJump’s perspective.",
+            table(
+                "Session/Band/Reference/LowJump ms/Ref ms/Saved/Wins/Losses/As predicted",
+                bands,
+                3,
+            ),
+        ]
+    )
     for cohort, names in COHORTS.items():
         out.append("## " + cohort.title())
         timings, savings, misses = [], [], []

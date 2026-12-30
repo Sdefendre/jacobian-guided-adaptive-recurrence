@@ -271,3 +271,105 @@ class ScoringTests(unittest.TestCase):
             bad.write_bytes(b"incomplete")
             with self.assertRaises(ValueError):
                 from_archive(bad)
+
+    def test_supplement_ties_empty_bands_and_natural_check(self):
+        from scripts.d34.report import prediction
+
+        def point(name, broad, low):
+            return dict(
+                session="second",
+                batch=name,
+                broad=broad,
+                quota=dict(lowjump=256, direct256=64),
+                twice_ns=dict(lowjump=low, direct256=100, directrepeat=101),
+            )
+
+        rows = [
+            point("S384-6", 512, 110),
+            point("S512-9", 640, 90),
+            point("S512", 640, 90),
+        ]
+        self.assertTrue(prediction(rows)["split"])
+        self.assertFalse(prediction(rows[:-1])["natural"])
+        self.assertFalse(prediction(rows[1:])["split"])
+        self.assertTrue(prediction(rows[1:])["natural"])
+        rows[0]["twice_ns"]["lowjump"] = 101
+        self.assertFalse(prediction(rows)["split"])
+        rows[0]["quota"]["direct256"] = 256
+        self.assertIsNone(
+            prediction(rows)["bands"]["below"]["comparisons"]["direct256"]
+        )
+
+
+@unittest.skipIf(torch is None, "requires NumPy and PyTorch")
+class ReplayTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from scripts.d34 import report
+        from scripts.d34.data import exclusions
+
+        _, seen = exclusions()
+
+        def inputs():
+            for i, data in enumerate(report.regenerate(seen)):
+                if i == 0:
+                    cls.x = data[2]["S704"][0][0]
+                    cls.labels = data[3]["S704"]
+                yield data
+
+        cls.study = report.audit(inputs())
+        cls.size = len(seen)
+
+    def test_full_replay(self):
+        from scripts.d34.design import ROOT
+        from scripts.d34 import report
+        from scripts.d34.tables import tables
+
+        self.assertEqual(self.size, 812416)
+        for session in self.study["sessions"].values():
+            self.assertEqual(
+                (session["calls"], session["predictions"]), (28800, 62668800)
+            )
+            self.assertEqual(len(session["rows"]), 288)
+            for name, v in session["inputs"].items():
+                q, broad = v["eligible"], v["broad"]
+                early = v["gpu"]["earlyaxes"]
+                for k, cutoff in (
+                    ("direct256", 768),
+                    ("directrepeat", 768),
+                    ("lowjump", 512),
+                ):
+                    wanted = 256 if 0 < q < 256 and broad >= cutoff else early
+                    self.assertEqual(v["gpu"][k], wanted)
+                if name == "Half forks":
+                    self.assertEqual(early, 256)
+                if name == "S704":
+                    self.assertEqual((early, v["gpu"]["direct256"]), (192, 256))
+        stats = report.summary(self.study)
+        self.assertEqual(stats, json.loads((ROOT / "summary.json").read_bytes()))
+        self.assertEqual(report.render(self.study), (ROOT / "results.html").read_text())
+        self.assertEqual(tables(self.study), (ROOT / "details.md").read_text())
+
+    def test_modified_repeat_rejected(self):
+        from copy import deepcopy
+        from scripts.d34.design import ROOT
+        from scripts.d34.measure import check_trials
+
+        b = next(
+            b
+            for b in json.loads((ROOT / "first.json").read_bytes())["blocks"]
+            if b["batch"] == "S704"
+        )
+        group, _, info, _ = assignments(self.x)
+        self.assertEqual(info, b["scores"])
+        for key in ("order", "work", "clock"):
+            trials = deepcopy(b["trials"])
+            repeat = trials["directrepeat"]
+            if key == "order":
+                repeat["gpu_small"]["order"] = "bad"
+            elif key == "work":
+                repeat["sides"][0]["columns"] += 1
+            else:
+                repeat["wall_ns"][0] = 0
+            with self.assertRaises(ValueError):
+                check_trials(trials, b["refs"], group, self.labels)
