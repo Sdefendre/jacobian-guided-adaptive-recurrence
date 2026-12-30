@@ -301,3 +301,49 @@ class ScoringTests(unittest.TestCase):
             self.assertEqual(
                 (len(group["direct256"]), len(group["switch640"])), (q // 64 * 64, 256)
             )
+
+    def test_majority_and_means_required_for_each_pair_of_arms(self):
+        from scripts.d35.report import boundary, compare, supported
+
+        def row(batch, original, repeat):
+            return dict(
+                batch=batch,
+                session="first",
+                eligible=127,
+                broad=640,
+                twice_ns=dict(
+                    flex8=100,
+                    fixedaxes=98,
+                    switch640=original,
+                    switchrepeat=repeat,
+                    direct256=100,
+                    directrepeat=100,
+                ),
+            )
+
+        a, b = row("Q127-512a", 90, 90), row("Q127-512b", 90, 90)
+        self.assertFalse(supported(compare([])))
+        self.assertTrue(supported(boundary([a, b])["127"]))
+        self.assertFalse(supported(boundary([a, b])["128"]))
+        # Extra S512 and natural S512 are outside the controlled test.
+        self.assertFalse(
+            supported(boundary([row("S512", 90, 90), row("S512-9", 90, 90)])["127"])
+        )
+        for key in ("switchrepeat", "switch640"):
+            b["twice_ns"][key] = 100
+            self.assertFalse(supported(compare([a, b])))
+            b["twice_ns"][key] = 160
+            self.assertFalse(supported(compare([a, b, row("c", 90, 90)])))
+            b["twice_ns"][key] = 90
+
+    def test_clocks_use_per_round_last_and_post(self):
+        from scripts.d35.report import finish
+
+        row = dict(
+            finish_ns={"x": [[90, 5, 80], [30, 7, 80], [54, 30, 54]]},
+            calls_ns={"x": [100, 91, 60]},
+        )
+        f = finish(row, "x")
+        self.assertEqual((f["cpu_last"], f["metal_last"]), (1, 1))
+        self.assertEqual(f["post_ms"], 10 / 1e6)
+        self.assertEqual(f["host_ms"], 73 / 1e6)
