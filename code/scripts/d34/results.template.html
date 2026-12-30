@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JGAR D3.4 · Direct GPU allocation</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#123344;--sub:#465f6d;--rule:#d4deda;--green:#006f65;--blue:#537993;--tan:#a14212}
+body{margin:0;color:var(--ink);background:#f5f4ee;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1210px;margin:auto;padding:28px 4vw 46px}
+header,.line,.legend{display:flex;gap:7px 13px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+header,.micro{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+header{border-bottom:1px solid #b4c1c4;padding-bottom:13px;color:var(--sub)}
+h1,h2,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.08}
+h1{font-size:clamp(35px,5vw,62px);letter-spacing:-.045em;margin:22px 0 10px}
+h2{font-size:26px;letter-spacing:-.025em}
+.lead{font-size:17px;color:var(--sub);max-width:890px}
+.banner,.filters,.grid{display:grid;gap:15px}
+.banner{grid-template-columns:repeat(3,1fr) 1.4fr;background:#113345;color:white;border-radius:14px;margin:20px 0;padding:19px 22px;align-items:center}
+.banner .micro{color:#a4ead7}
+.banner strong{font:500 33px/1.1 Georgia,serif;display:block;margin:4px 0}
+.banner p{font-size:13px;color:#e5f0f7}
+#load{border-left:1px solid #496878;padding-left:20px}
+.filters{grid-template-columns:1fr 1fr 1fr 1fr;margin-bottom:15px}
+label{font-size:13px;font-weight:600;min-width:0}
+select,button{font:15px system-ui,sans-serif;color:inherit;background:white;border:1px solid #afbfbd;cursor:pointer}
+select{display:block;height:40px;margin-top:4px;border-radius:8px;padding:6px 9px;width:100%}
+:focus-visible{outline:3px solid #ec9f36;outline-offset:2px}
+.grid{grid-template-columns:1.18fr 1fr}
+section{background:white;border:1px solid var(--rule);border-radius:14px;min-width:0;padding:22px}
+.legend,.note,footer{font-size:13px;color:var(--sub)}
+.legend{justify-content:flex-start;margin:12px 0}
+.legend span:before{content:"";background:var(--color);display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+#plots{display:grid;gap:4px}
+.pair{display:grid;grid-template-columns:116px 1fr 70px;gap:10px;align-items:center;padding:9px;border-radius:8px;border-color:transparent;text-align:left}
+.pair:hover{background:#f2f6f5}
+.pair[aria-pressed=true]{background:#edf8f5;border-color:var(--green)}
+.pair strong{display:block;font-size:15px;line-height:1.25}
+.pair small{display:block;color:var(--sub);font-size:12px}
+.pair>span:last-child{text-align:right;font-weight:650;font-size:14px}
+.bars{display:grid;gap:4px}.bars i{background:var(--green);height:9px;border-radius:2px}
+.bars i+i{background:var(--blue)}
+.ok,#scope{color:var(--green)}.miss{color:var(--tan)}
+#scope{margin-bottom:6px}
+#delta{font-size:35px;letter-spacing:-.035em;margin-bottom:6px}
+#times{margin:14px 0;border-top:1px solid var(--rule)}
+#times .line{padding:10px 0;border-bottom:1px solid var(--rule)}
+#times strong{font-size:14px}
+#pass{font-size:17px;font-weight:650;margin-bottom:4px}
+#why,#hint{margin-top:12px}
+.lower{margin-top:15px;grid-template-columns:1fr 1.25fr}
+table{border-collapse:collapse;width:100%;font-size:14px}
+caption{text-align:left;padding:8px 0;color:var(--sub);font-size:13px}
+th,td{padding:7px 3px;text-align:right;border-bottom:1px solid var(--rule)}
+th{font-size:12px;color:var(--sub)}
+th:first-child,td:first-child{text-align:left}
+td:last-child{font-weight:650}
+footer{margin-top:16px;max-width:980px}
+@media(max-width:930px){.grid{grid-template-columns:1fr}.banner{grid-template-columns:repeat(3,1fr)}#load{grid-column:1/-1;border-left:0;border-top:1px solid #496878;padding:12px 0 0}.filters{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){main{padding:16px 10px 32px}.lead{font-size:15px}.banner,section{padding:14px}header,.micro{font-size:10px}.banner strong{font-size:27px}.banner p{font-size:12px}.filters,.grid,.banner{gap:9px}select{font-size:14px;padding:5px}h2{font-size:23px}table{font-size:12px}th{font-size:11px}th,td{padding:7px 1px}.pair{grid-template-columns:89px 1fr 60px;gap:6px;padding:7px 5px}.pair>span:last-child{font-size:13px}.pair small{font-size:11px}.pair strong{font-size:14px}.legend{gap:5px 12px}}
+.pair{padding:6px 8px;min-height:48px}
+.pair small{margin-top:2px}
+#route{display:flex;height:17px;overflow:hidden;border-radius:4px;background:#88a6bb;margin:15px 0 7px}
+#route i{background:var(--green)}
+#assign{font-weight:600;font-size:14px}
+#family,#ceiling{margin-top:8px}
+#scores{margin:18px 0 0}
+#fitgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+#fitgrid button{padding:8px 3px;border:1px solid transparent;border-radius:5px;background:#def3ed;color:#0a574b;font-size:14px;font-weight:650}
+#fitgrid button.over{background:#fae4d4;color:#873916}
+#fitgrid button[aria-pressed=true]{border-color:currentColor}
+#fitgrid small{display:block;font-size:11px;font-weight:500}
+#reset{border:0;padding:0;font:inherit;color:var(--green);text-decoration:underline}
+#more{margin-top:15px;border-top:1px solid var(--rule);padding-top:12px}
+#outcome{font-size:14px;font-weight:600;margin:5px 0}
+#times .line{padding:7px 0}
+#times{margin:12px 0}
+#plots{gap:1px}
+#delta{font-size:31px}
+#context{margin:10px 0}
+.banner strong{font-variant-numeric:lining-nums tabular-nums}
+@media(max-width:560px){.pair{padding:5px}.pair strong{font-size:13px}.pair>span:last-child{font-size:12px}#delta{font-size:26px}#fitgrid{gap:4px}#fitgrid button{font-size:12px}#fitgrid small{font-size:10px}#right{font-size:12px}}
+h3{font:500 21px/1.2 Georgia,serif;margin:19px 0 10px}
+#guide{margin-bottom:10px}
+.band{display:grid;grid-template-columns:45px 1fr 48px;gap:8px;align-items:center;font-size:13px;margin-top:4px}
+.band strong{text-align:right}
+.band span+span{background:#eaf1f2;height:9px;border-radius:3px;overflow:hidden}
+.band i{display:block;background:var(--blue);height:100%}
+.band:first-child i{background:var(--green)}
+#samples{margin-top:15px}
+#samples label{display:flex;align-items:center;gap:9px}
+#drill{width:auto;margin:0}
+#sample-note{margin:10px 0}
+#rounds td{font-weight:400}
+#rounds tr:last-child td{font-weight:700;background:#edf8f5}
+@media(max-width:560px){.pair{grid-template-columns:83px minmax(0,1fr) 51px}#sample-table th{font-size:11px}}
+#decompose{margin-top:14px;border-top:1px solid var(--rule);font-size:14px}
+#decompose .line{margin:6px 0}
+#decompose p,#repeats .note{margin-top:8px}
+#repeats{margin-top:15px}
+#which{width:auto;margin:0}
+@media(max-width:560px){#samples .line .line{display:grid;grid-template-columns:1fr 1fr;width:100%}#samples label{display:block}#which,#drill{width:100%;margin-top:4px}#decompose .line{font-size:12px}#rank td:first-child{font-size:11px}}
+@media(max-width:480px){.banner strong{font-size:clamp(16px,5.1vw,21px);white-space:nowrap}.banner .micro{letter-spacing:0;font-size:10px}.banner p{font-size:11px}#sample-table th{font-size:10px}}
+#earlier{margin-bottom:13px}
+#decompose th,#decompose td{white-space:nowrap}
+#samples select{max-width:100%}
+#samples .line .line{min-width:0}
+@media(max-width:480px){#samples .line .line{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#sample-table td,#sample-table th{white-space:normal;overflow-wrap:anywhere}}
+@media(max-width:500px){#decompose td:first-child{white-space:normal;overflow-wrap:anywhere}#decompose td{font-size:11px}}
+</style>
+<main>
+<header><span>JGAR / D3.4</span><span>Apple M4 Pro · eight CPU workers</span></header>
+<h1>Should the GPU jump straight to 256?</h1>
+<p class="lead">Direct256 skips the 192-case step for positive Q. LowJump switches to 256 even earlier. EarlyAxes keeps the original step. To pass, a rule must beat both control means in each session and stay within 10% of the faster control on every pair.</p>
+<div class="banner">
+<div><div class="micro">Direct256</div><strong id="direct256"></strong><p>Inside limit · main</p></div>
+<div><div class="micro">EarlyAxes</div><strong id="earlyaxes"></strong><p>Inside limit · main</p></div>
+<div><div class="micro">LowJump</div><strong id="lowjump"></strong><p>Inside limit · main</p></div>
+<p id="load"></p>
+</div>
+<div class="filters">
+<label>Strategy<select id="strategy"><option value="direct256">Direct256</option><option value="earlyaxes">EarlyAxes</option><option value="lowjump">LowJump</option></select></label>
+<label>Mixtures<select id="cohort"><option value="main">Main</option><option value="extra">Crossover</option><option value="transfer">Transfer</option></select></label>
+<label>Session<select id="session"><option value="first">First</option><option value="second">Second</option></select></label>
+<label>Fitted model<select id="fit"><option value="all">All eight fits</option></select></label>
+</div>
+<div class="grid">
+<section>
+<h2>Time per request</h2>
+<div class="legend"><span id="left" style="--color:var(--green)"></span><span id="right" style="--color:var(--blue)">Faster of Flex8 and FixedAxes</span></div>
+<p id="guide" class="note"></p>
+<div id="plots" aria-label="Choose a batch"></div>
+<p id="hint" class="note">Select a batch. Shorter bars mean less time. Positive percentages show time saved. Each fit gets its own faster control.</p>
+<div id="more"><p class="micro" id="group"></p><p id="outcome"></p><p id="means" class="note"></p></div>
+</section>
+<section aria-live="polite">
+<div class="micro" id="scope"></div>
+<h2 id="delta"></h2>
+<p class="note" id="format"></p>
+<div id="times"></div>
+<p id="pass"></p>
+<p class="note" id="worst"></p>
+<div id="fitgrid"></div>
+<p class="note">Select a fit to inspect it. Green meets the limit. Orange exceeds it. <button id="reset">Show all fits</button></p>
+<div id="scores"><h2>GPU allocation</h2>
+<p class="note" id="ceiling"></p>
+<div id="route"><i></i></div><p id="assign"></p>
+<p class="note" id="family"></p>
+<div id="decompose">
+<h3>Comparing the switches</h3>
+<p id="earlier" class="note"></p>
+<table><caption>Positive savings mean less caller time for the first policy.</caption><thead><tr><th>Comparison</th><th>GPU counts</th><th>Saved</th></tr></thead><tbody id="effects"></tbody></table>
+<p class="note" id="explain"></p>
+</div>
+</div>
+</section>
+</div>
+<div class="grid lower">
+<section>
+<h2>Maze composition</h2>
+<p id="context" class="note"></p>
+<table><thead><tr><th>Family</th><th>Total</th><th>CPU</th><th>Metal</th></tr></thead><tbody id="counts"></tbody></table>
+<h3>Wall scores</h3>
+<div id="distribution"></div>
+<p class="note" id="why"></p>
+</section>
+<section>
+<h2>All timed policies</h2>
+<table><caption id="units"></caption><thead><tr><th>Policy</th><th>GPU cases</th><th>Scan + sort</th><th>Total</th></tr></thead><tbody id="rank"></tbody></table>
+<p class="note" style="margin-top:10px">Selection can overlap CPU work. Total time includes data transfers, waits and restoring input order. Only Metal alone runs the large grids on GPU.</p>
+</section>
+</div>
+<section id="repeats">
+<div class="line"><h2>How stable were the timings?</h2><p class="micro" id="control-scope"></p></div>
+<p class="note">Each repeat ran the same policy on the same inputs at a different point in the timing order. The original controls alone determine the test result.</p>
+<table><caption>Time per request in milliseconds. Positive changes mean a slower repeat.</caption>
+<thead><tr><th>Control</th><th>Original</th><th>Repeat</th><th>Change</th></tr></thead><tbody id="pairs"></tbody></table>
+<p id="flip" class="note"></p>
+</section>
+<section id="samples">
+<div class="line"><h2>Inside one comparison</h2><div class="line"><label>Model fit<select id="drill"></select></label><label>Timings<select id="which"><option value="original">Originals</option><option value="repeat">Repeats</option><option value="policies">All three rules</option><option value="direct">Direct vs repeat</option></select></label></div></div>
+<p id="sample-note" class="note"></p>
+<div id="sample-table"><table><caption>Caller time in milliseconds by round</caption><thead><tr><th>Round</th><th id="arm-name"></th><th id="flex-col"></th><th id="fixed-col"></th></tr></thead><tbody id="rounds"></tbody></table></div>
+</section>
+<footer id="footer"></footer>
+</main>
+<script>
+const data=/* DATA */;
+const el=id=>document.getElementById(id);
+const labels={cpu8:"CPU8",metal:"Metal",flexrepeat:"FlexRepeat",flex8:"Flex8",fixedaxes:"FixedAxes",fixedrepeat:"FixedRepeat",direct256:"Direct256",directrepeat:"DirectRepeat",lowjump:"LowJump",earlyaxes:"EarlyAxes"};
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const mean=a=>sum(a)/a.length;
+const fmt=a=>mean(a).toFixed(2)+(a.length>1?" ± "+Math.sqrt(sum(a.map(x=>(x-mean(a))**2))/(a.length-1)).toFixed(2):"");
+const signed=n=>(n>0?"+":"")+n.toFixed(Math.abs(n)<.005?3:(Math.abs(n+10)<.05||Math.abs(n)<.05)?2:1)+"%";
+const ms=(r,k)=>r.twice_ns[k]/2e6;
+const best=r=>ms(r,r.best);
+const sessions=Object.values(data.sessions);
+function assess(rows,k){
+ const sums=p=>sum(rows.map(r=>r.twice_ns[p]));
+ const beats=sums(k)<Math.min(sums("flex8"),sums("fixedaxes"));
+ const ok=rows.filter(r=>r.within[k]).length;
+ return {beats,ok,passed:beats&&ok===rows.length};
+}
+const main=sessions.map(s=>s.rows.filter(r=>data.main.includes(r.batch)));
+const candidates=["direct256","earlyaxes","lowjump"];
+for(const arm of candidates){
+ const checks=main.map(rows=>assess(rows,arm));
+ el(arm).textContent=sum(checks.map(x=>x.ok))+" / "+main.flat().length;
+}
+const passed=candidates.filter(k=>main.every(rows=>assess(rows,k).passed));
+el("load").textContent=passed.length?"Passed both main sessions with no breaches. "+passed.map(a=>labels[a]).join(", ")+".":"None passed both main sessions. Select a rule and session to see individual results.";
+for(const f of data.fits)for(const id of ["fit","drill"])el(id).add(new Option(String(f)));
+el("footer").textContent="Each pair fixes a batch, fitted model and session. The eight fits share layouts within each batch. Sessions used fresh mazes and had median loads of "+sessions.map(s=>s.load.toFixed(2)).join(" and ")+". Supplemental and transfer results are separate. The model used no Jacobian probes.";
+let active="S704";
+function refresh(){
+ const id=el("session").value,k=el("strategy").value,cohort=el("cohort").value,fit=el("fit").value;
+ const s=data.sessions[id],arm=labels[k],names=data[cohort];
+ if(!names.includes(active))active=names[0];
+ const group=s.rows.filter(r=>names.includes(r.batch)),verdict=assess(group,k);
+ el("group").textContent=arm+" · "+cohort+" · "+id+" session · all fits";
+ el("outcome").textContent=(verdict.beats?"Beat both control means. ":"Missed at least one control mean. ")+verdict.ok+" of "+group.length+" within the limit.";
+ el("means").textContent=[k,"flex8","fixedaxes"].map(p=>labels[p]+" "+mean(group.map(r=>ms(r,p))).toFixed(2)+" ms").join(" · ");
+ el("left").textContent=arm;
+ el("guide").textContent={main:"S counts slaloms. Compare S704 and S512 to see where the three rules differ.",extra:"Each suffix identifies a new batch. Compare S383 with S384 and S639 with S640 to examine the switches.",transfer:"Here the family counts vary. Compare Half forks and Low 192 to check how the rules generalize."}[cohort];
+ const points=names.map(n=>{
+  const full=group.filter(r=>r.batch===n).sort((a,b)=>a.seed-b.seed);
+  const rows=full.filter(r=>fit==="all"||String(r.seed)===fit);
+  const a=rows.map(r=>ms(r,k)),b=rows.map(best);
+  return {n,rows,full,a,b,saving:100*(1-mean(a)/mean(b)),info:s.inputs[n]};
+ });
+ const max=Math.max(...points.flatMap(p=>[mean(p.a),mean(p.b)]));
+ const plots=el("plots");plots.replaceChildren();
+ for(const p of points){
+  const b=document.createElement("button");
+  b.className="pair";b.dataset.batch=p.n;b.setAttribute("aria-pressed",String(active===p.n));
+  const route=p.info.gpu[k];
+  b.innerHTML='<span><strong>'+p.n+'</strong><small>'+(route?route+' on GPU':'CPU only')+'</small></span><span class="bars"><i style="width:'+100*mean(p.a)/max+'%"></i><i style="width:'+100*mean(p.b)/max+'%"></i></span><span class="'+(p.saving>=0?'ok':'miss')+'">'+signed(p.saving)+'</span>';
+  b.onclick=()=>{active=p.n;refresh();plots.querySelector('[aria-pressed=true]').focus({preventScroll:true});};
+  plots.appendChild(b);
+ }
+ const p=points.find(p=>p.n===active),all=fit==="all",info=p.info;
+ el("scope").textContent=active+" · "+id+" session";
+ el("delta").textContent=Math.abs(p.saving).toFixed(2)+(p.saving>=0?"% less time":"% more time");
+ el("format").textContent=all?"Mean ± sample SD of eight fit medians. Each median uses ten calls.":"Median of ten calls for fit "+fit+".";
+ const values=pol=>p.rows.map(r=>ms(r,pol));
+ el("times").innerHTML=[[arm,p.a],[all?"Faster per fit":labels[p.rows[0].best],p.b]].map(([name,v])=>'<div class="line"><span>'+name+'</span><strong>'+fmt(v)+' ms</strong></div>').join("");
+ const count=p.rows.filter(r=>r.within[k]).length;
+ el("pass").textContent=count+" of "+p.rows.length+" within the 10% limit.";
+ const worst=Math.max(...p.rows.map(r=>100*(ms(r,k)/best(r)-1)));
+ el("worst").textContent=(all?"Worst paired difference":"Difference")+" vs faster control was "+Math.abs(worst).toFixed(2)+"% "+(worst>0?"slower.":"faster.");
+ const grid=el("fitgrid");grid.replaceChildren();
+ for(const r of p.full){
+  const btn=document.createElement("button");btn.className=r.within[k]?"":"over";
+  btn.setAttribute("aria-pressed",String(fit===String(r.seed)));
+  btn.innerHTML="<small>"+r.seed+"</small>"+signed(100*(1-ms(r,k)/best(r)));
+  btn.onclick=()=>{el("fit").value=String(r.seed);refresh();grid.querySelector('[aria-pressed=true]').focus({preventScroll:true});};
+  grid.appendChild(btn);
+ }
+ const gpu=info.gpu[k],family=info.families[k];
+ el("ceiling").textContent="Q = "+info.eligible.toLocaleString("en-US")+" small mazes scoring at most five. "+info.broad.toLocaleString("en-US")+" scored at most 15.";
+ el("route").firstChild.style.width=100*gpu/2048+"%";
+ el("assign").textContent=gpu+" on Metal · "+(2048-gpu).toLocaleString("en-US")+" on CPU";
+ const savedVs=(a,b)=>100*(1-mean(a)/mean(b));
+ const quota=info.gpu;
+ el("earlier").textContent=quota.direct256!==quota.earlyaxes?"Direct256 changes the EarlyAxes quota on this batch.":quota.lowjump!==quota.direct256?"Only LowJump changes the quota on this batch.":"All three rules assign the same GPU cases on this batch.";
+ el("effects").innerHTML=[["direct256","earlyaxes"],["directrepeat","earlyaxes"],["lowjump","direct256"],["lowjump","directrepeat"]].map(([a,b])=>{
+   const saved=savedVs(values(a),values(b));
+   return '<tr><td>'+labels[a]+' vs '+labels[b]+'</td><td>'+quota[a]+' / '+quota[b]+'</td><td class="'+(saved>=0?'ok':'miss')+'">'+signed(saved)+'</td></tr>';
+ }).join("");
+ el("explain").textContent="DirectRepeat repeats the entire Direct256 call. When quotas match, the same cases go to the same devices in the same order.";
+ el("family").textContent=info.eligible===0?"At Q = 0, all rules keep the EarlyAxes schedule.":info.eligible>=256?"At Q ≥ 256, all three use the Flex8 quota.":{direct256:"Direct256 jumps to 256 cases when at least 768 score 15 or less.",lowjump:"LowJump uses 256 cases when at least 512 score 15 or less.",earlyaxes:"EarlyAxes uses 192 cases when 768–1,023 score 15 or less and 256 above that interval."}[k];
+ const pairs=[["flex8","flexrepeat"],["fixedaxes","fixedrepeat"],["direct256","directrepeat"]];
+ el("pairs").innerHTML=pairs.map(([original,repeat])=>{
+  const a=mean(values(original)),b=mean(values(repeat));
+  return "<tr><td>"+labels[original]+"</td><td>"+a.toFixed(3)+"</td><td>"+b.toFixed(3)+"</td><td>"+signed(100*(b/a-1))+"</td></tr>";
+ }).join("");
+ const flips=p.rows.filter(r=>Math.sign(ms(r,"flex8")-ms(r,"fixedaxes"))!==Math.sign(ms(r,"flexrepeat")-ms(r,"fixedrepeat"))).length;
+ el("flip").textContent="The faster control changed in "+flips+" of "+p.rows.length+" comparisons.";
+ el("control-scope").textContent=active+" · "+id+" session · "+(all?"all fits":fit);
+ const bands=[[0,6,"0–5"],[6,16,"6–15"],[16,51,"16–50"]];
+ el("distribution").innerHTML=bands.map(([lo,hi,label])=>{
+  const n=sum(info.histogram.slice(lo,hi));
+  return '<div class="band"><span>'+label+'</span><span><i style="width:'+100*n/2048+'%"></i></span><strong>'+n.toLocaleString("en-US")+'</strong></div>';
+ }).join("");
+ if(!all)el("drill").value=fit;
+ const row=p.full.find(r=>String(r.seed)===el("drill").value);
+ const [sampleArm,...shown]={original:[k,"flex8","fixedaxes"],repeat:[k,"flexrepeat","fixedrepeat"],policies:["direct256","earlyaxes","lowjump"],direct:["direct256","directrepeat","earlyaxes"]}[el("which").value];
+ el("flex-col").textContent=labels[shown[0]];el("fixed-col").textContent=labels[shown[1]];
+ el("sample-note").textContent=active+" · "+id+" session · fit "+row.seed+". Each strategy runs once per round. The faster original control was "+labels[row.best]+".";
+ el("arm-name").textContent=labels[sampleArm];
+ const sample=(name,f)=>"<tr><td>"+name+"</td>"+[sampleArm,...shown].map(n=>"<td>"+f(n).toFixed(3)+"</td>").join("")+"</tr>";
+ el("rounds").innerHTML=row.calls_ns[sampleArm].map((_,i)=>sample(i+1,n=>row.calls_ns[n][i]/1e6)).join("")+sample("Median",n=>ms(row,n));
+ el("context").textContent="Small grids in "+active+". Another 128 large grids run on the CPU for all three routing rules.";
+ el("counts").innerHTML=["Islands","Rooms","Slalom","Forks"].map((n,i)=>'<tr><td>'+n+'</td><td>'+data.mixes[active][i]+'</td><td>'+(data.mixes[active][i]-family[i])+'</td><td>'+family[i]+'</td></tr>').join("");
+ el("why").textContent="The score counts sampled rows and columns that appear blocked. The dispatcher sees only maze tokens. Composition labels are used for reporting.";
+ el("units").textContent="Milliseconds per request · "+active;
+ const rank=[...data.policies].sort((a,b)=>mean(values(a))-mean(values(b)));
+ el("rank").innerHTML=rank.map(n=>'<tr><td class="'+(n===k?"ok":"")+'">'+labels[n]+'</td><td>'+(n==="metal"?2176:info.gpu[n])+'</td><td>'+(["cpu8","metal"].includes(n)?"—":mean(p.rows.map(r=>r.selection[n])).toFixed(3))+'</td><td>'+mean(values(n)).toFixed(2)+'</td></tr>').join("");
+}
+el("reset").onclick=()=>{el("fit").value="all";refresh();};
+el("drill").onchange=()=>{if(el("fit").value!=="all")el("fit").value=el("drill").value;refresh();};
+for(const id of ["strategy","cohort","session","fit","which"])el(id).onchange=refresh;
+refresh();
+</script>
+</html>
