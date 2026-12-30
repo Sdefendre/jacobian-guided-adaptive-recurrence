@@ -2,6 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
+from math import isfinite
 import tempfile
 
 import numpy as np
@@ -9,7 +10,7 @@ import numpy as np
 from scripts.d20.engine import ARMS, vector
 from scripts.d21.engine import Engine
 from scripts.d22.metal import Metal
-from scripts.d23.dispatch import Answer, Dispatcher, collect
+from scripts.d23.dispatch import Answer, Dispatcher, collect, cpu_jobs
 from scripts.d24.router import Router
 from scripts.d25.dispatch import dispatch as previous
 
@@ -76,7 +77,7 @@ def tile_solver(engine, route, opts):
 
 def metal_small(base, x, route, opts):
     marks, ticks, raw, seconds, _ = base.gpu[33](x, route, **opts)
-    if not seconds > 0:
+    if not isfinite(seconds) or seconds <= 0:
         raise ArithmeticError("Missing device time")
     stats = np.stack([raw[k] for k in ("columns", "extra", "spread", "drift")], axis=1)
     return Answer(marks, ticks, stats, seconds)
@@ -89,18 +90,19 @@ def share_double(base, a, b, route, opts):
         m, t, s, _ = base.cpu(x, route, **opts)
         return Answer(m, t, s)
 
-    def submit(x):
+    def shards(x):
         width = len(x) // 8
-        return [
-            base.pools[8].submit(cpu, x[i : i + width]) for i in range(0, len(x), width)
-        ]
+        return [submit(cpu, x[i : i + width]) for i in range(0, len(x), width)]
 
-    large = submit(b)
-    small = submit(a[: len(a) // 2])
-    tail = metal_small(base, a[len(a) // 2 :], route, opts)
-    prefix = collect(small)
-    joined = (np.concatenate(pair) for pair in zip(prefix[:3], tail[:3], strict=True))
-    return Answer(*joined, tail.device), collect(large)
+    with cpu_jobs(base.pools[8]) as submit:
+        large = shards(b)
+        small = shards(a[: len(a) // 2])
+        tail = metal_small(base, a[len(a) // 2 :], route, opts)
+        prefix = collect(small)
+        joined = (
+            np.concatenate(pair) for pair in zip(prefix[:3], tail[:3], strict=True)
+        )
+        return Answer(*joined, tail.device), collect(large)
 
 
 def dispatch(router, k, xs, route, opts):
@@ -126,10 +128,9 @@ def dispatch(router, k, xs, route, opts):
         raise ValueError("Unknown strategy")
 
     solve = tile_solver(base.cpu, route, opts)
-    pool = base.pools[8]
     large = allocate(b)
-    pending = [pool.submit(solve, b, large, i, i + 16) for i in range(0, len(b), 16)]
-    try:
+    with cpu_jobs(base.pools[8]) as submit:
+        pending = [submit(solve, b, large, i, i + 16) for i in range(0, len(b), 16)]
         cut = len(a) if k == "queue8" else len(a) * 3 // 4
         if k == "dense8":
             keep, selected = dense_indices(a)
@@ -139,10 +140,9 @@ def dispatch(router, k, xs, route, opts):
             local = a[:cut]
         prefix = allocate(local)
         for i in range(0, cut, 64):
-            pending.append(pool.submit(solve, local, prefix, i, i + 64))
+            pending.append(submit(solve, local, prefix, i, i + 64))
         if k != "queue8":
             gpu = metal_small(base, a[selected], route, opts)
-    finally:
         for f in pending:
             f.result()
     if k == "queue8":

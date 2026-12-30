@@ -4,7 +4,7 @@
 
 ## Why this split
 
-The separate D2.4 calibration set supplied the only development timings for choosing a new assignment. A [pilot](../../code/scripts/d26/pilot.py) measured 512 small mazes per family and a balanced 512-case batch with fit 110201. It alternated CPU and Metal order, discarding one warmup pair per batch, then kept all five measurements per device. Sequential CPU / GPU caller medians in milliseconds were 12.63 / 7.51 (islands), 13.38 / 9.08 (rooms), 22.16 / 12.68 (slalom), 3.85 / 3.75 (forks) and 14.80 / 14.57 (mixed). These are diagnostics on known data with one CPU worker.
+The separate D2.4 calibration set supplied the only development timings for choosing a new assignment. A [pilot](../../code/scripts/d26/pilot.py) measured 512 small mazes per family and a balanced 512-case batch with fit 110201. It alternated CPU and Metal order, discarding one warmup pair per batch, then kept all five measurements per device. Sequential CPU / GPU caller medians in milliseconds were 12.63 / 7.51 (islands), 13.38 / 9.08 (rooms), 22.16 / 12.67 (slalom), 3.85 / 3.75 (forks) and 14.80 / 14.57 (mixed). These are diagnostics on known data with one CPU worker.
 
 The densest group had similar open-cell counts and took less GPU time than the mixed batch. A quarter of the small mazes may occupy the GPU for roughly the time eight workers need for the remaining work. Use this single choice for both sizes. No timing feedback, labels, family names, paths, deadlines or distances may guide dispatch. Test a fixed quarter separately because the benefit may come from sending less work to Metal.
 

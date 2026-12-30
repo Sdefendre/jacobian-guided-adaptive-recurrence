@@ -13,14 +13,21 @@ from scripts.d22.data import FAMILIES
 from scripts.d22.models import models, PINS
 from scripts.d23.data import targets
 from scripts.d25.design import LOAD_LIMIT
+from scripts.recordings import matches_source
 from .design import ROOT, SEEDS, TESTS, ORDER, POLICIES, rebuild, schedule
 from .measure import assignment, check_trials
 from .mix import NAMES, mixtures, mix_hash, sequence
 from .run import source_hash
 
 
-def validate(session, doc, panels, batches):
+def validate(session, doc, panels, batches, *, folder=ROOT):
     meta = doc["metadata"]
+    current = source_hash()
+    if not matches_source(folder / f"{session}.json", doc, current, study=ROOT.name):
+        raise ValueError("Unknown source or modified historical recording")
+    archived = meta["source"] != current
+    if not archived and meta.get("format_version") != 2:
+        raise ValueError("Expected D2.6 recording format version 2")
     if session == "mix":
         conditions, batches = mixtures(batches)
         if doc["conditions"] != conditions or meta["mix_source"] != mix_hash():
@@ -36,7 +43,6 @@ def validate(session, doc, panels, batches):
         doc["panels"] != {k: panels[k] for k in originals}
         or meta["session"] != session
         or meta["pins"] != PINS
-        or meta["source"] != source_hash()
     ):
         raise ValueError("Input, session, source or model mismatch")
     samples = meta["samples"]
@@ -68,7 +74,7 @@ def validate(session, doc, panels, batches):
             raise ValueError("Bad block load")
         loads.append(b["load"])
         trials = b["trials"]
-        result = check_trials(trials, refs[name], masks[name])
+        result = check_trials(trials, refs[name], masks[name], archived=archived)
         if result != b["result"]:
             raise ValueError("Changed medians or decisions")
         device = {}
@@ -99,7 +105,7 @@ def validate(session, doc, panels, batches):
     )
 
 
-def audit():
+def audit(folder=ROOT):
     if tuple(s for s, _, _ in models()) != SEEDS:
         raise ValueError("Unexpected model sequence")
     _, panels, batches = rebuild()
@@ -113,16 +119,17 @@ def audit():
     sessions = {}
     last = hardware = None
     for session in (*ORDER, "mix"):
-        doc = json.loads((ROOT / f"{session}.json").read_bytes())
+        doc = json.loads((folder / f"{session}.json").read_bytes())
         meta = doc["metadata"]
         start = datetime.fromisoformat(meta["created"])
         config = tuple(
-            meta[k] for k in ("device", "cores", "os", "python", "numpy", "torch")
+            meta[k]
+            for k in ("device", "cores", "os", "python", "numpy", "torch", "source")
         )
         if last is not None and (start <= last or config != hardware):
-            raise ValueError("Environment or recording order changed")
+            raise ValueError("Environment, scorer or recording order changed")
         hardware, last = config, start
-        sessions[session] = validate(session, doc, panels, batches)
+        sessions[session] = validate(session, doc, panels, batches, folder=folder)
     return dict(
         exploratory=sessions.pop("mix"),
         conditions=doc["conditions"],
@@ -196,11 +203,12 @@ def render(data):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--records", type=Path, default=ROOT)
     parser.add_argument("--out", type=Path, default=ROOT / "results.html")
     args = parser.parse_args()
     if args.out.exists():
         parser.error("Use a fresh destination")
-    data = audit()
+    data = audit(args.records)
     describe(data)
     with args.out.open("x") as f:
         f.write(render(data))
