@@ -127,6 +127,7 @@ h3{font:500 21px/1.2 Georgia,serif;margin:19px 0 10px}
 <div><div class="micro">Switch640</div><strong id="cross"></strong><p>Inside · crossover</p></div>
 <p id="load"></p>
 </div>
+<p class="note" style="margin:12px 0 18px;padding:11px 16px;border-left:4px solid #a44921;background:#fff1df;color:#6d3418"><b>Timing caution.</b> The Mac slept during the second session, starting in fit 110204. Later measurements include unusually high system load. All pairs count. Fits 110208 through 110205 completed before the first interruption.</p>
 <div class="filters">
 <label>Strategy<select id="strategy"><option value="switch640">Switch640</option><option value="direct256">Direct256</option></select></label>
 <label>Mixtures<select id="cohort"><option value="main">Main</option><option value="extra">Crossover</option><option value="transfer">Transfer</option><option value="boundary">Controlled boundary</option></select></label>
@@ -254,7 +255,8 @@ function refresh(){
   plots.appendChild(b);
  }
  const p=points.find(p=>p.n===active),all=fit==="all",info=p.info;
- el("scope").textContent=active+" · "+id+" session";
+ const loads=p.rows.map(r=>r.load);
+ el("scope").textContent=active+" · "+id+" session · load "+Math.min(...loads).toFixed(1)+(all?"–"+Math.max(...loads).toFixed(1):"");
  el("delta").textContent=Math.abs(p.saving).toFixed(2)+(p.saving>=0?"% less time":"% more time");
  el("format").textContent=all?"Mean ± sample SD of eight fit medians. Each median uses ten calls.":"Median of ten calls for fit "+fit+".";
  const values=pol=>p.rows.map(r=>ms(r,pol));

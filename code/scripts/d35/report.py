@@ -302,6 +302,89 @@ def boundary(rows):
     }
 
 
+def predictions(rows):
+    """Frozen after session one. Test only on the fresh second process."""
+    later = ("S576-10", "S639-11")
+    ordinary = ("S512", "S512-9")
+    parts = {}
+    for name in later + ordinary:
+        group = [r for r in rows if r["batch"] == name]
+        if len(group) != len(SEEDS):
+            raise ValueError("Incomplete supplemental batch")
+        parts[name] = dict(
+            changed=all(
+                r["quota"]["switch640"] != r["quota"]["direct256"] for r in group
+            ),
+            comparisons=compare(group),
+        )
+    subset = [r for r in rows if r["batch"] in later]
+    clocks = {}
+    for arm in ("direct256", "directrepeat", "switch640", "switchrepeat"):
+        ends = [finish(r, arm) for r in subset]
+        cpu = sum(v["cpu_last"] for v in ends)
+        metal = sum(v["metal_last"] for v in ends)
+        count = sum(len(r["finish_ns"][arm]) for r in subset)
+        clocks[arm] = dict(
+            cpu=cpu,
+            metal=metal,
+            n=count,
+            predicted=2 * (cpu if arm.startswith("direct") else metal) > count,
+        )
+    return dict(
+        batches=parts,
+        clocks=clocks,
+        later=all(
+            parts[name]["changed"] and supported(parts[name]["comparisons"])
+            for name in later
+        ),
+        ordinary=all(
+            p["time"] > p["ref"]
+            for name in ordinary
+            for p in parts[name]["comparisons"].values()
+        ),
+        completion=all(c["predicted"] for c in clocks.values()),
+    )
+
+
+def load_diagnostic(study):
+    """Post hoc matched fits, independent of the scoring path.
+
+    The Mac slept during fit 110204 of the reversed session. Group the four
+    preceding complete fits, include the same fits in session one for context,
+    and retain all other observations in both the diagnostic and primary data.
+    """
+    diagnostics = {}
+    for session, results in study["sessions"].items():
+        rows = results["rows"]
+        groups = {}
+        for label, high in (("fits_205_208", True), ("fits_201_204", False)):
+            subset = [r for r in rows if (r["seed"] >= 110205) == high]
+            loads = [r["load"] for r in subset]
+            groups[label] = dict(
+                n=len(subset),
+                load=[min(loads), median(loads), max(loads)],
+                above_32=sum(x > 32 for x in loads),
+                main=compare([r for r in subset if r["batch"] in COHORTS["main"]]),
+                changed_extra=compare(
+                    [
+                        r
+                        for r in subset
+                        if r["batch"] in COHORTS["extra"]
+                        and r["quota"]["switch640"] != r["quota"]["direct256"]
+                    ]
+                ),
+                at_640=compare(
+                    [
+                        r
+                        for r in subset
+                        if r["batch"] in COHORTS["boundary"] and r["broad"] == 640
+                    ]
+                ),
+            )
+        diagnostics[session] = groups
+    return diagnostics
+
+
 def summary(study):
     stats = {}
     for name, group in COHORTS.items():
@@ -325,6 +408,8 @@ def summary(study):
         crossover=all(supported(stats["extra"][s]["changed"]) for s in SESSIONS),
         boundary=all(supported(p) for s in SESSIONS for p in edge[s].values()),
     )
+    stats["supplemental"] = predictions(study["sessions"]["second"]["rows"])
+    stats["exploratory_by_fit"] = load_diagnostic(study)
     return stats
 
 

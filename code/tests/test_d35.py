@@ -347,3 +347,83 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual((f["cpu_last"], f["metal_last"]), (1, 1))
         self.assertEqual(f["post_ms"], 10 / 1e6)
         self.assertEqual(f["host_ms"], 73 / 1e6)
+
+
+@unittest.skipIf(torch is None, "requires NumPy and PyTorch")
+class ReplayTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from scripts.d35 import report
+        from scripts.d35.data import exclusions
+
+        _, seen = exclusions()
+
+        def inputs():
+            for i, data in enumerate(report.regenerate(seen)):
+                if i == 0:
+                    cls.x = data[2]["S512"][0][0]
+                    cls.labels = data[3]["S512"]
+                yield data
+
+        cls.study = report.audit(inputs())
+        cls.size = len(seen)
+
+    def test_full_replay(self):
+        from scripts.d35.design import ROOT
+        from scripts.d35 import report
+        from scripts.d35.tables import tables
+
+        self.assertEqual(self.size, 992896)
+        for session in self.study["sessions"].values():
+            self.assertEqual(
+                (session["calls"], session["predictions"]), (35200, 76595200)
+            )
+            self.assertEqual(len(session["rows"]), 352)
+            for name, v in session["inputs"].items():
+                q, broad = v["eligible"], v["broad"]
+                self.assertEqual(v["gpu"]["flex8"], min(q // 64 * 64, 512))
+                for k, cutoff in (
+                    ("switch640", 640),
+                    ("switchrepeat", 640),
+                    ("direct256", 768),
+                    ("directrepeat", 768),
+                ):
+                    if q == 0:
+                        wanted = 256 if broad >= 1024 else 192 if broad >= 896 else 0
+                    else:
+                        wanted = (
+                            256 if q < 256 and broad >= cutoff else v["gpu"]["flex8"]
+                        )
+                    self.assertEqual(v["gpu"][k], wanted)
+                if name.startswith("Q"):
+                    self.assertEqual((q, broad), (int(name[1:4]), 128 + int(name[5:8])))
+        stats = report.summary(self.study)
+        self.assertEqual(stats, json.loads((ROOT / "summary.json").read_bytes()))
+        self.assertEqual(report.render(self.study), (ROOT / "results.html").read_text())
+        self.assertEqual(tables(self.study), (ROOT / "details.md").read_text())
+
+    def test_modified_repeat_rejected(self):
+        from copy import deepcopy
+        from scripts.d35.design import ROOT
+        from scripts.d35.measure import check_trials
+
+        b = next(
+            b
+            for b in json.loads((ROOT / "first.json").read_bytes())["blocks"]
+            if b["batch"] == "S512"
+        )
+        group, _, info, _ = assignments(self.x)
+        self.assertEqual(info, b["scores"])
+        for key in ("order", "work", "clock", "finish"):
+            trials = deepcopy(b["trials"])
+            repeat = trials["switchrepeat"]
+            if key == "order":
+                repeat["gpu_small"]["order"] = "bad"
+            elif key == "work":
+                repeat["sides"][0]["columns"] += 1
+            elif key == "finish":
+                repeat["finish_ns"][0][0] = repeat["wall_ns"][0] + 1
+            else:
+                repeat["wall_ns"][0] = 0
+            with self.assertRaises(ValueError):
+                check_trials(trials, b["refs"], group, self.labels)
