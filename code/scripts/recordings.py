@@ -1,4 +1,4 @@
-"""Compatibility for published D2.6–D3.1 recordings after shared code changed."""
+"""Compatibility for published D2.6–D3.2 recordings after shared code changed."""
 
 from hashlib import sha256
 import json
@@ -12,6 +12,7 @@ READERS = {
     "d29": "850f29945cb65363961219083ef8589bfd98f923c4077db789f27171cbf3ae6e",
     "d30": "76fbce9b01a40d7ef97a345b85eadb1799a46c073c970e0a199ecfdf5645a08e",
     "d31": "fab660a9f4b111e6943fd7d9417bf50f2c388be806f04d61fa0a595fede64999",
+    "d32": "3f35792634decd07c915a15dd2db2c5a09caa451449c34bf0a1a5e00d6393dfa",
     "confirm": "685ea945c10032e7c464b765182ed812df72d959d9a4ee58c6e066e3464959a7",
 }
 ARCHIVE = {
@@ -31,7 +32,18 @@ ARCHIVE = {
     "d31/second.json": "0a3a1bbac3a97f80db294d6cd95481cd0db9b8ab41e0a9281ec21dd0c182c96e",
     "d31/confirm-first.json": "bfce653c39367a825c095829016f4837f6e8742ccfbd32db899f3dc2c77054b1",
     "d31/confirm-second.json": "273fffca038782da7950458df1a8624c5c0ba399f93f70fcef4c32e2804aedbc",
+    "d32/first.json": "eac3b83ad39a00f5268e23ea72461101e6c92c438309d9270417db8d98cc55a2",
+    "d32/second.json": "b0434d000daaa577ae256f7fd4e0e91bc750ef4b6b71042282896c0beeae6f28",
+    "d32/confirm-first.json": "c2bd0ef289107293fefa7399d94a42a966ade7cafa76537779b513a4c0bd4552",
+    "d32/confirm-second.json": "61e525fce069e1fbf7900dbe4e572103b222c1e4e4799efac64bdc551d1757b9",
 }
+
+
+def reader_for(study, filename):
+    """Return the reader whose source hash a recording recorded."""
+    if study == "d32":
+        return "d32"
+    return "confirm" if filename.startswith("confirm-") else study
 
 
 def matches_source(path, doc, current, *, study=None):
@@ -40,7 +52,7 @@ def matches_source(path, doc, current, *, study=None):
         return True
     study = study or path.parent.name
     key = study + "/" + path.name
-    reader = "confirm" if path.name.startswith("confirm-") else study
+    reader = reader_for(study, path.name)
     if current != READERS.get(reader) or key not in ARCHIVE:
         return False
     raw = path.read_bytes()
