@@ -12,13 +12,15 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import Dict, List, Literal, Optional
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch import Tensor
 
+from .block_attention import BlockAttentionConfig, block_summary_attention
+from .hierarchical import HierarchicalCache, rope_reference
 from .model import ControllerMode, ControllerType, HaltingController
 from .probes import (
     directional_contraction_jvp,
@@ -48,6 +50,8 @@ class JGARLMConfig:
     kl_beta: float = 0.02
     fd_step_size: float = 1e-3
     dropout: float = 0.0
+    attention_mode: Literal["dense", "block_summary", "dense_rope", "local_rope", "hierarchical"] = "dense"
+    block_attention: BlockAttentionConfig = field(default_factory=BlockAttentionConfig)
 
 
 @dataclass
@@ -62,7 +66,8 @@ class JGARLMOutput:
 class CausalTransformerLayer(nn.Module):
     """Pre-LN causal Transformer layer using pure math attention (JVP-safe)."""
 
-    def __init__(self, d_model: int, n_heads: int, d_ff: int, max_seq_len: int, dropout: float = 0.0):
+    def __init__(self, d_model: int, n_heads: int, d_ff: int, max_seq_len: int, dropout: float = 0.0,
+                 attention_mode: str = "dense", block_attention: Optional[BlockAttentionConfig] = None):
         super().__init__()
         if d_model % n_heads != 0:
             raise ValueError("d_model must be divisible by n_heads")
@@ -70,6 +75,12 @@ class CausalTransformerLayer(nn.Module):
         self.n_heads = n_heads
         self.head_dim = d_model // n_heads
         self.dropout = dropout
+        if attention_mode not in ("dense", "block_summary", "dense_rope", "local_rope", "hierarchical"):
+            raise ValueError("unknown attention mode")
+        if attention_mode != "dense" and dropout != 0.0:
+            raise ValueError("experimental attention requires dropout=0")
+        self.attention_mode = attention_mode
+        self.block_attention = block_attention or BlockAttentionConfig()
 
         self.norm1 = nn.LayerNorm(d_model)
         self.qkv = nn.Linear(d_model, 3 * d_model)
@@ -82,10 +93,27 @@ class CausalTransformerLayer(nn.Module):
             nn.Linear(d_ff, d_model),
         )
 
-        mask = torch.triu(torch.ones(max_seq_len, max_seq_len, dtype=torch.bool), diagonal=1)
+        mask = (torch.triu(torch.ones(max_seq_len, max_seq_len, dtype=torch.bool), diagonal=1)
+                if attention_mode == "dense" else None)
         self.register_buffer("_causal_mask", mask, persistent=False)
 
-    def forward(self, x: Tensor) -> Tensor:
+    def _attend(self, q: Tensor, k: Tensor, v: Tensor, cache=None) -> Tensor:
+        if self.attention_mode == "hierarchical":
+            memory = cache if cache is not None else HierarchicalCache(self.block_attention, packed=False)
+            return memory.append(q, k, v)
+        if self.attention_mode in ("dense_rope", "local_rope"):
+            return rope_reference(q, k, v, self.block_attention, self.attention_mode == "local_rope")
+        if self.attention_mode == "block_summary":
+            return block_summary_attention(q, k, v, self.block_attention)
+        seq_len = q.shape[-2]
+        scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(self.head_dim)
+        scores = scores.masked_fill(self._causal_mask[:seq_len, :seq_len], -1e9)
+        attn = F.softmax(scores, dim=-1)
+        if self.training and self.dropout > 0.0:
+            attn = F.dropout(attn, p=self.dropout, training=True)
+        return torch.matmul(attn, v)
+
+    def forward(self, x: Tensor, cache=None) -> Tensor:
         bsz, seq_len, dim = x.shape
         h = self.norm1(x)
         qkv = self.qkv(h).view(bsz, seq_len, 3, self.n_heads, self.head_dim)
@@ -94,17 +122,12 @@ class CausalTransformerLayer(nn.Module):
         k = k.transpose(1, 2)
         v = v.transpose(1, 2)
 
-        scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(self.head_dim)
-        scores = scores.masked_fill(self._causal_mask[:seq_len, :seq_len], -1e9)
-        attn = F.softmax(scores, dim=-1)
-        if self.training and self.dropout > 0.0:
-            attn = F.dropout(attn, p=self.dropout, training=True)
-        out = torch.matmul(attn, v).transpose(1, 2).contiguous().view(bsz, seq_len, dim)
+        out = self._attend(q, k, v, cache).transpose(1, 2).contiguous().view(bsz, seq_len, dim)
         x = x + self.out_proj(out)
         x = x + self.ffn(self.norm2(x))
         return x
 
-    def residual_update(self, x: Tensor) -> Tensor:
+    def residual_update(self, x: Tensor, cache=None) -> Tensor:
         """Pure layer residual update (attn + ffn) without fp32 skip cancellation."""
         bsz, seq_len, dim = x.shape
         h = self.norm1(x)
@@ -114,12 +137,7 @@ class CausalTransformerLayer(nn.Module):
         k = k.transpose(1, 2)
         v = v.transpose(1, 2)
 
-        scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(self.head_dim)
-        scores = scores.masked_fill(self._causal_mask[:seq_len, :seq_len], -1e9)
-        attn = F.softmax(scores, dim=-1)
-        if self.training and self.dropout > 0.0:
-            attn = F.dropout(attn, p=self.dropout, training=True)
-        out = torch.matmul(attn, v).transpose(1, 2).contiguous().view(bsz, seq_len, dim)
+        out = self._attend(q, k, v, cache).transpose(1, 2).contiguous().view(bsz, seq_len, dim)
         delta_attn = self.out_proj(out)
         delta_ffn = self.ffn(self.norm2(x + delta_attn))
         return delta_attn + delta_ffn
@@ -128,24 +146,25 @@ class CausalTransformerLayer(nn.Module):
 class CausalRecurrentCore(nn.Module):
     """Multi-layer weight-tied causal recurrent block with input anchor injection."""
 
-    def __init__(self, d_model: int, n_heads: int, d_ff: int, n_layers: int, max_seq_len: int, dropout: float = 0.0):
+    def __init__(self, d_model: int, n_heads: int, d_ff: int, n_layers: int, max_seq_len: int, dropout: float = 0.0,
+                 attention_mode: str = "dense", block_attention: Optional[BlockAttentionConfig] = None):
         super().__init__()
         self.anchor_proj = nn.Linear(d_model, d_model)
         self.layers = nn.ModuleList(
-            [CausalTransformerLayer(d_model, n_heads, d_ff, max_seq_len, dropout) for _ in range(n_layers)]
+            [CausalTransformerLayer(d_model, n_heads, d_ff, max_seq_len, dropout, attention_mode, block_attention) for _ in range(n_layers)]
         )
 
-    def forward(self, h: Tensor, anchor: Tensor) -> Tensor:
+    def forward(self, h: Tensor, anchor: Tensor, caches=None) -> Tensor:
         x = h + self.anchor_proj(anchor)
-        for layer in self.layers:
-            x = layer(x)
+        for i, layer in enumerate(self.layers):
+            x = layer(x, None if caches is None else caches[i])
         return x
 
-    def residual_update(self, h: Tensor, anchor: Tensor) -> Tensor:
+    def residual_update(self, h: Tensor, anchor: Tensor, caches=None) -> Tensor:
         """Pure multi-layer update G(h, u) = F(h, u) - h without fp32 h+G-h cancellation."""
         delta = self.anchor_proj(anchor)
-        for layer in self.layers:
-            delta = delta + layer.residual_update(h + delta)
+        for i, layer in enumerate(self.layers):
+            delta = delta + layer.residual_update(h + delta, None if caches is None else caches[i])
         return delta
 
 
@@ -161,7 +180,8 @@ class JGARLanguageModel(nn.Module):
         self.pos_emb = nn.Embedding(cfg.max_seq_len, cfg.d_model)
         self.prelude = nn.ModuleList(
             [
-                CausalTransformerLayer(cfg.d_model, cfg.n_heads, cfg.d_ff, cfg.max_seq_len, cfg.dropout)
+                CausalTransformerLayer(cfg.d_model, cfg.n_heads, cfg.d_ff, cfg.max_seq_len, cfg.dropout,
+                                       cfg.attention_mode, cfg.block_attention)
                 for _ in range(cfg.n_prelude_layers)
             ]
         )
@@ -173,6 +193,8 @@ class JGARLanguageModel(nn.Module):
             n_layers=cfg.n_recurrent_layers,
             max_seq_len=cfg.max_seq_len,
             dropout=cfg.dropout,
+            attention_mode=cfg.attention_mode,
+            block_attention=cfg.block_attention,
         )
 
         diag_dim = 0 if cfg.mode in ("pondernet", "fixed") else self.DIAG_DIM
@@ -236,16 +258,35 @@ class JGARLanguageModel(nn.Module):
         _, jvp_out = torch.func.jvp(step_fn, (primal,), (u_hat,))
         return jvp_out.norm(dim=-1)  # (B, L)
 
-    def forward(self, tokens: Tensor, max_steps: Optional[int] = None) -> JGARLMOutput:
+    def new_cache(self):
+        """Create independent histories for one eval stream, including FD probes."""
+        if self.cfg.attention_mode != "hierarchical" or self.cfg.mode not in (
+                "fixed", "residual_only", "pondernet", "jgar_fd", "jgar_v2_fd"):
+            raise ValueError("streaming requires hierarchical attention and a deterministic fixed, gate or FD mode")
+        def layers(modules):
+            return [HierarchicalCache(self.cfg.block_attention) for _ in modules]
+        return {"owner": self, "length": 0, "prelude": layers(self.prelude),
+                "core": [layers(self.core.layers) for _ in range(self.cfg.max_steps)],
+                "probe": [layers(self.core.layers) for _ in range(self.cfg.max_steps)]}
+
+    def forward(self, tokens: Tensor, max_steps: Optional[int] = None, *, cache=None) -> JGARLMOutput:
         bsz, seq_len = tokens.shape
         device = tokens.device
         t_max = max_steps or self.cfg.max_steps
         eps = 1e-6
 
-        positions = torch.arange(seq_len, device=device).unsqueeze(0)
-        u = self.token_emb(tokens) + self.pos_emb(positions)
-        for layer in self.prelude:
-            u = layer(u)
+        if cache is not None:
+            if self.training or torch.is_grad_enabled() or cache["owner"] is not self or t_max != self.cfg.max_steps:
+                raise ValueError("use this model's cache under eval/no_grad with configured depth")
+            if cache["length"] and cache["batch"] != bsz:
+                raise ValueError("batch changed during decoding")
+            cache["batch"] = bsz
+        u = self.token_emb(tokens)
+        if self.cfg.attention_mode in ("dense", "block_summary"):
+            positions = torch.arange(seq_len, device=device).unsqueeze(0)
+            u = u + self.pos_emb(positions)
+        for i, layer in enumerate(self.prelude):
+            u = layer(u, None if cache is None else cache["prelude"][i])
         u = self.prelude_norm(u)
         h = u
 
@@ -260,17 +301,18 @@ class JGARLanguageModel(nn.Module):
         diag_trace: Dict[str, List[Tensor]] = {"delta": [], "kappa": [], "nu_f": [], "rayleigh": [], "lambda": []}
 
         def step_fn(state: Tensor) -> Tensor:
-            return self.core(state, u)
+            return self.core(state, u, None if cache is None else cache["probe"][t])
 
         def residual_fn(state: Tensor) -> Tensor:
-            return self.core.residual_update(state, u)
+            return self.core.residual_update(state, u, None if cache is None else cache["probe"][t])
 
         for t in range(t_max):
+            history = None if cache is None else cache["core"][t]
             if self.cfg.mode == "jgar_v2_fd":
-                delta_h = self.core.residual_update(h, u)
+                delta_h = self.core.residual_update(h, u, history)
                 h_next = h + delta_h
             else:
-                h_next = self.core(h, u)
+                h_next = self.core(h, u, history)
                 delta_h = h_next - h
             # Strictly causal per-token progress delta_i^(t)
             delta = delta_h.norm(dim=-1) / (h.norm(dim=-1) + eps)  # (B, L)
@@ -353,6 +395,8 @@ class JGARLanguageModel(nn.Module):
         expected_steps = (halting_probs * steps_idx.view(1, -1, 1)).sum(dim=1)  # (B, L)
         final_logits = (step_logits * halting_probs.unsqueeze(-1)).sum(dim=1)  # (B, L, V)
 
+        if cache is not None:
+            cache["length"] += seq_len
         return JGARLMOutput(
             step_logits=step_logits,
             halting_probs=halting_probs,

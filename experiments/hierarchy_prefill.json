@@ -1,0 +1,97 @@
+{
+  "torch": "2.16.0+cpu",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "suite": "prefill",
+  "rows": [
+    {
+      "seed": 0,
+      "length": 512,
+      "dense_ms": 0.8243,
+      "hierarchy_ms": 17.48702
+    },
+    {
+      "seed": 0,
+      "length": 1024,
+      "dense_ms": 2.254447,
+      "hierarchy_ms": 45.31991
+    },
+    {
+      "seed": 0,
+      "length": 4096,
+      "dense_ms": 23.340507,
+      "hierarchy_ms": 197.963407
+    },
+    {
+      "seed": 1,
+      "length": 512,
+      "hierarchy_ms": 13.010904,
+      "dense_ms": 0.801466
+    },
+    {
+      "seed": 1,
+      "length": 1024,
+      "hierarchy_ms": 46.9552,
+      "dense_ms": 2.331402
+    },
+    {
+      "seed": 1,
+      "length": 4096,
+      "hierarchy_ms": 212.832472,
+      "dense_ms": 23.826977
+    },
+    {
+      "seed": 2,
+      "length": 512,
+      "dense_ms": 0.880514,
+      "hierarchy_ms": 18.740646
+    },
+    {
+      "seed": 2,
+      "length": 1024,
+      "dense_ms": 2.340686,
+      "hierarchy_ms": 48.035178
+    },
+    {
+      "seed": 2,
+      "length": 4096,
+      "dense_ms": 24.027815,
+      "hierarchy_ms": 181.552039
+    },
+    {
+      "seed": 3,
+      "length": 512,
+      "hierarchy_ms": 18.87799,
+      "dense_ms": 0.825813
+    },
+    {
+      "seed": 3,
+      "length": 1024,
+      "hierarchy_ms": 46.864547,
+      "dense_ms": 2.285734
+    },
+    {
+      "seed": 3,
+      "length": 4096,
+      "hierarchy_ms": 211.832241,
+      "dense_ms": 23.934277
+    },
+    {
+      "seed": 4,
+      "length": 512,
+      "dense_ms": 0.843198,
+      "hierarchy_ms": 17.293795
+    },
+    {
+      "seed": 4,
+      "length": 1024,
+      "dense_ms": 2.265494,
+      "hierarchy_ms": 45.939527
+    },
+    {
+      "seed": 4,
+      "length": 4096,
+      "dense_ms": 25.908474,
+      "hierarchy_ms": 213.607499
+    }
+  ]
+}
