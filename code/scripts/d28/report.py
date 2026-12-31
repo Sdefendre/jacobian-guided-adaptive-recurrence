@@ -144,10 +144,11 @@ def audit(inputs=None):
         meta = doc["metadata"]
         stamp = datetime.fromisoformat(meta["created"])
         machine = tuple(
-            meta[k] for k in ("device", "cores", "python", "os", "numpy", "torch")
+            meta[k]
+            for k in ("device", "cores", "python", "os", "numpy", "torch", "source")
         )
         if last is not None and (stamp <= last or machine != config):
-            raise ValueError("Changed session order or machine")
+            raise ValueError("Changed session order, machine or scorer")
         last, config = stamp, machine
         sessions[session] = validate(session, doc, generated)
     return dict(

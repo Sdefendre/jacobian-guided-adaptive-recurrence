@@ -11,7 +11,8 @@ Section 3.3 of the JGAR working paper:
 from __future__ import annotations
 
 import math
-from typing import Callable, Tuple
+from contextlib import contextmanager
+from typing import Callable, Iterator, Optional, Tuple
 
 import torch
 from torch import Tensor
@@ -27,6 +28,42 @@ def _normalize_batch(x: Tensor, eps: float = 1e-6) -> Tensor:
     norms = _batch_norm(x, eps=eps)
     view_shape = (-1,) + (1,) * (x.ndim - 1)
     return x / norms.view(view_shape)
+
+
+def rng_state(device: torch.device) -> Tensor:
+    """Return the state of the generator that dropout draws from on ``device``."""
+    if device.type == "cuda":
+        return torch.cuda.get_rng_state(device)
+    if device.type == "mps":
+        return torch.mps.get_rng_state()
+    return torch.get_rng_state()
+
+
+def _set_rng_state(state: Tensor, device: torch.device) -> None:
+    if device.type == "cuda":
+        torch.cuda.set_rng_state(state, device)
+    elif device.type == "mps":
+        torch.mps.set_rng_state(state)
+    else:
+        torch.set_rng_state(state)
+
+
+@contextmanager
+def replay_rng(state: Optional[Tensor], device: torch.device) -> Iterator[None]:
+    """Re-run a step under the dropout masks drawn from ``state``, then restore the generator.
+
+    Finite differences divide F(h + eta * u_hat) - F(h) by eta, so both evaluations need the
+    same masks. ``None`` (no dropout) leaves the generator untouched.
+    """
+    if state is None:
+        yield
+        return
+    current = rng_state(device)
+    _set_rng_state(state, device)
+    try:
+        yield
+    finally:
+        _set_rng_state(current, device)
 
 
 def directional_contraction_jvp(

@@ -1,19 +1,23 @@
-"""Compatibility for published D2.7–D3.1 recordings after shared code changed."""
+"""Compatibility for published D2.6–D3.1 recordings after shared code changed."""
 
 from hashlib import sha256
 import json
 
-# Verified against the D3.1 study archive. Pin each recording and the
+# Verified against the published recordings. Pin each recording and the
 # compatible reader's source hash. New runs must use their actual source.
 READERS = {
-    "d27": "90139c036f171caec5b3096c39ec23efe0997ed79b86eabd7d6aa6a8a743e832",
-    "d28": "43e4b9893c7250789ee6daee9ada25aa6f0cbafc379af87d86e9323239cf9c00",
-    "d29": "19c6a50a1eab2fb49c61e880456fe71991725de4ec68ca2f1de809be82e6831d",
-    "d30": "d99248026601e547634bef575b30c68474ac2141f21dd63fe9f5d82fe3f4e82b",
-    "d31": "9a7dbaddc8838f57d34022433e94e3bf19f311ad44180bd5e2bca65e5f115b5a",
-    "confirm": "983353dc271bbf6af86daf55baa4662d2a178788dc096a451cf2738ae0d41294",
+    "d26": "56ff40ab0a5a80756b65ca0b1702548376bbc8ee52cf3a984195d5c06207a5ef",
+    "d27": "a00aa02d1d74c340330172551674c52ba47caf890971e32c097bd3b1dd23d11f",
+    "d28": "cac3fa32db6f620254c1721b0510a44b94ce5fb1d95d6b400a59f5a793116f15",
+    "d29": "850f29945cb65363961219083ef8589bfd98f923c4077db789f27171cbf3ae6e",
+    "d30": "76fbce9b01a40d7ef97a345b85eadb1799a46c073c970e0a199ecfdf5645a08e",
+    "d31": "fab660a9f4b111e6943fd7d9417bf50f2c388be806f04d61fa0a595fede64999",
+    "confirm": "685ea945c10032e7c464b765182ed812df72d959d9a4ee58c6e066e3464959a7",
 }
 ARCHIVE = {
+    "d26/first.json": "3d7a5988244085bc0e3517e7816c0dd10035314fa5bb57f83743a4258cd6d3e0",
+    "d26/mix.json": "f6296fa2a829f1db6f66187c9b95588ad301488bfb10247a69a36bc39fd5e664",
+    "d26/second.json": "7dc32bb6bd1c2e5a14da29bf3992ec47f0851cefad640abe16c3ad0e1be8a5fe",
     "d27/first.json": "885aee56ffe90b749c1839bc5138a67a1dc3c49d1070cb658e2034066ba4e1bb",
     "d27/second.json": "475630d67661e505f718c9028d4d90225d395cfab26fd64050d50647fac4d07b",
     "d27/islands.json": "0d7bbacbb0f10db84c5128702b1bc47e939299607381b2d483afbc05f1f71ecd",
@@ -30,10 +34,11 @@ ARCHIVE = {
 }
 
 
-def matches_source(path, doc, current):
+def matches_source(path, doc, current, *, study=None):
+    """Allow a separate records directory while keeping the study and file pinned."""
     if doc["metadata"]["source"] == current:
         return True
-    study = path.parent.name
+    study = study or path.parent.name
     key = study + "/" + path.name
     reader = "confirm" if path.name.startswith("confirm-") else study
     if current != READERS.get(reader) or key not in ARCHIVE:
