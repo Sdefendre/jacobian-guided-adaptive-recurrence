@@ -91,6 +91,24 @@ class TestV2ResidualJacobian(unittest.TestCase):
                 losses["loss"].backward()
                 self.assertTrue(torch.isfinite(losses["loss"]).item())
 
+    def test_fd_probes_match_exact_jvp_under_training_dropout(self):
+        """The perturbed pass must reuse the step's dropout masks, or mask noise / eta swamps kappa."""
+        ds = generate_maze_dataset(4, grid_size=7, min_path_len=2, max_path_len=8, seed=3)
+        grids = torch.tensor([ex["grid"] for ex in ds], dtype=torch.long)
+        size = dict(d_model=32, n_heads=4, d_ff=64, max_steps=3, dropout=0.1)
+
+        def kappas(kind, mode):
+            torch.manual_seed(0)
+            if kind == "maze":
+                model = JGARGridMazeModel(JGARGridMazeConfig(grid_size=7, mode=mode, **size))
+            else:
+                model = JGARTransformer(JGARConfig(vocab_size=4, max_seq_len=49, mode=mode, **size))
+            return torch.stack(model.train()(grids).diagnostics["kappa"])
+
+        for kind in ("transformer", "maze"):
+            for exact, fd in (("jgar_dir", "jgar_fd"), ("jgar_v2_dir", "jgar_v2_fd")):
+                self.assertLess((kappas(kind, fd) - kappas(kind, exact)).abs().max().item(), 1e-2, (kind, fd))
+
     def test_unknown_mode_is_rejected_instead_of_running_residual_only(self):
         for name in ("jgar_v2_df", "all"):
             with self.assertRaisesRegex(ValueError, "Unknown mode"):
