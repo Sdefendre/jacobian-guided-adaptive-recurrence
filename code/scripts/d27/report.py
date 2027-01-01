@@ -134,10 +134,11 @@ def audit():
         meta = doc["metadata"]
         stamp = datetime.fromisoformat(meta["created"])
         machine = tuple(
-            meta[k] for k in ("device", "cores", "python", "os", "numpy", "torch")
+            meta[k]
+            for k in ("device", "cores", "python", "os", "numpy", "torch", "source")
         )
         if last is not None and (stamp <= last or machine != config):
-            raise ValueError("Changed hardware, software or session order")
+            raise ValueError("Changed hardware, software, scorer or session order")
         last, config = stamp, machine
         panels = (
             islands.generate(seen)

@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from scripts.recordings import ARCHIVE, READERS, matches_source
+from scripts.recordings import ARCHIVE, READERS, matches_source, reader_for
 
 
 class RecordingTests(unittest.TestCase):
@@ -13,7 +13,7 @@ class RecordingTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[2] / "experiments"
         for name in ARCHIVE:
             path = root / name
-            study = "confirm" if "confirm-" in name else path.parent.name
+            study = reader_for(path.parent.name, path.name)
             doc = json.loads(path.read_bytes())
             current = READERS[study]
             self.assertTrue(matches_source(path, doc, current))

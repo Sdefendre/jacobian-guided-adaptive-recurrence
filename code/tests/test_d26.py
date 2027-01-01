@@ -1,11 +1,14 @@
 """On-device controls, exact decisions and replay checks for D2.6."""
 
+from concurrent.futures import ThreadPoolExecutor
 from itertools import permutations
 import json
 from pathlib import Path
 import shutil
 import sys
 import tempfile
+from threading import Event
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -18,6 +21,7 @@ else:
     from scripts.d22.data import panel
     from scripts.d22.models import models
     from scripts.d23.data import targets
+    from scripts.d23.dispatch import Answer
     from scripts.d23.evaluate import correct, grade
     from scripts.d26.design import (
         ORDER,
@@ -31,7 +35,9 @@ else:
     from scripts.d26.dispatch import dense_indices, dispatch, runtime
     from scripts.d26.measure import assignment, check_trials, measure
     from scripts.d26.mix import NAMES, sequence, mixtures
-    from scripts.d26.report import audit, render
+    from scripts.d26.report import audit, render, validate
+    from scripts.d26.run import source_hash
+    from scripts.recordings import matches_source
 
 
 @unittest.skipIf(torch is None, "requires NumPy and PyTorch")
@@ -141,6 +147,202 @@ class DispatchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             dispatch(None, "queue8", xs, {}, dict(arm="stay", mix=1, temp=0.24))
 
+    def test_failed_requests_drain_their_shards_and_preserve_the_cause(self):
+        opts = dict(arm="stay", mix=1, temp=0.24)
+        for policy, cause in (
+            ("share8", "metal"),
+            ("share8", "submit"),
+            ("queue8", "submit"),
+            ("queue8", "cpu"),
+            ("tail8", "metal"),
+            ("dense8", "metal"),
+        ):
+            n = 4096 if policy == "share8" else 2048
+            xs = np.ones((n, 33, 33), np.uint8), np.ones((n // 16, 65, 65), np.uint8)
+            with (
+                self.subTest(policy=policy, cause=cause),
+                ThreadPoolExecutor(2) as pool,
+                ThreadPoolExecutor(1) as caller,
+            ):
+                started, release, cancelled = Event(), Event(), Event()
+                jobs = []
+                submit = pool.submit
+
+                def fail():
+                    self.assertTrue(started.wait(5))
+                    raise ArithmeticError(cause)
+
+                def cpu(x, *args, **kwargs):
+                    if cause == "cpu" and x is xs[1] and args[1] == 0:
+                        fail()
+                    started.set()
+                    release.wait(10)
+                    raise RuntimeError("sibling failed")
+
+                def track(*args):
+                    if cause == "submit" and len(jobs) == 5:
+                        fail()
+                    job = submit(*args)
+                    jobs.append(job)
+                    job.add_done_callback(
+                        lambda f: cancelled.set() if f.cancelled() else None
+                    )
+                    return job
+
+                base = SimpleNamespace(cpu=cpu, pools={8: pool})
+                with (
+                    patch.object(pool, "submit", track),
+                    patch("scripts.d26.dispatch.tile_solver", return_value=cpu),
+                    patch(
+                        "scripts.d26.dispatch.metal_small",
+                        side_effect=lambda *args: fail(),
+                    ),
+                ):
+                    request = caller.submit(
+                        dispatch, SimpleNamespace(base=base), policy, xs, {}, opts
+                    )
+                    try:
+                        self.assertTrue(cancelled.wait(5))
+                        with self.assertRaises(TimeoutError):
+                            request.result(timeout=0.05)
+                    finally:
+                        release.set()
+                    with self.assertRaisesRegex(ArithmeticError, cause):
+                        request.result(timeout=5)
+                    self.assertTrue(all(job.done() for job in jobs))
+                self.assertEqual(pool.submit(int, "42").result(timeout=5), 42)
+
+    @staticmethod
+    def recorded_block():
+        small = np.ones((16, 5, 5), np.uint8)
+        small[1::4] = 0
+        xs = small, small[:8]
+        batch = [(x, x, np.ones(len(x), np.int32)) for x in xs]
+        masks = assignment(xs)
+
+        def solve(router, policy, inputs, route, model):
+            out = []
+            for (x, _, distance), mask, seconds in zip(
+                batch, masks[policy], (101.4e-9, 203.4e-9), strict=True
+            ):
+                stats = np.zeros((len(x), 4))
+                stats[:, 0] = np.arange(len(x)) + np.where(mask, 12, 8)
+                out.append(Answer(x, 3 * distance, stats, seconds if mask.any() else 0))
+            return out
+
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch("scripts.d26.measure.dispatch", solve),
+            patch(
+                "scripts.d26.measure.perf_counter_ns",
+                side_effect=range(0, 128000, 1000),
+            ),
+        ):
+            path = Path(folder) / "block.json"
+            fit = (SEEDS[0], {}, {"square_stay": {}})
+            measure(None, batch, fit, "D", next(schedule("first"))[2], path)
+            block = json.loads(path.read_bytes())
+        return block["trials"], block["refs"], masks
+
+    def test_commands_are_rounded_separately_and_bound_to_each_side(self):
+        rows, refs, masks = self.recorded_block()
+        self.assertEqual(rows["metal"]["command_ns"], [[101, 203]] * 8)
+        self.assertEqual(rows["metal"]["device_ns"], [304] * 8)
+        self.assertEqual(rows["queue8"]["command_ns"], [[0, 0]] * 8)
+        self.assertEqual(rows["half8"]["command_ns"], [[0, 203]] * 8)
+        self.assertEqual(rows["dense8"]["command_ns"], [[101, 0]] * 8)
+        for policy, pair in (
+            ("metal", [304]),
+            ("metal", [304, 0]),
+            ("metal", [101.0, 203]),
+            ("metal", [101, 204]),
+            ("dense8", [0, 101]),
+            ("queue8", [-1, 1]),
+        ):
+            row = rows[policy]
+            with (
+                self.subTest(policy=policy, pair=pair),
+                patch.dict(row, command_ns=[*row["command_ns"][:-1], pair]),
+                self.assertRaisesRegex(ValueError, "per-command"),
+            ):
+                check_trials(rows, refs, masks)
+        row = rows["metal"]
+        with (
+            patch.dict(row, wall_ns=[303] * 8),
+            self.assertRaisesRegex(ValueError, "wall time"),
+        ):
+            check_trials(rows, refs, masks)
+        del row["command_ns"]
+        with self.assertRaisesRegex(ValueError, "Missing per-command"):
+            check_trials(rows, refs, masks)
+
+    def test_recompute_split_work_from_per_maze_controls(self):
+        rows, refs, masks = self.recorded_block()
+        side = rows["dense8"]["sides"][0]
+        self.assertEqual(side["gpu_cases"], 4)
+        for changes in (
+            dict(gpu_columns=1),
+            dict(gpu_columns=side["gpu_columns"] + 0.5),
+            dict(gpu_cases=4.0),
+            dict(metal=1),
+            dict(columns=side["gpu_columns"] + 11),
+            dict(gpu_columns=side["gpu_columns"] + 1),
+            dict(column_digest="0" * 64),
+        ):
+            with (
+                self.subTest(changes=changes),
+                patch.dict(side, changes),
+                self.assertRaises(ValueError),
+            ):
+                check_trials(rows, refs, masks)
+        work = rows["metal"]["work"][0]
+        work[0], work[1] = work[1], work[0]
+        with self.assertRaisesRegex(ValueError, "per-grid work"):
+            check_trials(rows, refs, masks)
+        work[0] = True
+        with self.assertRaisesRegex(ValueError, "control work"):
+            check_trials(rows, refs, masks)
+        del rows["metal"]["work"]
+        with self.assertRaisesRegex(ValueError, "Missing per-grid"):
+            check_trials(rows, refs, masks)
+
+    def test_fractional_per_maze_work_preserves_failed_command_times(self):
+        x = np.ones((16, 5, 5), np.uint8)
+        d = np.ones(16, np.int32)
+        stats = np.zeros((16, 4))
+        stats[:, 0] = 8
+        stats[:2, 0] = (7.5, 8.5)
+        out = (Answer(x, 3 * d, stats, 101e-9), Answer(x, 3 * d, stats, 203e-9))
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch("scripts.d26.measure.dispatch", return_value=out),
+        ):
+            path = Path(folder) / "failed.json"
+            fit = (SEEDS[0], {}, {"square_stay": {}})
+            with self.assertRaisesRegex(ValueError, "per-maze"):
+                measure(None, [(x, x, d)] * 2, fit, "D", [["metal"]], path)
+            doc = json.loads(path.read_bytes())
+            self.assertEqual(doc["failure"]["stage"], "grade")
+            self.assertEqual(doc["trials"]["metal"]["command_ns"], [[101, 203]])
+
+    def test_only_published_records_can_use_the_legacy_format(self):
+        raw = (ROOT / "first.json").read_bytes()
+        doc = json.loads(raw)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "first.json"
+            path.write_bytes(raw)
+            self.assertTrue(matches_source(path, doc, source_hash(), study=ROOT.name))
+            self.assertFalse(matches_source(path, doc, "unknown", study=ROOT.name))
+            path.write_bytes(raw + b"\n")
+            with self.assertRaisesRegex(ValueError, "modified historical"):
+                validate("first", doc, {}, {}, folder=path.parent)
+        doc["blocks"][0]["trials"]["dense8"]["sides"][0]["gpu_cases"] = 512.0
+        with self.assertRaisesRegex(ValueError, "modified historical"):
+            validate("first", doc, {}, {})
+        doc["metadata"]["source"] = source_hash()
+        with self.assertRaisesRegex(ValueError, "format version"):
+            validate("first", doc, {}, {})
+
     def test_changed_placement_digest_rejected(self):
         block = json.loads((ROOT / "first.json").read_bytes())["blocks"][0]
         # D is interleaved with the room maze second in each consecutive four.
@@ -148,11 +350,24 @@ class DispatchTests(unittest.TestCase):
         x[1::4] = 1
         masks = assignment((x, x[:128]))
         self.assertEqual(
-            check_trials(block["trials"], block["refs"], masks), block["result"]
+            check_trials(block["trials"], block["refs"], masks, archived=True),
+            block["result"],
         )
+        row = block["trials"]["dense8"]
+        with (
+            patch.dict(row, device_ns=[v * 100 for v in row["wall_ns"]]),
+            self.assertRaises(ValueError),
+        ):
+            check_trials(block["trials"], block["refs"], masks, archived=True)
+        for columns in (1, row["sides"][0]["gpu_columns"] + 0.5):
+            with (
+                patch.dict(row["sides"][0], gpu_columns=columns),
+                self.assertRaises(ValueError),
+            ):
+                check_trials(block["trials"], block["refs"], masks, archived=True)
         block["trials"]["dense8"]["sides"][0]["assignment"] = "changed"
         with self.assertRaises(ValueError):
-            check_trials(block["trials"], block["refs"], masks)
+            check_trials(block["trials"], block["refs"], masks, archived=True)
 
     def test_complete_replay(self):
         study = audit()
