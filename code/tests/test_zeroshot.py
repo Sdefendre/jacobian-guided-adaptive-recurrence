@@ -31,6 +31,47 @@ class TestZeroShotPurePython(unittest.TestCase):
         self.assertEqual(stopping_steps_pure_python(scores, 0.85), [1, 3, 2])
         self.assertEqual(stopping_steps_pure_python(scores, 0.05), [4, 4, 4])
 
+    def test_stopping_steps_respects_probe_cadence(self) -> None:
+        # T=6, cadence m=2 probes only 0-indexed steps {0, 2, 4} (1-indexed {1, 3, 5}); step 6 is forced.
+        scores = [
+            [1.0, 0.1, 0.8, 0.1, 0.8, 0.1],   # hits only unprobed even steps -> forced to 6
+            [1.0, 0.1, 0.2, 0.1, 0.2, 0.1],   # skips unprobed step 2, halts at probed step 3
+            [0.2, 0.9, 0.9, 0.9, 0.9, 0.9],   # halts at probed step 1
+            [float("inf")] * 6,               # +inf forbids early exit even at tau=+inf
+        ]
+        self.assertEqual(stopping_steps_pure_python(scores, 0.3, probe_cadence=2), [6, 3, 1, 6])
+        self.assertEqual(stopping_steps_pure_python(scores, float("inf"), probe_cadence=2), [1, 1, 1, 6])
+
+        # Equivalence to forward-filling the last probed score across unprobed steps (Algorithm 1)
+        for tau in (0.05, 0.2, 0.5, 0.9, 1.5):
+            ff = []
+            for row in scores:
+                filled = list(row)
+                for idx in range(len(row) - 1):
+                    if idx % 2 != 0:
+                        filled[idx] = filled[idx - 1]
+                ff.append(filled)
+            self.assertEqual(
+                stopping_steps_pure_python(scores, tau, probe_cadence=2),
+                stopping_steps_pure_python(ff, tau, probe_cadence=1),
+            )
+
+    def test_select_frontier_curve_prefers_curve_m2_with_legacy_fallback(self) -> None:
+        from scripts.analyze_track_a_zeroshot import _select_frontier_curve
+
+        new_entry = {
+            "curve": [{"mean_core_passes": 2.0, "metric": 0.3}],
+            "curve_m2": [{"mean_core_passes": 2.0, "metric": 0.3}, {"mean_core_passes": 5.0, "metric": 0.9}],
+        }
+        curve, xk = _select_frontier_curve(new_entry, "mean_core_passes_m2")
+        self.assertEqual(xk, "mean_core_passes")
+        self.assertEqual(curve, new_entry["curve_m2"])
+
+        legacy_entry = {"curve": [{"mean_core_passes_m2": 3.0, "metric": 0.8}]}
+        curve_leg, xk_leg = _select_frontier_curve(legacy_entry, "mean_core_passes_m2")
+        self.assertEqual(xk_leg, "mean_core_passes_m2")
+        self.assertEqual(curve_leg, legacy_entry["curve"])
+
     def test_effective_core_passes_accounting(self) -> None:
         # No probe (cadence=0): cost equals executed step
         self.assertEqual(effective_core_passes_for_step(1, 8, probe_cadence=0), 1.0)
@@ -153,6 +194,61 @@ class TestZeroShotPyTorch(unittest.TestCase):
             self.assertAlmostEqual(pt["mean_steps"], exp_steps, places=5)
             self.assertAlmostEqual(pt["metric"], exp_val, places=5)
             self.assertAlmostEqual(pt["mean_core_passes"], exp_passes, places=5)
+
+    def test_sparse_cadence_masks_unprobed_steps_and_matches_hand_auc(self) -> None:
+        from jgar.zeroshot import evaluate_rule_pareto_curve
+
+        # Monotonically decreasing scores with concave step quality on T=6.
+        # Under m=2 (probed t in {0,2,4}, forced t=5), legal stops are {1,3,5,6} (passes {2,5,8,9}).
+        # Over [2, 5] passes, items transition directly from (2, 0.3) to (5, 0.9), so exact AUC is 0.60
+        # (not 0.75 from illegally halting at unprobed step 2 with metric 0.8 and 3 passes).
+        scores = torch.tensor(
+            [
+                [1.0, 0.6, 0.4, 0.2, 0.1, 0.05],
+                [1.2, 0.8, 0.5, 0.3, 0.15, 0.08],
+            ],
+            dtype=torch.float64,
+        )
+        vals = torch.tensor([[0.3, 0.8, 0.9, 0.95, 0.98, 1.0]] * 2, dtype=torch.float64)
+
+        res_m1 = evaluate_rule_pareto_curve(scores, vals, probe_cadence=1, target_budgets=(3.0,), auc_range=(2.0, 5.0))
+        res_m2 = evaluate_rule_pareto_curve(scores, vals, probe_cadence=2, target_budgets=(3.0,), auc_range=(2.0, 5.0))
+
+        self.assertAlmostEqual(res_m2["auc_core_passes"], 0.6, places=6)
+        self.assertAlmostEqual(res_m1["auc_core_passes_m2"], 0.6, places=6)
+        self.assertAlmostEqual(res_m1["at_budget"]["3.0"]["metric_at_core_passes_m2"], 0.5, places=6)
+        self.assertAlmostEqual(res_m2["at_budget"]["3.0"]["metric_at_core_passes"], 0.5, places=6)
+
+        # Every point on curve_m2 and res_m2["curve"] matches pure-Python cadence-2 stopping
+        # and obeys the T=6 cadence-2 convex-hull lower bound p >= 2 + (7/5)*(s - 1).
+        scores_py = scores.tolist()
+        vals_py = vals.tolist()
+        for curve in (res_m2["curve"], res_m1["curve_m2"]):
+            self.assertGreater(len(curve), 0)
+            for pt in curve:
+                st = stopping_steps_pure_python(scores_py, pt["threshold"], probe_cadence=2)
+                self.assertTrue(all(s in (1, 3, 5, 6) for s in st), st)
+                exp_steps = sum(st) / len(st)
+                exp_passes = sum(effective_core_passes_for_step(s, 6, probe_cadence=2) for s in st) / len(st)
+                exp_val = sum(vals_py[i][s - 1] for i, s in enumerate(st)) / len(st)
+                self.assertAlmostEqual(pt["mean_steps"], exp_steps, places=5)
+                self.assertAlmostEqual(pt["mean_core_passes"], exp_passes, places=5)
+                self.assertAlmostEqual(pt["metric"], exp_val, places=5)
+                self.assertGreaterEqual(pt["mean_core_passes"], 2.0 + 1.4 * (pt["mean_steps"] - 1.0) - 1e-6)
+
+        # Cadence m=3 on T=8 allows stops only at {1, 4, 7, 8} (probed t in {0, 3, 6}).
+        s8 = torch.linspace(1.0, 0.1, 8, dtype=torch.float64).repeat(3, 1)
+        v8 = torch.linspace(0.2, 0.9, 8, dtype=torch.float64).repeat(3, 1)
+        res_m3 = evaluate_rule_pareto_curve(s8, v8, probe_cadence=3, target_budgets=(4.0,), auc_range=(2.0, 6.0))
+        for pt in res_m3["curve"]:
+            st = stopping_steps_pure_python(s8.tolist(), pt["threshold"], probe_cadence=3)
+            self.assertTrue(all(s in (1, 4, 7, 8) for s in st), st)
+            self.assertAlmostEqual(pt["mean_steps"], sum(st) / len(st), places=5)
+
+        # All-+inf scores must never halt early even when threshold grid contains +inf.
+        inf_scores = torch.full((2, 6), float("inf"), dtype=torch.float64)
+        res_inf = evaluate_rule_pareto_curve(inf_scores, vals, probe_cadence=2, auc_range=(2.0, 5.0))
+        self.assertTrue(all(pt["mean_steps"] == 6.0 for pt in res_inf["curve"]))
 
     def test_maze_anytime_and_traces_smoke(self) -> None:
         from jgar.zeroshot import collect_maze_step_traces, train_anytime_maze_backbone

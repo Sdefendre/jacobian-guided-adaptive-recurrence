@@ -278,6 +278,16 @@ def compute_track_a_tests(
     }
 
 
+def _select_frontier_curve(
+    entry: Dict[str, object],
+    x_key: str,
+) -> Tuple[Sequence[Dict[str, float]], str]:
+    """Return `(curve, effective_x_key)`, preferring true cadence-2 `curve_m2` when present."""
+    if x_key == "mean_core_passes_m2" and "curve_m2" in entry:
+        return entry["curve_m2"], "mean_core_passes"  # type: ignore[return-value]
+    return entry["curve"], x_key  # type: ignore[return-value]
+
+
 def render_figure(
     maze_rows: List[Dict[str, object]],
     lm_rows: List[Dict[str, object]],
@@ -306,8 +316,8 @@ def render_figure(
         for gx in grid_x:
             vals = []
             for r in rows:
-                curve = r[split_key][rule]["curve"]  # type: ignore[index]
-                v = interpolate_frontier(curve, gx, x_key=x_key, y_key="metric")
+                curve, eff_x_key = _select_frontier_curve(r[split_key][rule], x_key)  # type: ignore[index]
+                v = interpolate_frontier(curve, gx, x_key=eff_x_key, y_key="metric")
                 if v is not None:
                     vals.append(transform(v))
             if len(vals) >= max(2, int(0.8 * len(rows))):
