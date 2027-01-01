@@ -87,12 +87,15 @@ A useful follow-up would randomize new layouts across several room proportions a
 
 - The main study used 8,704 new layouts and 4,352 replays. Rotation and reflection checks excluded all 18,560 D2.2–D2.5 layouts when generating new inputs. The longest reference distances in the two sessions were 1,508 and 1,566.
 - All 17,825,792 predictions from 6,144 main calls and 4,456,448 predictions from 2,048 exploratory calls matched the canonical paths at the earliest tick (2d + 1 for distance d). These counts include repetitions. Mean recurrent ticks per maze were 294.18, 294.47 and 294.12 in recording order. There were zero timeouts, zero extra probe columns and maximum recorded drift of about 5.96 × 10⁻⁸.
-- Each live block checked per-grid work against the CPU-only and Metal-only calls. The offline audit regenerates inputs, checks the assignment and output digests, verifies aggregate work and recalculates every paired decision. It does not remeasure device speed.
+- Each live block checked per-grid work against the CPU-only and Metal-only calls. The offline audit regenerates inputs, checks assignment and output digests, verifies work counts and recalculates every paired decision. It does not remeasure device speed.
+- The original recordings saved a single GPU total per request. For the 768 main and 256 exploratory Metal-only calls, the two individual command durations cannot be recovered. The recordings also lack the per-maze control counts needed to reconstruct split-work digests offline. The audit accepts the old format only for the [SHA-256 verified files](../../code/scripts/recordings.py), with bounds on device times and work.
 - We used the frozen D2.2 full-squaring stay gate, temperature 0.24 and seeds 110201–110208. This is an execution result on one machine. No Jacobian probes ran. See [D2.2](../d22/README.md) for model ablations.
 
 ## Reproduction
 
 Both main sessions ran at [9eb20de](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/tree/9eb20de08d656725abf80c2ae679fdd184638a1c/code/scripts/d26) after the protocol at `5cf4075` and pilot rounding correction at `0d51c13`. The mix check ran at `58e66f9` with the same scoring source hash. Hardware and software were a 12-core Apple M4 Pro, macOS 27.4, Python 3.11.15, NumPy 2.4.6 and PyTorch 2.16.0.
+
+The [pilot](pilot.json) slalom Metal median was 12.674625 ms. The protocol now rounds this to 12.67 ms, correcting the earlier 12.68 ms. This display correction leaves the assignments and decision thresholds unchanged.
 
 With the [dependencies](../../code/requirements.txt) installed, run the offline audit from the repository root. No GPU is needed for replay.
 
@@ -110,6 +113,9 @@ For new measurements use Apple Metal, clang++ and the macOS SDK. Run separate pr
 python3 -m scripts.d26.run first --out "$out/first.json" --cache "$out/first"
 python3 -m scripts.d26.run second --out "$out/second.json" --cache "$out/second"
 python3 -m scripts.d26.mix --out "$out/mix.json" --cache "$out/mix"
+python3 -m scripts.d26.report --records "$out" --out "$out/new-report.html"
 ```
+
+New sessions use format version 2. Each `command_ns` pair records side-33 and side-65 Metal time, with zero for a CPU-only side. The separately rounded durations sum to `device_ns` and must fit within `wall_ns`. The `cpu8` and `metal` trials store their per-maze column counts in `work`. Replay uses these controls and the regenerated device assignments to verify every strategy’s column digest and totals. All three sessions must use the same scorer.
 
 Caches hold timed blocks and newly generated panels. The mix check reuses F and G. Without a cache, timed blocks still go into a directory ending in `.blocks`. Rejected timed calls record failure details before propagating. To repeat the development pilot separately, supply the D2.4 calibration NPZ directory to `python3 -m scripts.d26.pilot data/calibration --out "$out/pilot.json"`.
