@@ -218,3 +218,108 @@ class RoutingTests(unittest.TestCase):
         self.assertFalse(compare([], "repeat")["paid"])
         self.assertFalse(compare([], "original")["predicted"])
         self.assertEqual(compare(rows, "repeat")["ties"], 3)
+
+
+@unittest.skipIf(torch is None, "requires NumPy and PyTorch")
+class ReplayTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from scripts.d36 import report
+        from scripts.d36.data import exclusions
+
+        _, seen = exclusions()
+
+        def inputs():
+            for i, data in enumerate(report.regenerate(seen)):
+                if i == 0:
+                    cls.x = data[2]["S512"][0][0]
+                    cls.labels = data[3]["S512"]
+                    cls.batch = data[2]["cal-110201"]
+                    cls.cal_labels = data[3]["cal-110201"]
+                yield data
+
+        cls.study = report.audit(inputs())
+        cls.size = len(seen)
+
+    def test_full_replay(self):
+        from scripts.d36.design import ROOT
+        from scripts.d36 import report
+
+        self.assertEqual(self.size, 1208192)
+        for session in self.study["sessions"].values():
+            self.assertEqual(
+                (session["calls"], session["predictions"]), (50688, 50688 * 2176)
+            )
+            self.assertEqual(
+                (session["calibration_calls"], session["calibration_predictions"]),
+                (48, 48 * 2176),
+            )
+            self.assertEqual(len(session["rows"]), 352)
+            for r in session["rows"]:
+                q, broad = r["eligible"], r["broad"]
+                n = min(q // 64 * 64, 512)
+                if not q:
+                    n = 256 if broad >= 1024 else 192 if broad >= 896 else 0
+                if 0 < q < 256 and broad >= 768:
+                    n = 256
+                self.assertEqual(r["quota"]["direct256"], n)
+                want = r["choice"] if 0 < q < 256 and 640 <= broad < 768 else n
+                self.assertEqual(r["quota"]["calibrated"], want)
+                self.assertEqual(r["quota"]["calrepeat"], want)
+                name = r["batch"]
+                if name.startswith("Q"):
+                    self.assertEqual((q, broad), (int(name[1:4]), 128 + int(name[5:8])))
+        for s in report.summary(self.study)["sessions"].values():
+            self.assertEqual(s["groups"]["controlled"]["original"]["batches"], 4)
+            self.assertEqual(s["groups"]["controlled"]["repeat"]["n"], 32)
+        for name, body in report.artifacts(self.study).items():
+            self.assertEqual(body.encode(), (ROOT / name).read_bytes(), name)
+
+    def test_modified_calibration_rejected(self):
+        from scripts.d36.design import ROOT
+        from scripts.d36.measure import check_calibration
+        import json
+        from copy import deepcopy
+
+        original = json.loads((ROOT / "first.json").read_bytes())["calibrations"][
+            "110201"
+        ]
+        for key in ("price", "choice", "order", "clock", "work"):
+            c = deepcopy(original)
+            if key == "price":
+                c["price_ns"] += 1
+            elif key == "choice":
+                c["decision"]["choice"] = 384 - c["decision"]["choice"]
+            elif key == "order":
+                c["calls"].reverse()
+            elif key == "clock":
+                c["calls"][0]["finish_ns"][0] = 0
+            else:
+                c["work"]["fixed128"][0][0] += 1
+            with self.assertRaises(ValueError):
+                check_calibration(c, "first", 110201, self.batch, self.cal_labels)
+
+    def test_modified_repeat_rejected(self):
+        from scripts.d36.design import ROOT
+        from scripts.d36.measure import check_trials
+        import json
+        from copy import deepcopy
+
+        doc = json.loads((ROOT / "first.json").read_bytes())
+        b = next(b for b in doc["blocks"] if b["batch"] == "S512")
+        c = doc["calibrations"][str(b["seed"])]
+        groups, _, info, _ = assignments(self.x, c["decision"]["choice"])
+        self.assertEqual(info, b["scores"])
+        for key in ("order", "work", "clock", "finish"):
+            trials = deepcopy(b["trials"])
+            repeat = trials["calrepeat"]
+            if key == "order":
+                repeat["gpu_small"]["order"] = "bad"
+            elif key == "work":
+                repeat["sides"][0]["columns"] += 1
+            elif key == "finish":
+                repeat["finish_ns"][0][0] = repeat["wall_ns"][0] + 1
+            else:
+                repeat["wall_ns"][0] = 0
+            with self.assertRaises(ValueError):
+                check_trials(trials, b["refs"], groups, self.labels, c["price_ns"])
