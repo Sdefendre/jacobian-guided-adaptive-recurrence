@@ -1,4 +1,4 @@
-"""Compatibility for published D2.6–D3.4 recordings after shared code changed."""
+"""Compatibility for published D2.6–D3.5 recordings after shared code changed."""
 
 from hashlib import sha256
 import json
@@ -15,6 +15,7 @@ READERS = {
     "d32": "3f35792634decd07c915a15dd2db2c5a09caa451449c34bf0a1a5e00d6393dfa",
     "d33": "09d1f6412eabde58059fd42c3ef8843f44fd4ca140582c296a59058f3023124d",
     "d34": "8afd2e34c004570c151b7bb1143e049dccaeb41711954879516f85de05a22c0d",
+    "d35": "afec1a66d9edfee146986c8c2192ca70e9a99289d1fcf0483293564931871b96",
     "confirm": "685ea945c10032e7c464b765182ed812df72d959d9a4ee58c6e066e3464959a7",
 }
 ARCHIVE = {
@@ -42,6 +43,8 @@ ARCHIVE = {
     "d33/second.json": "60ea02d43c6dedd816da2cd0b122cc5a284bc7a630e7661435f7e46be2480087",
     "d34/first.json": "049e2786ac6060ee05341838ad12922a9d1079da0b587ec2cef3d11017673fad",
     "d34/second.json": "b379a474e021c149ad8fe66c1fdbe804e02ac1ee6d015f16646d874a21d79a69",
+    "d35/first.json": "ce67608cad1969cd94e50100e8e6cb01e2313aaca21c5844527c026201c6cd1e",
+    "d35/second.json": "c12d44a430525e2de7b276883498558a5c0847d96c40387d0df7e313d5e69271",
 }
 
 
