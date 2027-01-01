@@ -194,3 +194,27 @@ class RoutingTests(unittest.TestCase):
         self.assertFalse(quality(samples, blocks)["clean"])
         blocks[-1].update(elapsed_ns=70_000_000_000, elapsed_wall_ns=70_000_000_000)
         self.assertEqual(quality(samples, blocks)["gaps"][0]["index"], 9)
+
+    def test_paying_and_predicting_are_different(self):
+        from scripts.d36.report import compare
+
+        rows = []
+        for winner in (128, 256, 128):
+            t = {k: dict(wall_ns=[110] * 12) for k in POLICIES}
+            t["fixed128" if winner == 128 else "fixedaxes"]["wall_ns"] = [99] * 12
+            t["calibrated"]["wall_ns"] = [109] * 12
+            rows.append(
+                dict(
+                    batch=str(len(rows)), price_ns=529, choice=winner, **decide(t, 529)
+                )
+            )
+        p = compare(rows, "original")
+        self.assertTrue(p["predicted"])
+        self.assertFalse(p["paid"])
+        self.assertEqual(p["recover_requests"], 529)
+        for row in rows:
+            row["choice"] = 128
+        self.assertFalse(compare(rows, "original")["predicted"])
+        self.assertFalse(compare([], "repeat")["paid"])
+        self.assertFalse(compare([], "original")["predicted"])
+        self.assertEqual(compare(rows, "repeat")["ties"], 3)

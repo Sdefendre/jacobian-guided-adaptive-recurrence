@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JGAR D3.6 · Can calibration pay for itself?</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#123344;--sub:#465f6d;--rule:#d4deda;--green:#006f65;--blue:#537993;--tan:#a14212}
+body{margin:0;color:var(--ink);background:#f5f4ee;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1210px;margin:auto;padding:28px 4vw 46px}
+header,.line,.legend{display:flex;gap:7px 13px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+header,.micro{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+header{border-bottom:1px solid #b4c1c4;padding-bottom:13px;color:var(--sub)}
+h1,h2,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.08}
+h1{font-size:clamp(35px,5vw,62px);letter-spacing:-.045em;margin:22px 0 10px}
+h2{font-size:26px;letter-spacing:-.025em}
+.lead{font-size:17px;color:var(--sub);max-width:890px}
+.banner,.filters,.grid{display:grid;gap:15px}
+.banner{grid-template-columns:repeat(3,1fr) 1.4fr;background:#113345;color:white;border-radius:14px;margin:20px 0;padding:19px 22px;align-items:center}
+.banner .micro{color:#a4ead7}
+.banner strong{font:500 33px/1.1 Georgia,serif;display:block;margin:4px 0}
+.banner p{font-size:13px;color:#e5f0f7}
+#load{border-left:1px solid #496878;padding-left:20px}
+.filters{grid-template-columns:1fr 1fr 1fr 1fr;margin-bottom:15px}
+label{font-size:13px;font-weight:600;min-width:0}
+select,button{font:15px system-ui,sans-serif;color:inherit;background:white;border:1px solid #afbfbd;cursor:pointer}
+select{display:block;height:40px;margin-top:4px;border-radius:8px;padding:6px 9px;width:100%}
+:focus-visible{outline:3px solid #ec9f36;outline-offset:2px}
+.grid{grid-template-columns:1.18fr 1fr}
+section{background:white;border:1px solid var(--rule);border-radius:14px;min-width:0;padding:22px}
+.legend,.note,footer{font-size:13px;color:var(--sub)}
+.legend{justify-content:flex-start;margin:12px 0}
+.legend span:before{content:"";background:var(--color);display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+#plots{display:grid;gap:4px}
+.pair{display:grid;grid-template-columns:116px 1fr 70px;gap:10px;align-items:center;padding:9px;border-radius:8px;border-color:transparent;text-align:left}
+.pair:hover{background:#f2f6f5}
+.pair[aria-pressed=true]{background:#edf8f5;border-color:var(--green)}
+.pair strong{display:block;font-size:15px;line-height:1.25}
+.pair small{display:block;color:var(--sub);font-size:12px}
+.pair>span:last-child{text-align:right;font-weight:650;font-size:14px}
+.bars{display:grid;gap:4px}.bars i{background:var(--green);height:9px;border-radius:2px}
+.bars i+i{background:var(--blue)}
+.ok,#scope{color:var(--green)}.miss{color:var(--tan)}
+#scope{margin-bottom:6px}
+#delta{font-size:35px;letter-spacing:-.035em;margin-bottom:6px}
+#times{margin:14px 0;border-top:1px solid var(--rule)}
+#times .line{padding:10px 0;border-bottom:1px solid var(--rule)}
+#times strong{font-size:14px}
+#pass{font-size:17px;font-weight:650;margin-bottom:4px}
+#why,#hint{margin-top:12px}
+.lower{margin-top:15px;grid-template-columns:1fr 1.25fr}
+table{border-collapse:collapse;width:100%;font-size:14px}
+caption{text-align:left;padding:8px 0;color:var(--sub);font-size:13px}
+th,td{padding:7px 3px;text-align:right;border-bottom:1px solid var(--rule)}
+th{font-size:12px;color:var(--sub)}
+th:first-child,td:first-child{text-align:left}
+td:last-child{font-weight:650}
+footer{margin-top:16px;max-width:980px}
+@media(max-width:930px){.grid{grid-template-columns:1fr}.banner{grid-template-columns:repeat(3,1fr)}#load{grid-column:1/-1;border-left:0;border-top:1px solid #496878;padding:12px 0 0}.filters{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){main{padding:16px 10px 32px}.lead{font-size:15px}.banner,section{padding:14px}header,.micro{font-size:10px}.banner strong{font-size:27px}.banner p{font-size:12px}.filters,.grid,.banner{gap:9px}select{font-size:14px;padding:5px}h2{font-size:23px}table{font-size:12px}th{font-size:11px}th,td{padding:7px 1px}.pair{grid-template-columns:89px 1fr 60px;gap:6px;padding:7px 5px}.pair>span:last-child{font-size:13px}.pair small{font-size:11px}.pair strong{font-size:14px}.legend{gap:5px 12px}}
+.pair{padding:6px 8px;min-height:48px}
+.pair small{margin-top:2px}
+#times .line{padding:6px 0}
+#plots{gap:1px}
+#trace{margin-top:15px}
+#trace table{font-variant-numeric:tabular-nums}
+#trace td:last-child{font-weight:400}
+#clock{margin:14px 0}
+#clock .line{font-size:14px;margin-top:8px}
+.track{position:relative;height:11px;margin-top:5px;background:#e7edee;border-radius:4px}
+.track i{display:block;height:100%;background:var(--green);border-radius:4px}
+.track:last-child i{background:var(--blue)}
+#status{border-left:4px solid var(--tan);background:#f6e8db;padding:11px 15px;margin-bottom:17px;font-size:14px}
+#status.clean{border-color:var(--green);background:#e2f2ef}
+#price{margin:12px 0}
+#right h2{font-size:25px}
+#detail{margin:15px 0 0;border-top:1px solid var(--rule);padding-top:14px}
+#summary{margin:8px 0 9px}
+@media(max-width:560px){.pair{grid-template-columns:83px minmax(0,1fr) 55px}.pair strong{font-size:13px}.pair small{font-size:10px}.banner strong{font-size:clamp(16px,5vw,22px)}.banner .micro{letter-spacing:0}.banner p{font-size:11px}#trace td,#trace th{font-size:11px}#trace{padding:12px 9px}#right h2{font-size:22px}}
+</style>
+<main>
+<header><span>JGAR &nbsp; / &nbsp; Experiment D3.6</span><span>Apple M4 Pro · CPU + Metal</span></header>
+<h1>Can calibration pay for itself?</h1>
+<p class="lead">Six requests predict whether Metal should take 128 or 256 small mazes. Compare the choice with fixed allocations and see what changes after paying for calibration.</p>
+<div class="banner" id="banner"></div>
+<div id="status"></div>
+<div class="filters">
+<label>Session<select id="session"><option value="first">1 · Forward</option><option value="second">2 · Reversed</option></select></label>
+<label>Test set<select id="group"><option value="boundary">Controlled boundary</option><option value="main">Natural sweep</option><option value="extra">Crossover</option><option value="transfer">Transfer</option></select></label>
+<label>Fit<select id="fit"></select></label>
+<label>Measurement<select id="mode"><option value="original">Original</option><option value="repeat">Repeat</option></select></label>
+</div>
+<div class="grid">
+<section><h2>Where time changed</h2>
+<p id="summary" class="note"></p>
+<div class="legend"><span style="--color:var(--green)">Calibrated with cost</span><span style="--color:var(--blue)">Direct256</span></div>
+<div id="plots"></div>
+<p class="note" id="hint">Select a batch to inspect its allocation. Positive percentages mean less time than Direct256. All bars share a zero baseline.</p>
+</section>
+<section id="right" aria-live="polite">
+<div class="micro" id="scope"></div><h2 id="verdict"></h2>
+<div id="clock"></div><p id="price" class="note"></p>
+<div id="detail"><h2 id="selected"></h2><div id="times"></div><p id="pass"></p><p id="why" class="note"></p></div>
+</section></div>
+<section id="trace"><h2>All twelve calls</h2>
+<table><caption id="caption"></caption><thead><tr><th>Round</th><th>128</th><th>256</th><th>Direct</th><th>Cal raw</th><th>Charged</th></tr></thead><tbody id="rounds"></tbody></table></section>
+<footer>The banner always scores the two original natural sweeps. Each median uses twelve calls. Repeat comparisons use their own Flex8 and FixedAxes controls. Q counts small mazes with sampled wall score at most five and L counts those at most 15. Calibration applies only for 0 &lt; Q &lt; 256 and 640 ≤ L &lt; 768. Each request includes 2,048 small mazes and 128 large ones. All values are local to this file.</footer>
+</main>
+<script>
+"use strict";
+const {study,decisions}=/* DATA */;
+const $=id=>document.getElementById(id);
+const ms=v=>(v/1e6).toFixed(3);
+const percent=v=>(v>0?"+":"")+v.toFixed(2)+"%";
+const sessions=Object.values(study.sessions);
+const natural=sessions.flatMap(s=>s.rows.filter(r=>study.main.includes(r.batch)));
+const inside=natural.filter(r=>r.within.calibrated).length;
+const charges=sessions.flatMap(s=>s.calibrations.map(c=>c.price_ns/528));
+const mean=values=>values.reduce((a,b)=>a+b,0)/values.length;
+const n256=sessions.flatMap(s=>s.calibrations).filter(c=>c.choice===256).length;
+const metric=(name,value,note)=>'<div><div class="micro">'+name+'</div><strong>'+value+'</strong><p>'+note+'</p></div>';
+$("banner").innerHTML=metric("Within 10%",inside+" / 192","Natural pairs")+metric("Chose 256",n256+" / 16","Fit calibrations")+metric("Cost per call",(mean(charges)/1000).toFixed(1)+" µs","Mean over fits")+
+'<div id="load"><div class="micro">Primary decision</div><strong>'+(decisions.primary?"Passed":"Missed")+'</strong><p>Requires both session means, every pair and clean timing.</p></div>';
+$("status").textContent=sessions.map((s,i)=>{
+ const q=s.quality;
+ return "Session "+(i+1)+(q.clean?" passed timing checks.":" flagged.")+" Load check "+(q.settled?"settled":"expired")+", "+q.above+" of 352 blocks above 32 and "+q.gaps.length+" flagged intervals.";
+}).join(" ");
+if(decisions.clean)$("status").className="clean";
+for(const seed of study.fits)$("fit").add(new Option(seed,seed));
+let current="Q127-512a";
+function draw(){
+ const s=study.sessions[$("session").value],group=$("group").value,seed=Number($("fit").value);
+ const repeat=$("mode").value==="repeat";
+ const [arm,dir,lo,hi,flex]=repeat?["calrepeat","directrepeat","fixed128repeat","fixedrepeat","flexrepeat"]:["calibrated","direct256","fixed128","fixedaxes","flex8"];
+ const subset=study[group].map(name=>s.rows.find(r=>r.seed===seed && r.batch===name));
+ const c=s.calibrations.find(c=>c.seed===seed);
+ const unit=(r,k)=>r.units[k]/1056;
+ const diff=r=>100*(1-unit(r,arm)/unit(r,dir));
+ if(!study[group].includes(current))current=study[group][0];
+ const max=Math.max(...subset.flatMap(r=>[unit(r,arm),unit(r,dir)]));
+ const gain=100*(1-mean(subset.map(r=>unit(r,arm)))/mean(subset.map(r=>unit(r,dir))));
+ $("summary").textContent=percent(gain)+" mean saving across "+subset.length+" batches. Allocation changed on "+subset.filter(r=>r.changed).length+".";
+ $("plots").replaceChildren();
+ for(const r of subset){
+  const b=document.createElement("button");
+  b.className="pair";
+  b.setAttribute("aria-pressed",r.batch===current);
+  b.innerHTML='<span><strong>'+r.batch+'</strong><small>Q '+r.eligible+' · L '+r.broad+'</small></span><span class="bars">'+[arm,dir].map(k=>'<i style="width:'+100*unit(r,k)/max+'%"></i>').join("")+'</span><span class="'+(diff(r)>=0?"ok":"miss")+'">'+percent(diff(r))+'</span>';
+  b.onclick=()=>{current=r.batch;draw();$("plots").querySelector('[aria-pressed="true"]').focus({preventScroll:true});};
+  $("plots").appendChild(b);
+ }
+ const r=subset.find(v=>v.batch===current);
+ $("scope").textContent="Fit "+seed+" · Independent calibration";
+ $("verdict").textContent="Predicted allocation of "+c.choice;
+ const line=(a,b)=>'<div class="line"><span>'+a+'</span><strong>'+b+'</strong></div>';
+ $("clock").innerHTML=[["Last CPU tile at 128",c.cpu128_ns],["Metal return at 256",c.metal256_ns]].map(([name,t])=>line(name,ms(t)+" ms")+'<div class="track"><i style="width:'+100*t/Math.max(c.cpu128_ns,c.metal256_ns)+'%"></i></div>').join("");
+ $("price").textContent=ms(c.price_ns)+" ms across six calls and the decision, or "+(c.price_ns/528000).toFixed(2)+" µs per request.";
+ $("selected").textContent=r.batch+" · "+r.quota[arm]+" on Metal";
+ const winner=unit(r,lo)===unit(r,hi)?"Tie":unit(r,lo)<unit(r,hi)?128:256;
+ $("times").innerHTML=[["Fixed128",lo],["FixedAxes (256)",hi],["Flex8",flex],["Direct256",dir],["Calibrated before cost",arm,true],["Calibrated with cost",arm]].map(([name,k,raw])=>line(name,ms(raw?r.twice_ns[k]/2:unit(r,k))+" ms")).join("");
+ const ok=10*r.units[arm]<=11*Math.min(r.units[flex],r.units[hi]);
+ $("pass").textContent=(ok?"Within":"Outside")+" the 10% ceiling";
+ $("pass").className=ok?"ok":"miss";
+ $("why").textContent=(r.disputed?"Calibration applied. "+(winner===c.choice?"Correct pick. ":"No prediction credit. ")+"Faster fixed quota — "+winner+". ":"Outside the disputed range. ")+(r.changed?"Direct256 sent "+r.quota[dir]+" to Metal.":"Both dispatchers sent the same mazes to Metal.");
+ $("caption").textContent=current+" · Fit "+seed+" · "+$("mode").selectedOptions[0].text+" times in milliseconds. The last column adds one share of calibration.";
+ $("rounds").innerHTML=r.calls_ns[arm].map((t,i)=>'<tr><td>'+(i+1)+'</td>'+[lo,hi,dir,arm].map(k=>'<td>'+ms(r.calls_ns[k][i])+'</td>').join("")+'<td>'+ms(t+c.price_ns/528)+'</td></tr>').join("");
+}
+for(const id of ["session","fit","mode","group"])$(id).onchange=draw;
+draw();
+</script>
+</html>
