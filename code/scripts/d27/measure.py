@@ -8,6 +8,8 @@ from scripts.d16.data import digest
 from scripts.d22.evaluate import save
 from scripts.d23.data import targets
 from scripts.d23.evaluate import correct, grade
+from scripts.d24.measure import check_times, valid_work
+from scripts.d26.measure import column_counts, control_work
 from .design import POLICIES, HYBRIDS, decision
 from .dispatch import dispatch
 
@@ -43,42 +45,35 @@ def membership(indices, labels):
     )
 
 
-def check_trials(trials, refs, groups, labels):
+def check_trials(trials, refs, groups, labels, *, archived=False):
     result = decision(trials)
-    # Retain the two per-grid controls so replay can reconstruct every split.
-    controls = {}
-    for name in ("cpu8", "metal"):
-        values = trials[name]["work"]
-        if len(values) != 2 or any(
-            len(v) != ref["n"] or any(type(n) is not int or n <= 0 for n in v)
-            for v, ref in zip(values, refs, strict=True)
-        ):
-            raise ValueError("Invalid per-grid control")
-        controls[name] = [np.array(v, dtype="<i8") for v in values]
+    controls = {k: control_work(trials[k], refs) for k in ("cpu8", "metal")}
     for k in POLICIES:
         row = trials[k]
         sides = row["sides"]
+        counts = (len(groups[k]), refs[1]["n"] if k == "metal" else 0)
+        check_times(row, 8, counts, archived)
         if (
             len(sides) != 2
             or not correct(sides, refs)
             or row["gpu_small"] != membership(groups[k], labels)
-            or len(row["device_ns"]) != 8
             or len(row["selection_ns"]) != 8
         ):
             raise ValueError(f"Invalid assignment, timing or output for {k}")
         for wall, gpu, selection in zip(
             row["wall_ns"], row["device_ns"], row["selection_ns"], strict=True
         ):
+            # Selection can overlap CPU work, but finishes before Metal starts.
             if (
-                type(gpu) is not int
-                or (gpu <= 0 if k == "metal" or k in HYBRIDS else gpu != 0)
-                or type(selection) is not int
-                or not 0 <= selection <= wall
+                type(selection) is not int
+                or not 0 <= selection <= wall - gpu
                 or (k not in HYBRIDS and selection)
             ):
                 raise ValueError(f"Invalid device or selection time for {k}")
         for i, side in enumerate(sides):
-            n = len(groups[k]) if i == 0 else side["n"] * (k == "metal")
+            n = counts[i]
+            if not valid_work(side, n):
+                raise ValueError(f"Invalid device work for {k}")
             g = side["gpu_columns"]
             mask = np.full(side["n"], k == "metal")
             if i == 0:
@@ -90,17 +85,6 @@ def check_trials(trials, refs, groups, labels):
                 or int(work[mask].sum()) != g
             ):
                 raise ValueError("Changed per-grid work")
-            if (
-                side["gpu_cases"] != n
-                or side["metal"] != bool(n)
-                or side["extra_columns"] != 0
-                or side["columns"] <= 0
-                or not 0 <= g <= side["columns"]
-                or (g == 0) != (n == 0)
-                or (g == side["columns"]) != (n == side["n"])
-                or not 0 <= side["max_drift"] <= 0.01
-            ):
-                raise ValueError(f"Invalid device work for {k}")
             if (
                 n in (0, side["n"])
                 and side != trials["metal" if n else "cpu8"]["sides"][i]
@@ -146,13 +130,15 @@ def measure(router, batch, fit, rooms, order, draw, labels, checkpoint):
                 ):
                     raise ArithmeticError("Incorrect GPU assignment")
                 row = rows.setdefault(
-                    k, dict(wall_ns=[], device_ns=[], selection_ns=[])
+                    k, dict(wall_ns=[], device_ns=[], command_ns=[], selection_ns=[])
                 )
                 row["wall_ns"].append(elapsed)
                 row["selection_ns"].append(cost)
-                row["device_ns"].append(round(sum(y.device for y in out) * 1e9))
+                commands = [round(y.device * 1e9) for y in out]
+                row["command_ns"].append(commands)
+                row["device_ns"].append(sum(commands))
                 scores = grade(out, batch)
-                work = tuple(y.stats[:, 0].astype("<i8") for y in out)
+                work = tuple(column_counts(y) for y in out)
                 del out
                 for i, (v, side) in enumerate(zip(work, scores, strict=True)):
                     part = v[gpu] if not i else v if k == "metal" else v[:0]

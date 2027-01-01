@@ -2,6 +2,7 @@
 
 from time import perf_counter_ns
 import numpy as np
+from scripts.d23.dispatch import cpu_jobs
 from scripts.d26.dispatch import allocate, dense_indices, metal_small, tile_solver
 from scripts.d26.dispatch import dispatch as control
 from .design import HYBRIDS
@@ -60,19 +61,17 @@ def dispatch(router, k, xs, route, opts, seed):
         raise ValueError("Unknown policy")
     base = router.base
     solve = tile_solver(base.cpu, route, opts)
-    pool = base.pools[8]
     large = allocate(b)
-    pending = [pool.submit(solve, b, large, i, i + 16) for i in range(0, len(b), 16)]
-    try:
+    with cpu_jobs(base.pools[8]) as submit:
+        pending = [submit(solve, b, large, i, i + 16) for i in range(0, len(b), 16)]
         start = perf_counter_ns()
         keep, selected = select(a, k, seed)
         elapsed = perf_counter_ns() - start
         local = a[keep]
         prefix = allocate(local)
         for i in range(0, len(local), 64):
-            pending.append(pool.submit(solve, local, prefix, i, i + 64))
+            pending.append(submit(solve, local, prefix, i, i + 64))
         gpu = metal_small(base, a[selected], route, opts)
-    finally:
         for f in pending:
             f.result()
     whole = allocate(a)

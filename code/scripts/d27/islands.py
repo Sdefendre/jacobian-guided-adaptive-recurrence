@@ -18,7 +18,7 @@ from scripts.d26.dispatch import runtime
 from .data import generate_session, previous, shuffled
 from .design import ROOT, SEEDS, SESSIONS, schedule
 from .measure import measure
-from .run import source_hash, warm
+from .run import source_hash, verify_recording, warm
 
 COUNTS = (0, 256, 512, 683, 1024, 1536)
 
@@ -53,8 +53,21 @@ def generate(seen, cache=None):
     return panels, inputs, batches, labels
 
 
+def main_exclusions(seen, folder):
+    """Rebuild the exclusions from one consistent pair of main sessions."""
+    source = None
+    for session in SESSIONS:
+        panels, inputs, _, _ = generate_session(session, seen)
+        doc = json.loads((folder / f"{session}.json").read_bytes())
+        verify_recording(session, doc, panels, inputs, folder=folder)
+        if source is not None and source != doc["metadata"]["source"]:
+            raise ValueError("Main sessions used different scoring code")
+        source = doc["metadata"]["source"]
+
+
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--records", type=Path, default=ROOT)
     parser.add_argument("--out", type=Path, default=ROOT / "islands.json")
     parser.add_argument("--cache", type=Path)
     args = parser.parse_args()
@@ -68,15 +81,7 @@ def main():
         raise ValueError("Unexpected fits")
     print("Building exclusions for island check", commit, flush=True)
     calibration, seen = previous()
-    for session in SESSIONS:
-        panels, inputs, _, _ = generate_session(session, seen)
-        doc = json.loads((ROOT / f"{session}.json").read_bytes())
-        if (panels, inputs, source) != (
-            doc["panels"],
-            doc["inputs"],
-            doc["metadata"]["source"],
-        ):
-            raise ValueError("Changed main session or scoring code")
+    main_exclusions(seen, args.records)
     panels, inputs, batches, labels = generate(seen, args.cache)
     print(
         "Panels",

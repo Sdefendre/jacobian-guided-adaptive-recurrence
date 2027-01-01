@@ -102,6 +102,8 @@ The dispatcher can observe blocked-line counts without using family labels. Afte
 
 The main protocol was committed at `e158103`, the frozen scorer at `3df5ee1`, and the second recording used the same code at `0781de5`. The follow-up used `3aa6a5e` after its protocol at `92cb380`. All three recordings share the same measurement source hash. The offline audit rebuilds all layouts and checks the schedules, assignment order, reference masks and ticks, per-maze work digests, paired medians and decisions. It does not remeasure device speed.
 
+The original recordings store one aggregate Metal duration per request. The two individual command times for each of the 1,152 Metal-only calls cannot be recovered. Replay accepts this older format only for the [pinned files and compatible reader](../../code/scripts/recordings.py). Both old and new records must fit selection and GPU time within the caller's elapsed time.
+
 Install [dependencies](../../code/requirements.txt) and run from the repository root. Offline replay needs no GPU.
 
 ```sh
@@ -117,7 +119,10 @@ New timings require Apple Metal, clang++ and the macOS SDK. Use fresh destinatio
 ```sh
 python3 -m scripts.d27.run first --out "$out/first.json" --cache "$out/first"
 python3 -m scripts.d27.run second --out "$out/second.json" --cache "$out/second"
-python3 -m scripts.d27.islands --out "$out/islands.json" --cache "$out/islands"
+python3 -m scripts.d27.islands --records "$out" --out "$out/islands.json" --cache "$out/islands"
+python3 -m scripts.d27.report --records "$out" --out "$out/new-report.html"
 ```
+
+The island runner uses `--records` to check the two main sessions' layout manifests. Omit it to regenerate the exclusions against the published sessions. The report requires all three sessions to use the same scorer. New recordings use format version 2 and include the follow-up generator in the source hash. Each `command_ns` pair stores the separately rounded Metal durations for the 33×33 and 65×65 batches, with zero for a CPU-only side. Their sum is `device_ns`. Each maze must have a positive integral column count before the work digest is computed.
 
 To reproduce the post-study diagnostic with the generated caches, use each session's small NPZ panels in seed order. Concatenate one slot at a time, call `scripts.d27.dispatch.blocked(x)` on its token arrays, and take the 512th smallest score. This statistic is independent of input order.
