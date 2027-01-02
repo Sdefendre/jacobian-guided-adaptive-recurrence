@@ -1,5 +1,6 @@
 """Exploratory repeatability checks. No registered verdict depends on them."""
 
+from collections import Counter
 import json
 from .design import ROOT, SESSIONS, COHORTS, REPEATS
 from .metrics import inside, spread
@@ -36,8 +37,30 @@ def analyze(doc):
         t = r["twice_ns"]
         return 10 * t[rep] > 11 * t[k]
 
+    failures = Counter(
+        b["batch"]
+        for b in doc["blocks"]
+        if not inside(b["result"], "floor128", "original")
+    )
+    examples = {}
+    for name in ("S767-16", "Half forks"):
+        group = [b for b in doc["blocks"] if b["batch"] == name]
+        first = group[0]
+        arms = ("floor128", "flex8")
+        examples[name] = dict(
+            q=first["scores"]["eligible"],
+            broad=first["scores"]["broad"],
+            quotas={k: sum(first["trials"][k]["gpu_small"]["families"]) for k in arms},
+            mean_ms={
+                k: sum(b["result"]["twice_ns"][k] for b in group) / len(group) / 2e6
+                for k in arms
+            },
+        )
+
     return dict(
-        pairs=len(main),
+        natural_pairs=len(main),
+        all_floor_misses=dict(failures),
+        examples=examples,
         changed=[
             name
             for name in COHORTS["main"]
