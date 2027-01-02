@@ -8,7 +8,7 @@ from statistics import mean, stdev
 from scripts.d22.models import PINS, models
 from scripts.d23.data import targets
 from .calibrate import read_plan
-from .data import ARCHIVE, ROOT, CELLS, read_record, request
+from .data import ARCHIVE, ROOT, BUDGETS, CELLS, read_record, request
 from .direct import choice, rebuild, sequence
 from .evaluate import (
     CONDITIONS,
@@ -54,6 +54,52 @@ def check_block(row, cell, seed, order, refs, selection, *, archived=False):
     return ms
 
 
+def replay_summary(blocks, cost_ns, *, archived):
+    """Reproduce the Python 3.11 arithmetic of the two pinned recordings."""
+    if not archived:
+        return summary(blocks, cost_ns)
+
+    if set(blocks) != set(CELLS):
+        raise ValueError("Incomplete cycle")
+
+    # Python 3.12 changed float sum(). Keep this compatibility calculation
+    # here because later studies include evaluate.py in their source hashes.
+    def ordered_sum(values):
+        total = 0.0
+        for value in values:
+            total += value
+        return total
+
+    def subtotal(policy, cells):
+        return ordered_sum(blocks[cell]["ms"][policy] for cell in cells)
+
+    totals = {k: subtotal(k, CELLS) for k in POLICIES}
+    fee = cost_ns / 1e6 / N_CALLS
+    charged = totals["adaptive"] + len(CELLS) * fee
+    best = min(FIXED, key=totals.get)
+    budget_ms = 0.0
+    for budget in BUDGETS:
+        cells = [k for k, (_, w) in CELLS.items() if w == budget]
+        budget_ms += min(subtotal(k, cells) for k in FIXED)
+    eight = [k for k, (_, w) in CELLS.items() if w == 8]
+    # The lower bound was accumulated in request order, unlike the policy totals.
+    lower = ordered_sum(min(b["ms"][k] for k in FIXED) for b in blocks.values())
+    return dict(
+        ms=totals,
+        fee_ms=fee,
+        charged_ms=charged,
+        best=best,
+        budget_ms=budget_ms,
+        lower_ms=lower,
+        decisions=dict(
+            mixed=charged <= 0.9 * totals[best],
+            budget=charged <= 0.9 * budget_ms,
+            eight=subtotal("adaptive", eight) + len(eight) * fee
+            <= 0.9 * subtotal("cpu", eight),
+        ),
+    )
+
+
 def validate(doc, plan, sha, refs, seeds, *, archived=False):
     if doc["calibration_sha256"] != sha or doc["metadata"]["pins"] != PINS:
         raise ValueError("Stale models or calibration")
@@ -91,7 +137,7 @@ def validate(doc, plan, sha, refs, seeds, *, archived=False):
             calls += len(b["trials"]["adaptive"]["wall_ns"])
         for name in PANELS:
             blocks = row["blocks"][name]
-            total = summary(blocks, plan["cost_ns"])
+            total = replay_summary(blocks, plan["cost_ns"], archived=archived)
             if total != row["totals"][name]:
                 raise ValueError("Inconsistent cost or decision")
             views[c][name].append(
@@ -124,7 +170,7 @@ def validate_direct(doc, study_sha, manifest, batch, seeds, *, archived=False):
             check_block(
                 blocks[k], k, seed, order, refs[k], choice(*CELLS[k]), archived=archived
             )
-        total = summary(blocks, 0)
+        total = replay_summary(blocks, 0, archived=archived)
         if total != row["totals"]:
             raise ValueError("Changed exploratory cost or decision")
         rows.append(

@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from copy import deepcopy
 import json
+import math
 from itertools import permutations
 from pathlib import Path
 import shutil
@@ -30,7 +31,7 @@ else:
     from scripts.d24.direct import Direct
     from scripts.d24.measure import checkpoints, measure, order
     from scripts.d24.evaluate import N_CALLS, positions, schedules, summary
-    from scripts.d24.report import render, audit, check_block
+    from scripts.d24.report import render, audit, check_block, replay_summary
     from scripts.d24.router import FIXED, POLICIES, Router, runtime
 
 
@@ -316,6 +317,18 @@ class RoutingTests(unittest.TestCase):
             dest.write_bytes(dest.read_bytes() + b" ")
             with self.assertRaises(ValueError):
                 read_record(dest.parent, "direct")
+
+    def test_archive_uses_original_addition_order(self):
+        blocks = {cell: dict(ms=dict.fromkeys(POLICIES, 0.1)) for cell in CELLS}
+        with self.assertRaisesRegex(ValueError, "Incomplete cycle"):
+            replay_summary({}, 0, archived=True)
+        # Exercise the difference even when CI runs on Python 3.11.
+        with patch("scripts.d24.evaluate.sum", math.fsum, create=True):
+            archived = replay_summary(blocks, 0, archived=True)
+            current = replay_summary(blocks, 0, archived=False)
+        for field in ("charged_ms", "lower_ms"):
+            self.assertEqual(archived[field], 0.6)
+            self.assertEqual(current[field], math.fsum([0.1] * len(CELLS)))
 
     def test_calibration_cost_and_hindsight_controls(self):
         blocks = {}
