@@ -134,3 +134,111 @@ class ProtocolTests(unittest.TestCase):
         self.assertFalse(quality(samples, blocks)["clean"])
         blocks[-1]["elapsed_wall_ns"] += 6_000_000_000
         self.assertEqual(quality(samples, blocks)["gaps"][0]["index"], 703)
+
+
+@unittest.skipIf(torch is None, "requires NumPy and PyTorch")
+class ReplayTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from scripts.d37 import report
+        from scripts.d37.data import exclusions
+
+        _, seen = exclusions()
+
+        def inputs():
+            for i, data in enumerate(report.regenerate(seen)):
+                if i == 0:
+                    cls.cal = data[2]["cal-110204"]
+                    cls.cal_labels = data[3]["cal-110204"]
+                    cls.x = data[2]["S512"][0][0]
+                    cls.labels = data[3]["S512"]
+                yield data
+
+        cls.study = report.audit(inputs())
+        cls.size = len(seen)
+
+    def test_full_replay(self):
+        from scripts.d37 import report
+        from scripts.d37.design import ROOT
+
+        self.assertEqual(self.size, 1423488)
+        for name, data in self.study["sessions"].items():
+            self.assertEqual(data["calls"], 101376)
+            self.assertEqual(data["predictions"], 101376 * 2176)
+            self.assertEqual(data["calibration_calls"], 64)
+            self.assertEqual(data["calibration_predictions"], 64 * 2176)
+            self.assertEqual(len(data["rows"]), 704)
+            s = report.session_summary(name, data)
+            for method in ("short", "long"):
+                self.assertEqual(s[method]["main"]["n"], 96)
+                self.assertEqual(s[method]["controlled"]["n"], 32)
+            for r in data["rows"]:
+                q, l_count = r["eligible"], r["broad"]
+                n = min(q // 64 * 64, 512)
+                if not q:
+                    n = 256 if l_count >= 1024 else 192 if l_count >= 896 else 0
+                if 0 < q < 256 and l_count >= 768:
+                    n = 256
+                applies = 0 < q < 256 and 640 <= l_count < 768
+                self.assertEqual(r["quota"]["direct256"], n)
+                self.assertEqual(r["quota"]["switch640"], 256 if applies else n)
+                self.assertEqual(
+                    r["quota"]["calibrated"], r["choice"] if applies else n
+                )
+        for filename, body in report.artifacts(self.study).items():
+            self.assertEqual(body.encode(), (ROOT / filename).read_bytes(), filename)
+
+    def test_changed_calibration_rejected(self):
+        from scripts.d37.design import ROOT
+        from scripts.d37.measure import check_calibration
+        import json
+        from copy import deepcopy
+
+        records = json.loads((ROOT / "first.json").read_bytes())["calibrations"]
+        for method in ("short", "long"):
+            for key in ("count", "order", "price", "choice", "work", "clock", "method"):
+                r = deepcopy(records["110204-" + method])
+                if key == "count":
+                    r["calls"].pop()
+                if key == "order":
+                    r["calls"].reverse()
+                if key == "price":
+                    r["price_ns"] += 1
+                if key == "choice":
+                    r["decision"]["choice"] = 384 - r["decision"]["choice"]
+                if key == "work":
+                    r["work"]["fixed128"][0][0] += 1
+                if key == "clock":
+                    r["calls"][0]["finish_ns"][0] = 0
+                if key == "method":
+                    r["method"] = "other"
+                with self.assertRaises(ValueError):
+                    check_calibration(
+                        r, "first", 110204, self.cal, self.cal_labels, method
+                    )
+
+    def test_switch_repeat_must_match(self):
+        from scripts.d37.design import ROOT
+        from scripts.d37.measure import check_trials
+        from copy import deepcopy
+        import json
+
+        doc = json.loads((ROOT / "first.json").read_bytes())
+        b = next(
+            b for b in doc["blocks"] if b["batch"] == "S512" and b["method"] == "short"
+        )
+        c = doc["calibrations"][str(b["seed"]) + "-short"]
+        groups, _, _, _ = assignments(self.x, c["decision"]["choice"])
+        for key in ("order", "finish", "count", "columns"):
+            rows = deepcopy(b["trials"])
+            t = rows["switchrepeat"]
+            if key == "order":
+                t["gpu_small"]["order"] = "changed"
+            if key == "finish":
+                t["finish_ns"][0][0] = 0
+            if key == "count":
+                t["wall_ns"].pop()
+            if key == "columns":
+                t["sides"][0]["columns"] += 1
+            with self.assertRaises(ValueError):
+                check_trials(rows, b["refs"], groups, self.labels, c["price_ns"])
