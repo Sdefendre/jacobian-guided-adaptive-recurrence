@@ -10,13 +10,14 @@ from statistics import median
 from time import monotonic
 
 from scripts.d22.evaluate import save
-from scripts.d22.models import models
+from scripts.d22.models import PINS, models
 from scripts.d23.data import targets
 from scripts.d23.evaluate import correct, grade
 from scripts.d24.measure import checkpoints, environment
 from scripts.d25.design import request
 from scripts.d25.run import revision, settle, write_record
 from scripts.d26.dispatch import runtime
+from scripts.recordings import matches_source
 from .data import rebuild
 from .design import POLICIES, ROOT, SEEDS, SESSIONS, draw_seed, schedule
 from .dispatch import dispatch
@@ -25,8 +26,10 @@ from .measure import measure
 
 def source_hash():
     directory = Path(__file__).resolve().parent
+    # Pin the follow-up generator too, including when reading the original archive.
     files = [
-        directory / f"{k}.py" for k in ("data", "design", "dispatch", "measure", "run")
+        directory / f"{k}.py"
+        for k in ("data", "design", "dispatch", "measure", "run", "islands")
     ]
     for number in range(20, 27):
         files.extend(
@@ -38,6 +41,25 @@ def source_hash():
             )
         )
     return sha256(b"\0".join(p.read_bytes() for p in files)).hexdigest()
+
+
+def verify_recording(session, doc, panels, inputs, *, folder=ROOT):
+    """Check the session manifest and identify byte-pinned legacy recordings."""
+    meta = doc["metadata"]
+    current = source_hash()
+    if (
+        doc["panels"] != panels
+        or doc["inputs"] != inputs
+        or meta["session"] != session
+        or meta["pins"] != PINS
+        or not matches_source(folder / f"{session}.json", doc, current, study=ROOT.name)
+    ):
+        raise ValueError("Changed source, inputs, session or fits")
+    archived = meta["source"] != current
+    version = meta.get("format_version")
+    if not archived and (type(version) is not int or version != 2):
+        raise ValueError("Expected D2.7 recording format version 2")
+    return archived
 
 
 def warm(router, calibration, fit):

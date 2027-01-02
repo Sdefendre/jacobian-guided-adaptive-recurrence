@@ -10,28 +10,20 @@ from statistics import mean, median, stdev
 
 import numpy as np
 
-from scripts.d22.models import PINS, models
+from scripts.d22.models import models
 from scripts.d23.data import targets
 from scripts.d25.design import LOAD_LIMIT
 from .data import generate_session, previous
 from .design import POLICIES, ROOT, SEEDS, SESSIONS, TESTS, draw_seed, schedule
 from . import islands
 from .measure import assignments, check_trials
-from scripts.recordings import matches_source
-from .run import source_hash
+from .run import verify_recording
 
 
-def validate(session, doc, generated):
+def validate(session, doc, generated, *, folder=ROOT):
     meta = doc["metadata"]
     panels, inputs, batches, labels = generated
-    if (
-        doc["panels"] != panels
-        or doc["inputs"] != inputs
-        or meta["session"] != session
-        or meta["pins"] != PINS
-        or not matches_source(ROOT / f"{session}.json", doc, source_hash())
-    ):
-        raise ValueError("Changed source, inputs, session or fits")
+    archived = verify_recording(session, doc, panels, inputs, folder=folder)
     samples = meta["samples"]
     if (
         len(samples) < 3
@@ -48,7 +40,7 @@ def validate(session, doc, generated):
     drift = 0
     rows = []
     extra = session == "islands"
-    if extra and meta["island_source"] != islands.island_hash():
+    if extra and not archived and meta["island_source"] != islands.island_hash():
         raise ValueError("Changed follow-up source")
     expected = (
         islands.sequence()
@@ -81,7 +73,9 @@ def validate(session, doc, generated):
         if level == 2048 and not np.array_equal(groups["dense8"], groups["tail8"]):
             raise ValueError("Negative control differs")
         trials = b["trials"]
-        result = check_trials(trials, refs[level], groups, labels[level])
+        result = check_trials(
+            trials, refs[level], groups, labels[level], archived=archived
+        )
         if result != b["result"]:
             raise ValueError("Changed decision or timing")
         device, selection, families = {}, {}, {}
@@ -123,14 +117,14 @@ def validate(session, doc, generated):
     )
 
 
-def audit():
+def audit(folder=ROOT):
     if tuple(s for s, _, _ in models()) != SEEDS:
         raise ValueError("Unexpected fits")
     _, seen = previous()
     sessions = {}
     last = config = None
     for session in (*SESSIONS, "islands"):
-        doc = json.loads((ROOT / f"{session}.json").read_bytes())
+        doc = json.loads((folder / f"{session}.json").read_bytes())
         meta = doc["metadata"]
         stamp = datetime.fromisoformat(meta["created"])
         machine = tuple(
@@ -145,7 +139,7 @@ def audit():
             if session == "islands"
             else generate_session(session, seen)
         )
-        sessions[session] = validate(session, doc, panels)
+        sessions[session] = validate(session, doc, panels, folder=folder)
     if len(seen) != 64512:
         raise ValueError("Wrong number of distinct layouts")
     return dict(
@@ -204,11 +198,12 @@ def render(data):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--records", type=Path, default=ROOT)
     parser.add_argument("--out", type=Path, default=ROOT / "results.html")
     args = parser.parse_args()
     if args.out.exists():
         parser.error("Use a fresh destination")
-    data = audit()
+    data = audit(args.records)
     describe(data)
     with args.out.open("x") as f:
         f.write(render(data))
