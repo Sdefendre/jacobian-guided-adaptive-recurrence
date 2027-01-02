@@ -1,5 +1,17 @@
 # Track A Confirmatory Report: Zero-Shot Test-Time Stopping (No Learned Gate, n=15 Fresh Seeds: 1–15)
 
+## Sparse probing correction
+
+> [!WARNING]
+> We withdraw the secondary $m=2$ results for stopping rules that use a Jacobian probe. The evaluator used a fresh score at every step to choose when to stop, but charged for a probe only every other step. The eight primary tests at matched recurrent steps and the $m=1$ comparisons are unchanged.
+
+The six-step language model would probe at steps 1, 3 and 5. If a token continues past step 1, the next chance to stop is step 3. Tokens still active after step 5 stop at step 6. Changing the probe cost alone cannot recover the predictions at these exits.
+
+**Using the archive.** The [original report](https://github.com/Sdefendre/jacobian-guided-adaptive-recurrence/blob/901827c0e593bdc6824f0e865e3aa05692ac5e39/experiments/track_a_zeroshot_report.md) and JSON files preserve the original analysis.
+
+- Exclude the `*_m2` fields for probe-based rules in the Maze (ID and OOD) and language model seed files. Both `*_m2_*` secondary tests and their confidence intervals are also withdrawn.
+- Regenerating this report from the archived averages reproduces the error. Reevaluate each example using its per-step scores and outcomes. Use fresh output paths so the runner does not skip the 15 existing seeds per task.
+
 Pre-registration: [`track_a_zeroshot_PREREG.md`](track_a_zeroshot_PREREG.md) (committed prior to all seeds `1–15`).
 Data: `experiments/track_a_maze_15seed.json`, `experiments/track_a_lm_15seed.json` | Machine-readable tests: `experiments/track_a_zeroshot_per_seed_tests.json`.
 
@@ -23,7 +35,7 @@ Data: `experiments/track_a_maze_15seed.json`, `experiments/track_a_lm_15seed.jso
 | **L3** | `kappa_g − entropy` Val NLL AUC $\bar{T}\in[2,5]$ | `−` | 15 | -0.0301 ± 0.0009 nats ([-0.0311, -0.0292]) | 2.391e-19 | reject | 15/15 | 0.0100 | **supported** |
 | **L4** | `kappa_g − delta` Val NLL @ $\bar{T}=3.0$ | `−` | 15 | -0.00042 ± 0.00029 nats ([-0.00071, -0.00013]) | 0.008005 | reject | 12/15 | 0.0005 | **supported** |
 
-![Track A Zero-Shot Test-Time Stopping Pareto Frontiers & Paired Verdicts](track_a_zeroshot_pareto.png)
+**Archived figure.** The [original Pareto plots and paired verdicts](track_a_zeroshot_pareto.png) include withdrawn $m=2$ curves and uncertainty bands in panels B (Maze) and E (language model). The other curves and panels are unaffected.
 
 ## 2. Full Rule-by-Rule Summary Tables (Mean ± SD, 95% Student-t Half-Width)
 
@@ -36,11 +48,11 @@ Data: `experiments/track_a_maze_15seed.json`, `experiments/track_a_lm_15seed.jso
 | `entropy` | Readout | 92.99 ± 3.37 (95% ±1.87) | 92.84 ± 2.50 (95% ±1.39) | 0.523 ± 0.079 (95% ±0.044) | 92.84 ± 2.50 (95% ±1.39) | 92.84 ± 2.50 (95% ±1.39) |
 | `logit_kl` | Readout | 91.38 ± 3.54 (95% ±1.96) | 92.43 ± 2.43 (95% ±1.35) | 0.324 ± 0.080 (95% ±0.044) | 92.43 ± 2.43 (95% ±1.35) | 92.43 ± 2.43 (95% ±1.35) |
 | `fixed_step` | Static | 91.03 ± 2.68 (95% ±1.48) | 91.60 ± 2.38 (95% ±1.32) | 0.000 ± 0.000 (95% ±0.000) | 91.60 ± 2.38 (95% ±1.32) | 91.60 ± 2.38 (95% ±1.32) |
-| `kappa_g` | Hidden J_G | 89.64 ± 3.92 (95% ±2.17) | 91.41 ± 2.53 (95% ±1.40) | -0.024 ± 0.109 (95% ±0.061) | 73.06 ± 6.00 (95% ±3.32) | 81.18 ± 4.48 (95% ±2.48) |
-| `kappa_g_rel` | Hidden J_G | 89.33 ± 3.97 (95% ±2.20) | 91.38 ± 2.53 (95% ±1.40) | -0.041 ± 0.136 (95% ±0.075) | 73.02 ± 5.94 (95% ±3.29) | 81.15 ± 4.45 (95% ±2.46) |
-| `kappa_g_smooth_rho` | Hidden J_G | 88.30 ± 4.28 (95% ±2.37) | 91.08 ± 2.66 (95% ±1.47) | -0.049 ± 0.129 (95% ±0.071) | 72.50 ± 6.14 (95% ±3.40) | 80.65 ± 4.63 (95% ±2.56) |
-| `max_cell_kappa_g` | Hidden J_G | 89.14 ± 3.81 (95% ±2.11) | 91.23 ± 2.55 (95% ±1.41) | 0.005 ± 0.101 (95% ±0.056) | 71.78 ± 6.19 (95% ±3.43) | 79.81 ± 4.69 (95% ±2.60) |
-| `kappa_g_contractive` | Hidden J_G | 72.11 ± 7.73 (95% ±4.91) [n=12/15] | 81.46 ± 4.09 (95% ±3.14) [n=9/15] | 0.049 ± 0.133 (95% ±0.073) | 56.03 ± 5.85 (95% ±14.53) [n=3/15] | 64.49 ± 3.54 (95% ±8.80) [n=3/15] |
+| `kappa_g` | Hidden J_G | 89.64 ± 3.92 (95% ±2.17) | 91.41 ± 2.53 (95% ±1.40) | -0.024 ± 0.109 (95% ±0.061) | 73.06 ± 6.00 (95% ±3.32) | **Withdrawn** |
+| `kappa_g_rel` | Hidden J_G | 89.33 ± 3.97 (95% ±2.20) | 91.38 ± 2.53 (95% ±1.40) | -0.041 ± 0.136 (95% ±0.075) | 73.02 ± 5.94 (95% ±3.29) | **Withdrawn** |
+| `kappa_g_smooth_rho` | Hidden J_G | 88.30 ± 4.28 (95% ±2.37) | 91.08 ± 2.66 (95% ±1.47) | -0.049 ± 0.129 (95% ±0.071) | 72.50 ± 6.14 (95% ±3.40) | **Withdrawn** |
+| `max_cell_kappa_g` | Hidden J_G | 89.14 ± 3.81 (95% ±2.11) | 91.23 ± 2.55 (95% ±1.41) | 0.005 ± 0.101 (95% ±0.056) | 71.78 ± 6.19 (95% ±3.43) | **Withdrawn** |
+| `kappa_g_contractive` | Hidden J_G | 72.11 ± 7.73 (95% ±4.91) [n=12/15] | 81.46 ± 4.09 (95% ±3.14) [n=9/15] | 0.049 ± 0.133 (95% ±0.073) | 56.03 ± 5.85 (95% ±14.53) [n=3/15] | **Withdrawn** |
 | `max_cell_delta` | Hidden δ | 87.87 ± 3.25 (95% ±1.80) | 90.82 ± 2.48 (95% ±1.37) | -0.270 ± 0.107 (95% ±0.059) | 90.82 ± 2.48 (95% ±1.37) | 90.82 ± 2.48 (95% ±1.37) |
 | `delta` | Hidden δ | 90.10 ± 3.30 (95% ±1.83) | 91.07 ± 2.45 (95% ±1.36) | -0.148 ± 0.123 (95% ±0.068) | 91.07 ± 2.45 (95% ±1.36) | 91.07 ± 2.45 (95% ±1.36) |
 | `random_exit` | Control | 69.93 ± 5.73 (95% ±3.18) | 78.59 ± 4.08 (95% ±2.26) | -0.022 ± 0.043 (95% ±0.024) | 78.59 ± 4.08 (95% ±2.26) | 78.59 ± 4.08 (95% ±2.26) |
@@ -51,19 +63,24 @@ Data: `experiments/track_a_maze_15seed.json`, `experiments/track_a_lm_15seed.jso
 |---|---|---:|---:|---:|---:|---:|
 | `oracle` | Ceiling | 8.507 ± 0.091 (95% ±0.050) | 8.671 ± 0.092 (95% ±0.051) | -0.014 ± 0.020 (95% ±0.011) | 8.671 ± 0.092 (95% ±0.051) | 8.671 ± 0.092 (95% ±0.051) |
 | `logit_kl` | Readout | 9.506 ± 0.089 (95% ±0.049) | 9.510 ± 0.090 (95% ±0.050) | 0.115 ± 0.021 (95% ±0.012) | 9.510 ± 0.090 (95% ±0.050) | 9.510 ± 0.090 (95% ±0.050) |
-| `kappa_g` | Hidden J_G | 9.512 ± 0.090 (95% ±0.050) | 9.513 ± 0.091 (95% ±0.050) | 0.002 ± 0.037 (95% ±0.020) | 9.724 ± 0.084 (95% ±0.047) | 9.632 ± 0.086 (95% ±0.048) |
+| `kappa_g` | Hidden J_G | 9.512 ± 0.090 (95% ±0.050) | 9.513 ± 0.091 (95% ±0.050) | 0.002 ± 0.037 (95% ±0.020) | 9.724 ± 0.084 (95% ±0.047) | **Withdrawn** |
 | `fixed_step` | Static | 9.511 ± 0.090 (95% ±0.050) | 9.517 ± 0.091 (95% ±0.050) | 0.000 ± 0.000 (95% ±0.000) | 9.517 ± 0.091 (95% ±0.050) | 9.517 ± 0.091 (95% ±0.050) |
-| `kappa_g_rel` | Hidden J_G | 9.523 ± 0.090 (95% ±0.050) | 9.521 ± 0.091 (95% ±0.050) | 0.129 ± 0.048 (95% ±0.027) | 9.728 ± 0.084 (95% ±0.047) | 9.639 ± 0.086 (95% ±0.048) |
+| `kappa_g_rel` | Hidden J_G | 9.523 ± 0.090 (95% ±0.050) | 9.521 ± 0.091 (95% ±0.050) | 0.129 ± 0.048 (95% ±0.027) | 9.728 ± 0.084 (95% ±0.047) | **Withdrawn** |
 | `delta` | Hidden δ | 9.516 ± 0.090 (95% ±0.050) | 9.520 ± 0.090 (95% ±0.050) | 0.182 ± 0.024 (95% ±0.013) | 9.520 ± 0.090 (95% ±0.050) | 9.520 ± 0.090 (95% ±0.050) |
-| `abs_rayleigh_g` | Hidden J_G | 9.541 ± 0.089 (95% ±0.049) | 9.539 ± 0.090 (95% ±0.050) | -0.062 ± 0.032 (95% ±0.018) | 9.756 ± 0.084 (95% ±0.047) | 9.663 ± 0.086 (95% ±0.048) |
+| `abs_rayleigh_g` | Hidden J_G | 9.541 ± 0.089 (95% ±0.049) | 9.539 ± 0.090 (95% ±0.050) | -0.062 ± 0.032 (95% ±0.018) | 9.756 ± 0.084 (95% ±0.047) | **Withdrawn** |
 | `random_exit` | Control | 9.690 ± 0.086 (95% ±0.048) | 9.658 ± 0.089 (95% ±0.049) | 0.003 ± 0.013 (95% ±0.007) | 9.658 ± 0.089 (95% ±0.049) | 9.658 ± 0.089 (95% ±0.049) |
 | `entropy` | Readout | 9.865 ± 0.080 (95% ±0.044) | 9.804 ± 0.081 (95% ±0.045) | 0.494 ± 0.009 (95% ±0.005) | 9.804 ± 0.081 (95% ±0.045) | 9.804 ± 0.081 (95% ±0.045) |
 
 ## 3. Mandatory Secondary & Systems Audits
 
-### FLOP-Adjusted Systems Reality Check (Charging Exact Direct-$G$ FD Probe Passes)
-- **Maze `kappa_g − fixed_step` AUC @ Core Passes ($m=1$ / $m=2$):** -18.54 ± 2.18 pp ([-20.71, -16.36]) / -10.42 ± 1.27 pp ([-11.70, -9.15]).
-- **LM `kappa_g − fixed_step` Val NLL AUC @ Core Passes ($m=1$ / $m=2$):** +0.0214 ± 0.0011 nats ([+0.0204, +0.0225]) / +0.0119 ± 0.0007 nats ([+0.0113, +0.0126]).
+### Matched core-pass budgets
+
+Each direct-$G$ finite-difference probe adds one core pass. At $m=1$ we charge a probe at every step before the forced final step. Values below are paired differences from fixed depth across 15 seeds, with 95% confidence intervals. We withhold the [sparse comparisons](#sparse-probing-correction) pending reevaluation.
+
+| Task | Metric | $\kappa_G$ minus fixed depth ($m=1$) | 95% CI |
+|---|---|---:|---:|
+| Maze ID | Exact match AUC (higher is better) | −18.54 pp | [−20.71, −16.36] |
+| WikiText-2 | Validation NLL AUC (lower is better) | +0.0214 nats | [+0.0204, +0.0225] |
 
 ### Readout-Head & Alternative $J_G$ Audits
 - **Maze `max_cell_entropy − fixed_step` @ T=3.0:** +2.46 ± 0.74 pp ([+1.72, +3.19]) (p=4.893e-06).
