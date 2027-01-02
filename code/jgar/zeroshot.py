@@ -79,6 +79,55 @@ def effective_core_passes_for_step(step: int, max_steps: int, probe_cadence: int
     return float(step + n_probes)
 
 
+# Key under which `evaluate_rule_pareto_curve` stores the cadence-2 frontier swept with halting
+# restricted to probed steps. Rows written before that sweep existed carry only the dense
+# every-step `mean_core_passes_m2` columns it replaced.
+SPARSE_CADENCE_CURVE_KEY = "curve_m2"
+RULE_SPLIT_KEYS: Tuple[str, ...] = ("id_rules", "ood_rules", "rules")
+
+
+def _legacy_sparse_cadence_rules(
+    row: Dict[str, object],
+    split_keys: Sequence[str] = RULE_SPLIT_KEYS,
+) -> List[str]:
+    """Return `split.rule` paths in one result row that predate the sparse-cadence halting fix.
+
+    A probing rule (`probe_cadence >= 1`) must carry `SPARSE_CADENCE_CURVE_KEY`; without it the
+    only cadence-2 numbers on hand are the dense-sweep ones that halt on unprobed steps.
+    """
+    stale: List[str] = []
+    for split in split_keys:
+        rules = row.get(split)
+        if not isinstance(rules, dict):
+            continue
+        for name in sorted(rules):
+            entry = rules[name]
+            if not isinstance(entry, dict):
+                continue
+            if (entry.get("probe_cadence") or 0) >= 1 and SPARSE_CADENCE_CURVE_KEY not in entry:
+                stale.append(f"{split}.{name}")
+    return stale
+
+
+def require_sparse_cadence_curves(
+    label: str,
+    rows: Sequence[Dict[str, object]],
+    split_keys: Sequence[str] = RULE_SPLIT_KEYS,
+) -> None:
+    """Refuse result rows that predate the sparse-cadence halting fix, whether legacy or mixed.
+
+    Raises ValueError naming the first offending seed and its rules, so stale m=2 numbers are
+    never counted as finished work nor re-reported from the dense curve.
+    """
+    for row in rows:
+        stale = _legacy_sparse_cadence_rules(row, split_keys)
+        if stale:
+            raise ValueError(
+                f"{label}: seed {row.get('seed')} predates the sparse-cadence stopping fix "
+                f"({', '.join(stale)} carry no '{SPARSE_CADENCE_CURVE_KEY}'); re-run these seeds"
+            )
+
+
 def _deduplicate_sorted_curve(
     curve: Sequence[Dict[str, float]],
     x_key: str,
@@ -212,8 +261,19 @@ try:
         masked[:, unprobed] = float("inf")
         return masked
 
-    def _build_threshold_grid(scores: Tensor, num_quantiles: int = 100) -> List[float]:
-        """Build a dense sorted threshold grid spanning all achievable budgets."""
+    def _build_threshold_grid(
+        scores: Tensor,
+        num_quantiles: int = 100,
+        masked_columns: bool = False,
+    ) -> List[float]:
+        """Build a dense sorted threshold grid spanning all achievable budgets.
+
+        `masked_columns` is set only for sparse-cadence sweeps, where `_mask_unprobed_scores`
+        blanks whole columns and the endpoint quantiles must come from the outermost columns that
+        still hold finite scores. Unmasked (no-probe and cadence m=1) sweeps keep the first and
+        last step as endpoints, so their grids are unchanged for rules that are +inf at step 1
+        (`logit_kl`) or at the final step.
+        """
         flat = scores.reshape(-1)
         finite = flat[torch.isfinite(flat)]
         if finite.numel() == 0:
@@ -228,8 +288,11 @@ try:
         q_vals = torch.quantile(finite_sub.to(torch.float64), qs).tolist()
 
         # Also add per-step quantiles of the first and last active steps so endpoints resolve smoothly
-        finite_cols = [c for c in range(scores.shape[1]) if torch.isfinite(scores[:, c]).any().item()]
-        extra_cols = sorted({finite_cols[0], finite_cols[-1]}) if finite_cols else []
+        if masked_columns:
+            finite_cols = [c for c in range(scores.shape[1]) if torch.isfinite(scores[:, c]).any().item()]
+            extra_cols = sorted({finite_cols[0], finite_cols[-1]}) if finite_cols else []
+        else:
+            extra_cols = [0, scores.shape[1] - 1]
         extra: List[float] = []
         for col_idx in extra_cols:
             col = scores[:, col_idx]
@@ -290,7 +353,9 @@ try:
             )
             pts: List[Dict[str, float]] = []
             best: Dict[float, Tuple[float, float, Tensor]] = {}
-            for tau in _build_threshold_grid(active_scores, num_quantiles=num_quantiles):
+            for tau in _build_threshold_grid(
+                active_scores, num_quantiles=num_quantiles, masked_columns=cadence > 1
+            ):
                 hit = (active_scores < float("inf")) & (active_scores <= tau)
                 stop_steps = torch.where(hit, step_idx, t_fill).min(dim=1).values  # (N,) in [1..T]
                 stop_zero = stop_steps - 1

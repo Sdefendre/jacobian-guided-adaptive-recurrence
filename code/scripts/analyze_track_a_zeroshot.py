@@ -19,7 +19,11 @@ for p in (str(_SCRIPTS_DIR), str(_CODE_DIR)):
 
 from analyze_tier2_maze_round2 import _fmt_ci, holm_bonferroni, paired_test  # noqa: E402
 from compare_tier1_arms import t_critical  # noqa: E402
-from jgar.zeroshot import interpolate_frontier  # noqa: E402
+from jgar.zeroshot import (  # noqa: E402
+    SPARSE_CADENCE_CURVE_KEY,
+    interpolate_frontier,
+    require_sparse_cadence_curves,
+)
 
 
 def _mean_ci(vals: Sequence[float]) -> Tuple[float, float, float]:
@@ -282,9 +286,23 @@ def _select_frontier_curve(
     entry: Dict[str, object],
     x_key: str,
 ) -> Tuple[Sequence[Dict[str, float]], str]:
-    """Return `(curve, effective_x_key)`, preferring true cadence-2 `curve_m2` when present."""
-    if x_key == "mean_core_passes_m2" and "curve_m2" in entry:
-        return entry["curve_m2"], "mean_core_passes"  # type: ignore[return-value]
+    """Return `(curve, effective_x_key)`, requiring the true cadence-2 `curve_m2` where it applies.
+
+    A probing rule recorded before the sparse-cadence fix only has the dense-sweep
+    `mean_core_passes_m2` column, which halts on unprobed steps: flag it instead of plotting it as
+    the cadence-2 frontier. Probe-free rules (`fixed_step`) execute no probe passes, so their m=1
+    and m=2 accounting coincide and the dense curve is already correct.
+    """
+    if x_key != "mean_core_passes_m2":
+        return entry["curve"], x_key  # type: ignore[return-value]
+    if SPARSE_CADENCE_CURVE_KEY in entry:
+        return entry[SPARSE_CADENCE_CURVE_KEY], "mean_core_passes"  # type: ignore[return-value]
+    if (entry.get("probe_cadence") or 0) >= 1:
+        raise ValueError(
+            f"Rule with probe_cadence={entry.get('probe_cadence')} carries no "
+            f"'{SPARSE_CADENCE_CURVE_KEY}': its dense-sweep 'mean_core_passes_m2' predates the "
+            "sparse-cadence stopping fix and must not stand in for the corrected curve"
+        )
     return entry["curve"], x_key  # type: ignore[return-value]
 
 
@@ -716,6 +734,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     maze_rows = json.loads(Path(args.maze_json).read_text())
     lm_rows = json.loads(Path(args.lm_json).read_text())
+    # Refuse before writing anything: legacy rows would silently reproduce the dense-sweep m=2 numbers
+    require_sparse_cadence_curves(args.maze_json, maze_rows)
+    require_sparse_cadence_curves(args.lm_json, lm_rows)
     summary = compute_track_a_tests(maze_rows, lm_rows)
 
     out_tests = Path(args.out_tests_json)

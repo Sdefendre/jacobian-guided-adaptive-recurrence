@@ -36,6 +36,7 @@ from jgar.zeroshot import (  # noqa: E402
     evaluate_fixed_step_curve,
     evaluate_lm_causal_state_freeze,
     evaluate_rule_pareto_curve,
+    require_sparse_cadence_curves,
     train_anytime_lm_backbone,
     train_anytime_maze_backbone,
 )
@@ -85,7 +86,7 @@ def _parse_seeds(spec: str) -> List[int]:
 
 
 def load_resumable(path: Path, settings: Dict[str, object]) -> List[Dict[str, object]]:
-    """Load finished seeds, refusing rows recorded under other settings.
+    """Load finished seeds, refusing rows recorded under other settings or before the cadence fix.
 
     Rows written before settings were recorded can only be checked on the fields they hold.
     """
@@ -96,6 +97,7 @@ def load_resumable(path: Path, settings: Dict[str, object]) -> List[Dict[str, ob
         if changed:
             detail = ", ".join(f"{k}: saved {a}, requested {b}" for k, (a, b) in changed.items())
             raise ValueError(f"Cannot resume {path}: seed {r['seed']} used other settings ({detail})")
+    require_sparse_cadence_curves(f"Cannot resume {path}", rows)
     return rows
 
 

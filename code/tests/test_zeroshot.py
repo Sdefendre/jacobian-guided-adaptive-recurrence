@@ -56,10 +56,11 @@ class TestZeroShotPurePython(unittest.TestCase):
                 stopping_steps_pure_python(ff, tau, probe_cadence=1),
             )
 
-    def test_select_frontier_curve_prefers_curve_m2_with_legacy_fallback(self) -> None:
+    def test_select_frontier_curve_flags_missing_corrected_sparse_curve(self) -> None:
         from scripts.analyze_track_a_zeroshot import _select_frontier_curve
 
         new_entry = {
+            "probe_cadence": 1,
             "curve": [{"mean_core_passes": 2.0, "metric": 0.3}],
             "curve_m2": [{"mean_core_passes": 2.0, "metric": 0.3}, {"mean_core_passes": 5.0, "metric": 0.9}],
         }
@@ -67,10 +68,61 @@ class TestZeroShotPurePython(unittest.TestCase):
         self.assertEqual(xk, "mean_core_passes")
         self.assertEqual(curve, new_entry["curve_m2"])
 
-        legacy_entry = {"curve": [{"mean_core_passes_m2": 3.0, "metric": 0.8}]}
-        curve_leg, xk_leg = _select_frontier_curve(legacy_entry, "mean_core_passes_m2")
-        self.assertEqual(xk_leg, "mean_core_passes_m2")
-        self.assertEqual(curve_leg, legacy_entry["curve"])
+        # Probe-free rules (fixed_step) run no probe passes, so their dense curve is already m=2
+        static_entry = {"probe_cadence": 0, "curve": [{"mean_core_passes_m2": 3.0, "metric": 0.8}]}
+        curve_static, xk_static = _select_frontier_curve(static_entry, "mean_core_passes_m2")
+        self.assertEqual(xk_static, "mean_core_passes_m2")
+        self.assertEqual(curve_static, static_entry["curve"])
+
+        # A probing rule recorded before the fix must be flagged, never read off the dense curve
+        legacy_entry = {"probe_cadence": 1, "curve": [{"mean_core_passes_m2": 3.0, "metric": 0.8}]}
+        with self.assertRaisesRegex(ValueError, "carries no 'curve_m2'"):
+            _select_frontier_curve(legacy_entry, "mean_core_passes_m2")
+        # The step-matched frontier is unaffected and still reads the dense curve
+        self.assertEqual(_select_frontier_curve(legacy_entry, "mean_steps"), (legacy_entry["curve"], "mean_steps"))
+
+    def test_require_sparse_cadence_curves_rejects_legacy_and_mixed_rows(self) -> None:
+        from jgar.zeroshot import require_sparse_cadence_curves
+
+        def _row(seed: int, corrected: bool, split: str = "id_rules") -> dict:
+            probe = {"probe_cadence": 1, "curve": [{"mean_core_passes": 2.0, "metric": 0.5}]}
+            if corrected:
+                probe["curve_m2"] = probe["curve"]
+            return {
+                "seed": seed,
+                split: {"fixed_step": {"probe_cadence": 0, "curve": []}, "kappa_g": probe},
+            }
+
+        require_sparse_cadence_curves("fresh.json", [_row(0, True), _row(1, True, "rules")])
+        with self.assertRaisesRegex(ValueError, r"legacy\.json: seed 0 .*id_rules\.kappa_g"):
+            require_sparse_cadence_curves("legacy.json", [_row(0, False)])
+        with self.assertRaisesRegex(ValueError, r"mixed\.json: seed 1 .*rules\.kappa_g"):
+            require_sparse_cadence_curves("mixed.json", [_row(0, True), _row(1, False, "rules")])
+
+    def test_analyze_track_a_refuses_rows_predating_the_sparse_cadence_fix(self) -> None:
+        import json
+        import tempfile
+        from pathlib import Path
+
+        from scripts.analyze_track_a_zeroshot import main
+
+        legacy = [{"seed": 0, "id_rules": {"kappa_g": {"probe_cadence": 1, "curve": []}}}]
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            (out / "maze.json").write_text(json.dumps(legacy))
+            (out / "lm.json").write_text(json.dumps([]))
+            argv = [
+                "--maze-json", str(out / "maze.json"),
+                "--lm-json", str(out / "lm.json"),
+                "--out-md", str(out / "report.md"),
+                "--out-fig", str(out / "fig.png"),
+                "--out-tests-json", str(out / "tests.json"),
+            ]
+            with self.assertRaisesRegex(ValueError, r"seed 0 .*id_rules\.kappa_g"):
+                main(argv)
+            # Nothing may be written from stale results
+            self.assertFalse((out / "tests.json").exists())
+            self.assertFalse((out / "report.md").exists())
 
     def test_effective_core_passes_accounting(self) -> None:
         # No probe (cadence=0): cost equals executed step
@@ -321,6 +373,54 @@ class TestZeroShotPyTorch(unittest.TestCase):
             self.assertEqual(len(load_resumable(path, {"max_steps": 8, "epochs": 25})), 1)
             with self.assertRaisesRegex(ValueError, "max_steps: saved 8, requested 6"):
                 load_resumable(path, {"max_steps": 6})
+
+    def test_track_a_resume_rejects_rows_predating_the_sparse_cadence_fix(self) -> None:
+        import json
+        import tempfile
+        from pathlib import Path
+
+        from scripts.run_track_a_zeroshot import load_resumable
+
+        corrected = {"probe_cadence": 1, "curve": [], "curve_m2": []}
+        legacy = {"probe_cadence": 1, "curve": []}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "maze.json"
+            path.write_text(json.dumps([{"seed": 0, "max_steps": 8, "id_rules": {"kappa_g": corrected}}]))
+            self.assertEqual(len(load_resumable(path, {"max_steps": 8})), 1)
+
+            # Mixed file: seed 0 was swept with the fix, seed 1 before it
+            path.write_text(
+                json.dumps(
+                    [
+                        {"seed": 0, "max_steps": 8, "id_rules": {"kappa_g": corrected}},
+                        {"seed": 1, "max_steps": 8, "ood_rules": {"kappa_g": legacy}},
+                    ]
+                )
+            )
+            with self.assertRaisesRegex(ValueError, r"Cannot resume .*seed 1 .*ood_rules\.kappa_g"):
+                load_resumable(path, {"max_steps": 8})
+
+    def test_no_probe_threshold_grid_keeps_first_and_last_step_endpoints(self) -> None:
+        from jgar.zeroshot import _build_threshold_grid
+
+        # `logit_kl` has no previous distribution at step 1, so its whole first column is +inf.
+        scores = torch.tensor(
+            [[float("inf"), 0.5, 0.25], [float("inf"), 0.4, 0.2]],
+            dtype=torch.float64,
+        )
+        unmasked = _build_threshold_grid(scores, num_quantiles=3)
+        masked = _build_threshold_grid(scores, num_quantiles=3, masked_columns=True)
+
+        def _holds(grid: list, value: float) -> bool:
+            return any(abs(g - value) < 1e-9 for g in grid)
+
+        # Step-2 quantiles (median 0.45) enter only for sparse sweeps, whose mask blanks columns
+        self.assertFalse(_holds(unmasked, 0.45))
+        self.assertTrue(_holds(masked, 0.45))
+        # Both keep the global quantiles and the final-step endpoint quantiles
+        for value in (0.2, 0.5, 0.225):
+            self.assertTrue(_holds(unmasked, value))
+            self.assertTrue(_holds(masked, value))
 
     def test_lm_anytime_and_causal_state_freeze_identity(self) -> None:
         from jgar.zeroshot import (
