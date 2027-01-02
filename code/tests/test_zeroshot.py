@@ -268,6 +268,48 @@ class TestZeroShotPyTorch(unittest.TestCase):
         self.assertLess(sf_mid["mean_steps"], 4.0)
         self.assertTrue(math.isfinite(sf_mid["perplexity"]))
 
+    def test_lm_state_freeze_skips_forced_step_probes(self) -> None:
+        from unittest.mock import patch
+
+        from jgar.lm import JGARLanguageModel, JGARLMConfig
+        from jgar.zeroshot import evaluate_lm_causal_state_freeze
+
+        cfg = JGARLMConfig(
+            vocab_size=8, d_model=8, n_heads=2, d_ff=16, max_seq_len=4,
+            n_prelude_layers=0, n_recurrent_layers=1, mode="fixed",
+        )
+        model = JGARLanguageModel(cfg).eval()
+        core = model.core
+        stream = torch.arange(5)
+
+        def run(rule: str, threshold: float):
+            return evaluate_lm_causal_state_freeze(
+                model, stream, rule, threshold, eval_batches=1, batch_size=1, seq_len=4
+            )
+
+        for depth in (1, 3):
+            cfg.max_steps = depth
+            expected = run("delta", -1.0)
+            for rule in ("kappa_g", "kappa_g_rel", "abs_rayleigh_g"):
+                with self.subTest(rule=rule, depth=depth):
+                    with patch.object(core, "residual_update", wraps=core.residual_update) as calls:
+                        self.assertEqual(run(rule, -1.0), expected)
+                    self.assertEqual(calls.call_count, effective_core_passes_for_step(depth, depth, 1))
+
+        # The first step still needs a probe if it can change the decision.
+        cfg.max_steps = 3
+        with patch.object(core, "residual_update", wraps=core.residual_update) as calls:
+            self.assertEqual(run("kappa_g", math.inf)["mean_steps"], 1.0)
+        self.assertEqual(calls.call_count, 2)
+
+        cfg.max_steps = 1
+        for rule in ("entropy", "logit_kl"):
+            with patch.object(model.lm_head, "forward", wraps=model.lm_head.forward) as readout:
+                self.assertEqual(run(rule, -1.0)["mean_steps"], 1.0)
+            self.assertEqual(readout.call_count, 1)
+        with self.assertRaisesRegex(ValueError, "Unsupported state-freeze rule"):
+            run("typo", 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -852,6 +852,10 @@ try:
         is frozen in place (h_i^(t) = h_i^(t_i) for all t > t_i), so later tokens
         j > i literally attend to the frozen state of early-exited prefix tokens.
         """
+        probe_rules = ("kappa_g", "kappa_g_rel", "abs_rayleigh_g")
+        if rule not in ("delta", *probe_rules, "entropy", "logit_kl"):
+            raise ValueError(f"Unsupported state-freeze rule: {rule}")
+
         model.eval()
         dev = next(model.parameters()).device
         t_max = model.cfg.max_steps
@@ -893,10 +897,13 @@ try:
                 # Freeze hidden states of already-halted tokens BEFORE computing probes/readout for active tokens
                 h_next = torch.where(halted.unsqueeze(-1), h, h_cand)
 
-                # Compute rule score on current step
-                if rule == "delta":
+                # At the forced exit we still need h_next for the readout, but no
+                # score can change the decision. In particular, skip the extra FD pass.
+                if t == t_max - 1:
+                    score = None
+                elif rule == "delta":
                     score = delta_h.norm(dim=-1) / (h.norm(dim=-1) + eps)
-                elif rule in ("kappa_g", "kappa_g_rel", "abs_rayleigh_g"):
+                elif rule in probe_rules:
                     kg, rq = residual_jacobian_direct_fd(
                         residual_fn, h, delta_h, step_size=fd_step_size, per_token=True, eps=eps
                     )
@@ -908,7 +915,7 @@ try:
                         score = kg / (kappa_step1 + eps)
                     else:
                         score = rq.abs()
-                elif rule in ("entropy", "logit_kl"):
+                else:  # entropy or logit_kl
                     normed_tmp = model.coda_norm(h_next)
                     logits_tmp = model.lm_head(normed_tmp)
                     log_p = F.log_softmax(logits_tmp, dim=-1)
@@ -921,10 +928,8 @@ try:
                         else:
                             score = (p * (log_p - prev_log_p)).sum(dim=-1).clamp_min(0.0)
                         prev_log_p = log_p
-                else:
-                    raise ValueError(f"Unsupported state-freeze rule: {rule}")
 
-                newly_halted = (~halted) & ((score <= threshold) | (t == t_max - 1))
+                newly_halted = ~halted if score is None else (~halted) & (score <= threshold)
                 if newly_halted.any():
                     normed = model.coda_norm(h_next)
                     logits_t = model.lm_head(normed)
