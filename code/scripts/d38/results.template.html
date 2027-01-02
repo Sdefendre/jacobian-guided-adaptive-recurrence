@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JGAR D3.8 · The 128-maze minimum</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#123344;--sub:#465f6d;--rule:#d4deda;--green:#006f65;--blue:#537993;--tan:#a14212}
+body{margin:0;color:var(--ink);background:#f5f4ee;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1210px;margin:auto;padding:28px 4vw 46px}
+header,.line,.legend{display:flex;gap:7px 13px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+header,.micro{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+header{border-bottom:1px solid #b4c1c4;padding-bottom:13px;color:var(--sub)}
+h1,h2,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.08}
+h1{font-size:clamp(35px,5vw,62px);letter-spacing:-.045em;margin:22px 0 10px}
+h2{font-size:26px;letter-spacing:-.025em}
+.lead{font-size:17px;color:var(--sub);max-width:890px}
+.banner,.filters,.grid{display:grid;gap:15px}
+.banner{grid-template-columns:repeat(3,1fr) 1.4fr;background:#113345;color:white;border-radius:14px;margin:20px 0;padding:19px 22px;align-items:center}
+.banner .micro{color:#a4ead7}
+.banner strong{font:500 33px/1.1 Georgia,serif;display:block;margin:4px 0}
+.banner p{font-size:13px;color:#e5f0f7}
+#load{border-left:1px solid #496878;padding-left:20px}
+.filters{grid-template-columns:1fr 1fr 1fr 1fr;margin-bottom:15px}
+label{font-size:13px;font-weight:600;min-width:0}
+select,button{font:15px system-ui,sans-serif;color:inherit;background:white;border:1px solid #afbfbd;cursor:pointer}
+select{display:block;height:40px;margin-top:4px;border-radius:8px;padding:6px 9px;width:100%}
+:focus-visible{outline:3px solid #ec9f36;outline-offset:2px}
+.grid{grid-template-columns:1.18fr 1fr}
+section{background:white;border:1px solid var(--rule);border-radius:14px;min-width:0;padding:22px}
+.legend,.note,footer{font-size:13px;color:var(--sub)}
+.legend{justify-content:flex-start;margin:12px 0}
+.legend span:before{content:"";background:var(--color);display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+#plots{display:grid;gap:4px}
+.pair{display:grid;grid-template-columns:116px 1fr 70px;gap:10px;align-items:center;padding:9px;border-radius:8px;border-color:transparent;text-align:left}
+.pair:hover{background:#f2f6f5}
+.pair[aria-pressed=true]{background:#edf8f5;border-color:var(--green)}
+.pair strong{display:block;font-size:15px;line-height:1.25}
+.pair small{display:block;color:var(--sub);font-size:12px}
+.pair>span:last-child{text-align:right;font-weight:650;font-size:14px}
+.bars{display:grid;gap:4px}.bars i{background:var(--green);height:9px;border-radius:2px}
+.bars i+i{background:var(--blue)}
+.ok,#scope{color:var(--green)}.miss{color:var(--tan)}
+#scope{margin-bottom:6px}
+#delta{font-size:35px;letter-spacing:-.035em;margin-bottom:6px}
+#times{margin:14px 0;border-top:1px solid var(--rule)}
+#times .line{padding:10px 0;border-bottom:1px solid var(--rule)}
+#times strong{font-size:14px}
+#pass{font-size:17px;font-weight:650;margin-bottom:4px}
+#why,#hint{margin-top:12px}
+.lower{margin-top:15px;grid-template-columns:1fr 1.25fr}
+table{border-collapse:collapse;width:100%;font-size:14px}
+caption{text-align:left;padding:8px 0;color:var(--sub);font-size:13px}
+th,td{padding:7px 3px;text-align:right;border-bottom:1px solid var(--rule)}
+th{font-size:12px;color:var(--sub)}
+th:first-child,td:first-child{text-align:left}
+td:last-child{font-weight:650}
+footer{margin-top:16px;max-width:980px}
+@media(max-width:930px){.grid{grid-template-columns:1fr}.banner{grid-template-columns:repeat(3,1fr)}#load{grid-column:1/-1;border-left:0;border-top:1px solid #496878;padding:12px 0 0}.filters{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){main{padding:16px 10px 32px}.lead{font-size:15px}.banner,section{padding:14px}header,.micro{font-size:10px}.banner strong{font-size:27px}.banner p{font-size:12px}.filters,.grid,.banner{gap:9px}select{font-size:14px;padding:5px}h2{font-size:23px}table{font-size:12px}th{font-size:11px}th,td{padding:7px 1px}.pair{grid-template-columns:89px 1fr 60px;gap:6px;padding:7px 5px}.pair>span:last-child{font-size:13px}.pair small{font-size:11px}.pair strong{font-size:14px}.legend{gap:5px 12px}}
+.pair{padding:6px 8px;min-height:48px}
+.pair small{margin-top:2px}
+#times .line{padding:6px 0}
+#plots{gap:1px}
+#trace{margin-top:15px}
+#trace table{font-variant-numeric:tabular-nums}
+#trace td:last-child{font-weight:400}
+#clock{margin:14px 0}
+#clock .line{font-size:14px;margin-top:8px}
+.track{position:relative;height:11px;margin-top:5px;background:#e7edee;border-radius:4px}
+.track i{display:block;height:100%;background:var(--green);border-radius:4px}
+.track:last-child i{background:var(--blue)}
+#status{border-left:4px solid var(--tan);background:#f6e8db;padding:11px 15px;margin-bottom:17px;font-size:14px}
+#status.clean{border-color:var(--green);background:#e2f2ef}
+#price{margin:12px 0}
+#right h2{font-size:25px}
+#detail{margin:15px 0 0;border-top:1px solid var(--rule);padding-top:14px}
+#summary{margin:8px 0 9px}
+@media(max-width:560px){.pair{grid-template-columns:83px minmax(0,1fr) 55px}.pair strong{font-size:13px}.pair small{font-size:10px}.banner strong{font-size:clamp(16px,5vw,22px)}.banner .micro{letter-spacing:0}.banner p{font-size:11px}#trace td,#trace th{font-size:11px}#trace{padding:12px 9px}#right h2{font-size:22px}}
+.compare{display:flex;align-items:center;gap:10px;margin-top:15px}.compare select{width:auto;flex:1;min-width:0;margin-top:0}.clockrow{border-bottom:1px solid var(--rule);padding:6px 0}.clockrow b{font-size:15px}#plots button{width:100%}#times .line{gap:3px 9px}.pair strong{overflow-wrap:anywhere}.pair small{font-size:11px}#status{line-height:1.6}
+@media(max-width:480px){.pair{grid-template-columns:90px minmax(0,1fr) 64px}#status{font-size:13px}.banner strong{white-space:nowrap}.banner .micro{letter-spacing:0}.pair strong{font-size:13px}#times{font-size:14px}#trace th,#trace td{font-size:10px}}
+
+#plots{max-height:494px;overflow:auto}
+#headline{max-width:940px}
+#detail{margin:8px 0 0}
+#counts{margin:7px 0 12px}
+#times .line{font-size:14px}
+#right{align-self:start}
+#rules td:nth-child(2){text-align:left}
+#rules th:nth-child(2){text-align:left}
+#rules{margin-bottom:12px}
+#trace{margin-top:15px}
+.banner strong{font-variant-numeric:tabular-nums}
+@media(max-width:450px){.banner{padding:12px 10px}.banner strong{font-size:18px}.banner p{font-size:11px}#rules td{font-size:12px}.banner .micro{font-size:9px}}
+</style>
+<main>
+<header><span>JGAR &nbsp; / &nbsp; D3.8</span><span>Apple M4 Pro &nbsp; · &nbsp; CPU + Metal</span></header>
+<h1>Does a 128-maze minimum help?</h1>
+<p class="lead" id="headline">At 127 low scores, Direct256 rounds down to 64 mazes on Metal. Floor128 sends one more tile in a narrow range. Compare the same requests across both sessions and their independent repeats.</p>
+<div class="banner" id="banner"></div>
+<div id="status"></div>
+<div class="filters">
+<label>Recording<select id="session"><option value="first">First session</option><option value="second">Second session</option></select></label>
+<label>Batch group<select id="group"><option value="q127">Q 127 · L 640</option><option value="q128">Q 128 · L 640</option><option value="main">Natural</option><option value="extra">Crossover</option><option value="transfer">Transfer</option><option value="boundary">All controlled</option><option value="changed">Changed · ordinary</option><option value="unchanged">Same · ordinary</option><option value="all">All batches</option></select></label>
+<label>Comparison<select id="base"><option value="1">Direct256</option><option value="2">Fixed64</option><option value="4">FixedAxes · 256</option><option value="3">Flex8</option></select></label>
+<label>Measurement<select id="mode"><option value="0">Original</option><option value="1">Repeat</option></select></label>
+</div>
+<div class="grid">
+<section>
+<div class="line"><h2>Time by batch</h2><span id="wins" class="micro"></span></div>
+<div class="legend"><span style="--color:var(--green)">Floor128</span><span id="reference" style="--color:var(--blue)"></span> · mean of eight fits</div>
+<div id="plots"></div>
+<p class="note" id="hint">Select a row to inspect the batch. Bars start at zero. Positive percentages mean Floor128 saved time.</p>
+</section>
+<section id="right" aria-live="polite">
+<div class="micro" id="scope"></div>
+<h2 id="delta"></h2><p id="counts"></p>
+<div id="times"></div>
+<div id="detail"></div>
+</section>
+</div>
+<section id="trace">
+<h2>What passed across both sessions?</h2>
+<table id="rules"><caption>Only clean timing sessions can confirm a result.</caption><thead><tr><th>Test</th><th>Requirement</th><th>Met</th><th>Confirmed</th></tr></thead><tbody></tbody></table>
+<p class="note">The natural target requires a lower mean than both original controls in each session and a time within 10% of the faster one on every pair. The narrower tests require lower means and a strict majority of batch wins for originals and repeats in both sessions.</p>
+</section>
+<footer>Q counts scores up to 5 and L counts scores up to 15. The minimum applies at 64 ≤ Q &lt; 128 and 640 ≤ L &lt; 768. Ordinary groups combine natural and crossover. Each request has 2,048 small and 128 large mazes. Within a batch, each fit contributes its median of twelve calls. CPU and Metal finish times are host observations from dispatch start. Sessions share no layouts.</footer>
+</main>
+<script>
+'use strict';
+const {study,decisions}=/* DATA */;
+const $=id=>document.getElementById(id);
+const keys=[['floor128','direct256','fixed64','flex8','fixedaxes'],['floorrepeat','directrepeat','fixed64repeat','flexrepeat','fixedrepeat']];
+const titles=['Floor128','Direct256','Fixed64','Flex8','FixedAxes'];
+const mean=(rows,get)=>rows.reduce((s,r)=>s+get(r),0)/rows.length;
+const ms=(rows,k)=>mean(rows,r=>r.twice_ns[k])/2e6;
+const time=n=>n.toFixed(3)+' ms';
+const signed=n=>(n>0?'+':'')+n.toFixed(2)+'%';
+const tag=b=>'<span class="'+(b?'ok':'miss')+'">'+(b?'Yes':'No')+'</span>';
+const line=(l,r)=>'<div class="line"><span>'+l+'</span><strong>'+r+'</strong></div>';
+const tests=[['floor128','Primary','Natural target'],['direct256','Direct256','Same target'],['controlled','Q 127','Beat both 64 rules'],['optimum','Q 127','Also beat 256'],['unconditioned','Ordinary','Beat Direct on changes']];
+document.querySelector('#rules tbody').innerHTML=tests.map(([k,n,t])=>'<tr><td>'+n+'</td><td>'+t+'</td><td>'+tag(decisions.arithmetic[k])+'</td><td>'+tag(decisions.confirmed[k])+'</td></tr>').join('');
+const rows=Object.values(study.sessions).flatMap(s=>s.rows);
+const nat=rows.filter(r=>study.main.includes(r.batch));
+const n=nat.filter(r=>r.within.floor128).length;
+const match=nat.filter(r=>!r.within.floor128&&r.matched.floor128).length;
+const tile=(label,big,small)=>'<div><span class="micro">'+label+'</span><strong>'+big+'</strong><p>'+small+'</p></div>';
+$('banner').innerHTML=tile('Natural',n+'/'+nat.length,'Within 10%')+tile('Misses',match+'/'+(nat.length-n),'Same routing')+tile('Fresh grids',(2*(2048*Object.keys(study.mixes).length+128)).toLocaleString('en-US'),'Across sessions')+'<div id="load"><span class="micro">Primary target</span><strong>'+(decisions.confirmed.floor128?'Confirmed':'Unconfirmed')+'</strong><p>All '+nat.length+' pairs required</p></div>';
+$('status').textContent=Object.entries(study.sessions).map(([name,s])=>name[0].toUpperCase()+name.slice(1)+' session · '+(s.quality.clean?'clean':'flagged')+' · '+s.quality.gaps.length+' timing gaps').join('   /   ')+(decisions.clean?'':'. Timing flags prevent confirmation.');
+$('status').className=decisions.clean?'clean':'';
+let selected='';
+function include(r,g){
+ if(g==='all')return true;
+ if(g==='q127'||g==='q128')return r.batch.startsWith(g.toUpperCase()+'-512');
+ if(g==='changed'||g==='unchanged')return (study.main.includes(r.batch)||study.extra.includes(r.batch))&&r.changed===(g==='changed');
+ return study[g].includes(r.batch);
+}
+function render(){
+ const group=$('group').value, mode=+$('mode').value, idx=+$('base').value;
+ const a=keys[mode][0], b=keys[mode][idx], ref=titles[idx], [flex,fixed]=keys[mode].slice(-2);
+ const part=study.sessions[$('session').value].rows.filter(r=>include(r,group));
+ const plots=$('plots');
+ plots.replaceChildren();
+ $('reference').textContent=ref;
+ $('scope').textContent=$('group').selectedOptions[0].textContent+' · '+$('session').value;
+ if(!part.length){
+  plots.textContent='No batches in this group.';
+  $('delta').textContent='No comparison';
+  for(const k of ['times','detail','counts','wins'])$(k).textContent='';
+  return;
+ }
+ const names=Object.keys(study.mixes).filter(name=>part.some(r=>r.batch===name));
+ const items=names.map(name=>{
+  const data=part.filter(r=>r.batch===name);
+  return {name,data,x:ms(data,a),y:ms(data,b)};
+ });
+ const peak=Math.max(...items.flatMap(v=>[v.x,v.y]));
+ const wins=items.filter(i=>i.x<i.y).length;
+ $('wins').textContent=wins+' / '+items.length+' wins';
+ const saving=100*(1-ms(part,a)/ms(part,b));
+ $('delta').textContent=Math.abs(saving).toFixed(2)+'% '+(saving>=0?'faster':'slower');
+ $('counts').textContent='Floor128 '+time(ms(part,a))+' vs '+time(ms(part,b))+' for '+ref;
+ const hit=part.filter(r=>10*r.twice_ns[a]<=11*Math.min(r.twice_ns[flex],r.twice_ns[fixed])).length;
+ const spread=part.filter(r=>{const v=keys.map(k=>r.twice_ns[k[0]]);return 10*Math.max(...v)>11*Math.min(...v)}).length;
+ $('times').innerHTML=line('Within 10% of faster control',hit+' / '+part.length)+line('Floor128 repeat spread >10%',spread+' / '+part.length)+line('Changed vs Direct256',part.filter(r=>r.changed).length+' / '+part.length);
+ function inspect(item){
+  selected=item.name;
+  for(const button of plots.children)button.setAttribute('aria-pressed',button.dataset.name===selected);
+  const data=item.data,r=data[0];
+  $('detail').innerHTML='<h2>'+selected+'</h2><p class="note">Q '+r.eligible+' · L '+r.broad+' · '+data.length+' fits</p><table><caption>Mean times from caller start</caption><thead><tr><th>Rule</th><th>Quota</th><th>CPU</th><th>Metal</th><th>Total</th></tr></thead><tbody>'+keys[mode].map((k,i)=>'<tr><td>'+titles[i]+'</td><td>'+r.quota[k]+'</td><td>'+ (mean(data,d=>d.finish[k].cpu)/2e6).toFixed(2)+'</td><td>'+(r.quota[k]?(mean(data,d=>d.finish[k].metal)/2e6).toFixed(2):'—')+'</td><td>'+ms(data,k).toFixed(2)+'</td></tr>').join('')+'</tbody></table><p class="note" id="why">Times in milliseconds. CPU and Metal overlap. Quota is the number of small mazes sent to Metal.</p>';
+ }
+ for(const item of items){
+  const btn=document.createElement('button'),r=item.data[0],change=100*(1-item.x/item.y);
+  btn.className='pair';btn.dataset.name=item.name;
+  btn.innerHTML='<span><strong>'+item.name+'</strong><small>'+r.quota[a]+' vs '+r.quota[b]+' on GPU</small></span><span class="bars"><i style="width:'+100*item.x/peak+'%"></i><i style="width:'+100*item.y/peak+'%"></i></span><span class="'+(change>=0?'ok':'miss')+'">'+signed(change)+'</span>';
+  btn.title=time(item.x)+' vs '+time(item.y);
+  btn.onclick=()=>inspect(item);plots.append(btn);
+ }
+ inspect(items.find(v=>v.name===selected)||items[0]);
+ plots.scrollTop=0;
+}
+for(const s of document.querySelectorAll('select'))s.onchange=render;
+render();
+</script>
+</html>
