@@ -1,0 +1,282 @@
+{
+  "cpu": {
+    "python": "3.12.14",
+    "torch": "2.9.1",
+    "numpy": "2.6.0",
+    "arrays": {
+      "1": {
+        "anchor_proj.weight": "8597996a0bcc3c5c73b39c35756d65eebe2eac59e7245ed98e7053630515bf3a",
+        "anchor_proj.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "layers.0.norm1.weight": "893a106828fbdb9521e1d868c985aab7ad2ae2f606edc55329265a5e7676006c",
+        "layers.0.norm1.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "layers.0.qkv.weight": "8cb1b876effa14b805dcc7ddb14cd7e80d0e72ee57dd257c9535eba411b44c60",
+        "layers.0.qkv.bias": "e80232b4d18d0bb7e794be263ba937626f383f9917d4b8a737ba893a8f752293",
+        "layers.0.out_proj.weight": "f849dd3a4995dcdf325d27e7a126c3600bc9e1e7b8d37b4053c95f59c6fd9973",
+        "layers.0.out_proj.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "layers.0.norm2.weight": "893a106828fbdb9521e1d868c985aab7ad2ae2f606edc55329265a5e7676006c",
+        "layers.0.norm2.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "layers.0.ffn.0.weight": "0b24adbb636903dcc3c4ba2b38b0449d707e5af068a2642bae8b6b5d1c9f51bd",
+        "layers.0.ffn.0.bias": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+        "layers.0.ffn.2.weight": "e67f00b361c122c77b99cb5e730c3ed9d90c12986b2a22136845f75eb08d49ae",
+        "layers.0.ffn.2.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "anchor": "d3ee733feb6118df59b12cf704c44fdee9239d1f88c7c18c6b96859647d6ca92",
+        "h0": "d3ee733feb6118df59b12cf704c44fdee9239d1f88c7c18c6b96859647d6ca92",
+        "g0": "5cdc70fa54c9999b002889d62d63a5dec2ebdb6ea47dfcbe9737987e0c4bce06",
+        "u0": "66f95007e4269598d150ceb157cb030db5de4b6738364fab6c1c5d2f89c7262e",
+        "w0": "c5afbf6f17a40dcd0842e4fc53239c20676c5eb0d68d12f06e84095b676e31dd",
+        "k0": "790ae43620af8321ec369c245ea201a07ef2771e96bd252409a574179e5a49d5",
+        "r0": "17ad001612b30176874ecf46da01f480ac51c6f9fe3ef5883bc43746af99d56f",
+        "h1": "3d840c11440b5269a281b40b7696039125c55d14ea12c6ffd25b81356df35c71",
+        "g1": "193eb957bdc921822d1a3a5cd9badc2513b4c32ca585817bb9950618b5c59814",
+        "u1": "435cd17c6e6a9cce24db823f4a8d8f702b3fe26ae2cad46b70d93a54e641c39f",
+        "w1": "805d546e7c91de83081db25b91532c3d755064a0f6b8bd70a76986245fce3ad4",
+        "k1": "6eb0508f502e924e2d2ed5af9cfbf711f5dcce78756b32870a82d8cdd8f4525f",
+        "r1": "80ea3c029465d3d4efdbfaec6742d028276f30cd8d5d83667cb8b546d259662d",
+        "h2": "2872530d599b9edf3ac3818867223d2703302b6a5bce72fa955d5f8f4452cc45",
+        "g2": "d0b5e9367c3814d839ba6a29c447a03ef8bbdddb761b0f5893e0b2f973a0db6b",
+        "u2": "faecc3f0df5499bd82c15f5d25c6e860e7130b8482bf1a9e028da11f3e172f5c",
+        "w2": "f82f10f64e0c8ba81a709c1471493e6fcb98118d4a063125ac9ca293a73750b9",
+        "k2": "89f15d819f9a6136f5cd9a4dacc16c793000c01ab4987b00a0acb9add847e633",
+        "r2": "09ba4cd4f829d58c4c19d773bd903ca079349b5e80372e056229a6fc82e66517",
+        "h3": "a9b4bb64f84a2c129d8626c38450f8fb8de46b84db7b7f9c2df95240e72e4285",
+        "g3": "5b346b4da5badf04e8dc04d3f196e761addd72d4c4e2719b104921701e04f447",
+        "u3": "c5eb60d8292ded7a8a28e77dbea713e9800c413e29aac11559608accb7ab6ac7",
+        "w3": "e3220df7f844895d0dbfe2a70ff9bbb85de347719318430290d74e4982148e04",
+        "k3": "d20bbfd4625d7783ee5108f3a2d2fca1360a1a92518c936985db77b35ffd6fd0",
+        "r3": "a84c222991e939a04b5f6b6832ea8b458763a265a9de5a88e29a577b11dd6655",
+        "h4": "f32226692d9c890991651067fd98fa2893d52f69f915753dd3dfd843de7e9402",
+        "g4": "a89d81a47ea896c39178d243065915069a8aea639aceb6d5f9e56d3a4883bce5",
+        "u4": "461224b42dc95eb7d0deeeb8b55f26c9bfed5c9680121f9a6c27b859fa30d68e",
+        "w4": "e1d7a40cd1987033a527e23b0d81fe7c63a37ef641e623f48f082c48e450a6a2",
+        "k4": "1f826bd6d7e1fb593624f0fc3d962b308f2df0eb7ee705b573121a2c3ded3439",
+        "r4": "50529bd22231347b6cd8bc65b0d56961ee0cdb23681a8dd29163b7ac8f032cac",
+        "h5": "d43c3bc82ce22d02a180c08331527a6292c4cd739d2bf13ec63d173b3dd65e3a",
+        "g5": "03f6c8886f7ae3782266e2122838ea4d7a1d85d84de029c444d434c435cb183b",
+        "h6": "c40cb89811ea49fbdcc932d234785aaed714a04ecf9ee4d628a6f6cb1721a1d2"
+      },
+      "2": {
+        "anchor_proj.weight": "16ad0a56157cb96520a9492c2817e2a35ea8a870533d59a9bc86588a0f51a9dd",
+        "anchor_proj.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "layers.0.norm1.weight": "893a106828fbdb9521e1d868c985aab7ad2ae2f606edc55329265a5e7676006c",
+        "layers.0.norm1.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "layers.0.qkv.weight": "17c990fd13a2752e02649d86428a3f31d5e988684784c10a94fb74775c9544a9",
+        "layers.0.qkv.bias": "e80232b4d18d0bb7e794be263ba937626f383f9917d4b8a737ba893a8f752293",
+        "layers.0.out_proj.weight": "4354a58b6116f22b19a41b0ae33d2c99f3565425f86d60f88c50e2208ea66ad7",
+        "layers.0.out_proj.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "layers.0.norm2.weight": "893a106828fbdb9521e1d868c985aab7ad2ae2f606edc55329265a5e7676006c",
+        "layers.0.norm2.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "layers.0.ffn.0.weight": "cbdb7ed5683a215b3c145fd9a6d42366e2d121a19a6aae91a7325ca97754c3b8",
+        "layers.0.ffn.0.bias": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+        "layers.0.ffn.2.weight": "5944daef6ea261878ae4ce0dcae987ba4f8690f97e485e13f6b80d6df3f35d19",
+        "layers.0.ffn.2.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "anchor": "6b8a3c2f4245ea07892741dea112ac259c97a9b46486e47f71666bbf4219d5c0",
+        "h0": "6b8a3c2f4245ea07892741dea112ac259c97a9b46486e47f71666bbf4219d5c0",
+        "g0": "be3d93804b4dd91bae576929ee353c09d10d140134bc8417985efaa134beb6a6",
+        "u0": "a5be9b67c198a0d09410668cc910a7b14428488bc3ebb8b561e2031468b5bff2",
+        "w0": "1c273cff24bedcebbf3e650308a0c9671e6d7bd49dc08b768814d3f966fa0d82",
+        "k0": "00fd66f79feefc40723929464a883889488ee6964d7aec334923562ba4ad939a",
+        "r0": "43fa4ee0f4f437fd5d031a23a53147538b84a0887920ed6af9486205f8cafe3f",
+        "h1": "2fbc95cec94c9001d61b28fc202670595036c0f7a02250704c928e2ea48f1f88",
+        "g1": "3387705ec5c6b81473671e7c927abadd55e8da28733b25c8cb8a44b2d731fd40",
+        "u1": "7ec9fe46684c7a96263d188dc73658e6786230efda5f7eb9926d974020313faf",
+        "w1": "9dcf27d033fe4c40c8d9a4c20a1dc2a47a6213ff8148b48da2e9e160c91def19",
+        "k1": "997bcb12a37aaa5b931b5c4a0028bb87d447bb8e9866d33b1aa28940d5ccce3b",
+        "r1": "7658feacd60fcb70de3021c7893faa709911cb17ff6546b33afa2faa3fdee023",
+        "h2": "56fd4110ab77eaabd25cd1010d3aa047f83a7ec8112f9a2f4d6322fd87c09d96",
+        "g2": "e47594436ad0fdf8667a806a6479f6a799228d9714da08f4bc6a419c651645c1",
+        "u2": "aa2ce927cff05d33b1d30bde6be39cc9437750f2b706b42ab9909d580e36017d",
+        "w2": "2ebf4b072eb21ef6d452a035725efacefe9fd0970dfa814b00fd3c4b6cb1c27b",
+        "k2": "1b49eb7bb89e5a689d922075f52502e303f76e37413e26b80a1dc200fb36c4e3",
+        "r2": "55b1137d7df9fec9e3b0e6790f0f29fd423fa3b52c8ea9c9635facafd19183b4",
+        "h3": "3f878c30dac8f7248557ddd0d748f563a50961f7c946776b45a3455cd159d0a3",
+        "g3": "5c6f8144590e76da03daae6ec53fd2eb450235df0f658c2311aba60db33d712b",
+        "u3": "e84b1d08103e51f03521e49188f51d70226f4f86ecfd5ab088aeb23f652162d5",
+        "w3": "7f793a6ba6c4f6f63889f131b9dbc991e873bf96cff2cf5dde5b543a1aa2a13e",
+        "k3": "31add918e5c208149c33a9165ffe28965744c8f68ca8552f9f7d24c632a409d3",
+        "r3": "f37d7a2188cb1dd897745dd8d0a896e96c2928f05e7970f6935b1c43ba84eb58",
+        "h4": "d50fca98c85de11a1b251b2e235d2ac6259bfeee60efc80c707a0bb9fb3f84e3",
+        "g4": "b3db74022fb8ae21153cb8d7086d8f71f74e241257f9460bf9b9dd01e7c8f6a7",
+        "u4": "440123f38e53248a51a5a96c25f4f593cbdce5241c785f1ba8982d271c156104",
+        "w4": "a635495c9edbc6a9a9788452be62d0904fd4af90c1ab9098e06b6121a9060a8d",
+        "k4": "ee965fe0639ace77b5ea51be718d18f01228f2d41b84c08474104ef97b279979",
+        "r4": "06e502ff5bd5fdf50738cf88f120b3238a6cb5eed8a936fe6b3024197ad01a5f",
+        "h5": "50fe9e1f76db6f0379983d2616b9c1482b12dfed1118e495077940a7000902a6",
+        "g5": "0e99eaa44779a21f29a0287f0431ff781301968db7263c8d7c1945c999617a64",
+        "h6": "236be47a1b36833f5bf495bc8ab4fa939f3b264a6d7a511cf43f761e1b853e37"
+      },
+      "3": {
+        "anchor_proj.weight": "042201dc5f5b0d14d3a0d2e443d7c0286010aa5ecf54332f87183f1d99e4d736",
+        "anchor_proj.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "layers.0.norm1.weight": "893a106828fbdb9521e1d868c985aab7ad2ae2f606edc55329265a5e7676006c",
+        "layers.0.norm1.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "layers.0.qkv.weight": "cc76af776ce80d6466546816064cbc58fbb372ea9c265d0ddf67a640eb84af4e",
+        "layers.0.qkv.bias": "e80232b4d18d0bb7e794be263ba937626f383f9917d4b8a737ba893a8f752293",
+        "layers.0.out_proj.weight": "6251930844ee451a62437a192dade520cfe99b9943dc37baa99da0fd1f88c6c2",
+        "layers.0.out_proj.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "layers.0.norm2.weight": "893a106828fbdb9521e1d868c985aab7ad2ae2f606edc55329265a5e7676006c",
+        "layers.0.norm2.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "layers.0.ffn.0.weight": "29567d72617fe13b0752d6fa047413f2b6684d4c5b6c7fbb089b8dce696f8a31",
+        "layers.0.ffn.0.bias": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+        "layers.0.ffn.2.weight": "f4030d9a1dcce9d16e40f270b9a20be4a370ecaf28f3a85e36926b09cfbcbd86",
+        "layers.0.ffn.2.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "anchor": "3302868ff04367f5bf62a8950eb6fc93d44c3500936d5660de0fdaeed8819864",
+        "h0": "3302868ff04367f5bf62a8950eb6fc93d44c3500936d5660de0fdaeed8819864",
+        "g0": "1d144d7af7fccca2e8650620e4b5f3f5ecd3f3c539ffe687aa301fb51853ca59",
+        "u0": "5440f99006d56b75837ec18592b1ef2c2f440a6e2513ed7ae8bed07631434414",
+        "w0": "227faa949c8daa04ce7a980309fa323dafb535524faef514fed12f7eb018fc69",
+        "k0": "e90132246db02c3d494f91066c1cd828799bc92ef59538c8b61b83b150287b88",
+        "r0": "5b65b4e090ee6c63766219013bb40f7ea47997a5a0b276c33015216ea292bbc1",
+        "h1": "4e52c445293b9fcfc370f13131d095b13ff134f0e46701a99d4c304a5ee52875",
+        "g1": "1ae0d41eb3144405f4b786d115828868ead5c37b5dedefeef6a5f057aa65a984",
+        "u1": "36fbfec2e7bdfcdb0dfd6027f1fcf444411954d07273a8ca8b23a281a8587aaa",
+        "w1": "cfea6fc81772f523ff5575105e3b8e872dd6ee67317c4d383ad99a19ed211d30",
+        "k1": "09421aab2f3c1ea584f459e31aa7ea96ff4ac0a588728f550ecc93a4393d3ed9",
+        "r1": "8f1945f41133a380ed8882fa8f9b6de75fe2da1728cde3218bb59a0eb158fe41",
+        "h2": "121cdd3739b3ad421b45ee322894a8dd0d18e92c21d76c2f6a4cb21d65e1d818",
+        "g2": "c4ba811d04e2d5c4a5eefe5d32c4273d4c7f835d3a05aea097a4e43b7708808b",
+        "u2": "2da6bc980d2223887b6456830c8b4573ccf471a3ec9c1fe8c49bc5b88dc8bb67",
+        "w2": "ee6bb796530c99acf4aa415c4680e2f80ca002e495a0d0bc2ce195ded3557a70",
+        "k2": "4cf54e6ab8d09d96ccb2f7941d1a30355db1c1d57a695581924875bb3db69021",
+        "r2": "abd3b1f38fc7c4fc1060dd759d31def230ad6ddf726a2d15e1351a3832b9f1c5",
+        "h3": "475ba3fde597c3a16ba91b1de19316590538c3f8af0835236fea8eaba24fc1fb",
+        "g3": "f69d3c159299f981f76b453d9435c60f171c0aacdff8c26d0e11147994742c03",
+        "u3": "fb5b5708550d6bbacfb650fb7f30075f12d5b000b78ef422e43e8ae0a5589c68",
+        "w3": "553499d17460b482d43e3192703be754a992899de1e32ee0c8f97d33e9902631",
+        "k3": "28f6084d53ab1b1474e80a312eb9dcf445318f775e99caac83c2fb0fcf4a40f2",
+        "r3": "febc66f0aa587fa731f62fcad1e6af9f2b27f7c16da9997a6418ecb59b1f0a88",
+        "h4": "7eb102e92c47af6f215c31f6bba98d5a1a0e23ffd45d84f69f4d85e3e215f94f",
+        "g4": "5ecaa2b71fbc4b59bc9bba45adb610b3b49e83f26887edaf9f232b10ca67ec43",
+        "u4": "638b19996a6285f507ad7ef0259123536c793eece79c7be84cb2c026906d6a86",
+        "w4": "4e3cb7b5494342ae954e28d3db825f3008b898595e81c1cefa774f9cad40b594",
+        "k4": "016669ce885e9716cc3a9b5beb10f38c5f02857e2c0b527f01a09e253d1515b7",
+        "r4": "134788b71c122a90396ee1db4c14dec07c4d6d308f61b5fc12d686738a2da610",
+        "h5": "a1fb3fa33d394548315c25fc1fc1959a3d9765d75c95df90969b39b4c4490798",
+        "g5": "8f5b75e29ad2ef9c69d81d36e1d0afd479bfbc091cb9f53fdac63e121f69f042",
+        "h6": "650cfe713c56da4ca50466f50e3dca4f0a1ff417f7c65b3110b33d12ab0bd737"
+      }
+    },
+    "threads": 4
+  },
+  "runs": {
+    "first": {
+      "host": "Apple M4 Pro",
+      "macos": "15.6",
+      "mlx": "0.32.4",
+      "numpy": "2.6.0",
+      "python": "3.12.14",
+      "clock": "perf_counter_ns",
+      "load": [
+        [
+          2.00341796875,
+          3.3017578125,
+          4.71484375
+        ],
+        [
+          2.00341796875,
+          3.3017578125,
+          4.71484375
+        ],
+        [
+          2.1630859375,
+          3.31298828125,
+          4.71044921875
+        ],
+        [
+          2.55029296875,
+          3.3740234375,
+          4.7236328125
+        ]
+      ]
+    },
+    "repeat": {
+      "host": "Apple M4 Pro",
+      "macos": "15.6",
+      "mlx": "0.32.4",
+      "numpy": "2.6.0",
+      "python": "3.12.14",
+      "clock": "perf_counter_ns",
+      "load": [
+        [
+          3.0126953125,
+          3.3720703125,
+          4.53564453125
+        ],
+        [
+          3.0126953125,
+          3.3720703125,
+          4.53564453125
+        ],
+        [
+          3.01123046875,
+          3.36572265625,
+          4.5263671875
+        ],
+        [
+          3.01025390625,
+          3.359375,
+          4.51708984375
+        ]
+      ]
+    },
+    "clean1": {
+      "host": "Apple M4 Pro",
+      "macos": "15.6",
+      "mlx": "0.32.4",
+      "numpy": "2.6.0",
+      "python": "3.12.14",
+      "clock": "perf_counter_ns",
+      "load": [
+        [
+          5.95263671875,
+          4.544921875,
+          4.5751953125
+        ],
+        [
+          5.95263671875,
+          4.544921875,
+          4.5751953125
+        ],
+        [
+          6.013671875,
+          4.60791015625,
+          4.59716796875
+        ],
+        [
+          6.013671875,
+          4.60791015625,
+          4.59716796875
+        ]
+      ]
+    },
+    "clean2": {
+      "host": "Apple M4 Pro",
+      "macos": "15.6",
+      "mlx": "0.32.4",
+      "numpy": "2.6.0",
+      "python": "3.12.14",
+      "clock": "perf_counter_ns",
+      "load": [
+        [
+          6.013671875,
+          4.60791015625,
+          4.59716796875
+        ],
+        [
+          5.61181640625,
+          4.5478515625,
+          4.57568359375
+        ],
+        [
+          5.61181640625,
+          4.5478515625,
+          4.57568359375
+        ],
+        [
+          6.443359375,
+          4.73779296875,
+          4.642578125
+        ]
+      ]
+    }
+  }
+}
