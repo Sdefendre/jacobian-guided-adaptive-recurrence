@@ -143,9 +143,8 @@ document.querySelector('#rules tbody').innerHTML=tests.map(([k,n,t])=>'<tr><td>'
 const rows=Object.values(study.sessions).flatMap(s=>s.rows);
 const nat=rows.filter(r=>study.main.includes(r.batch));
 const n=nat.filter(r=>r.within.floor128).length;
-const match=nat.filter(r=>!r.within.floor128&&r.matched.floor128).length;
 const tile=(label,big,small)=>'<div><span class="micro">'+label+'</span><strong>'+big+'</strong><p>'+small+'</p></div>';
-$('banner').innerHTML=tile('Natural',n+'/'+nat.length,'Within 10%')+tile('Misses',match+'/'+(nat.length-n),'Same routing')+tile('Fresh grids',(2*(2048*Object.keys(study.mixes).length+128)).toLocaleString('en-US'),'Across sessions')+'<div id="load"><span class="micro">Primary target</span><strong>'+(decisions.confirmed.floor128?'Confirmed':'Unconfirmed')+'</strong><p>All '+nat.length+' pairs required</p></div>';
+$('banner').innerHTML=tile('Natural',n+'/'+nat.length,'Within 10%')+tile('Repeats',nat.filter(r=>10*r.twice_ns.floorrepeat<=11*Math.min(r.twice_ns.flexrepeat,r.twice_ns.fixedrepeat)).length+'/'+nat.length,'Within 10%')+tile('Fresh grids',(2*(2048*Object.keys(study.mixes).length+128)).toLocaleString('en-US'),'Across sessions')+'<div id="load"><span class="micro">Primary target</span><strong>'+(decisions.confirmed.floor128?'Confirmed':'Unconfirmed')+'</strong><p>All '+nat.length+' pairs required</p></div>';
 $('status').textContent=Object.entries(study.sessions).map(([name,s])=>name[0].toUpperCase()+name.slice(1)+' session · '+(s.quality.clean?'clean':'flagged')+' · '+s.quality.gaps.length+' timing gaps').join('   /   ')+(decisions.clean?'':'. Timing flags prevent confirmation.');
 $('status').className=decisions.clean?'clean':'';
 let selected='';

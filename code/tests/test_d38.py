@@ -139,3 +139,76 @@ class ProtocolTests(unittest.TestCase):
         self.assertFalse(quality(samples, blocks)["clean"])
         blocks[-1]["elapsed_wall_ns"] += 6_000_000_000
         self.assertEqual(quality(samples, blocks)["gaps"][0]["index"], 447)
+
+
+@unittest.skipIf(torch is None, "requires NumPy and PyTorch")
+class ReplayTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from scripts.d38 import report
+        from scripts.d38.data import exclusions
+
+        _, seen = exclusions()
+
+        def inputs():
+            for i, data in enumerate(report.regenerate(seen)):
+                if i == 0:
+                    cls.x = data[2]["Q127-512a"][0][0]
+                    cls.labels = data[3]["Q127-512a"]
+                yield data
+
+        cls.study = report.audit(inputs())
+        cls.size = len(seen)
+
+    def test_full_replay(self):
+        from scripts.d38 import report
+        from scripts.d38.design import ROOT
+
+        self.assertEqual(self.size, 1653120)
+        for name, data in self.study["sessions"].items():
+            self.assertEqual(data["calls"], 64512)
+            self.assertEqual(data["predictions"], 64512 * 2176)
+            self.assertEqual(len(data["rows"]), 448)
+            s = report.session_summary(name, data)
+            self.assertEqual(s["main"]["n"], 96)
+            self.assertEqual(s["q127l640"]["n"], 64)
+            self.assertEqual(s["q127l640"]["changed"], 64)
+            self.assertEqual(s["q128l640"]["changed"], 0)
+            for r in data["rows"]:
+                q, l_count = r["eligible"], r["broad"]
+                n = min(q // 64 * 64, 512)
+                if not q:
+                    n = 256 if l_count >= 1024 else 192 if l_count >= 896 else 0
+                if 0 < q < 256 and l_count >= 768:
+                    n = 256
+                applies = 64 <= q < 128 and 640 <= l_count < 768
+                self.assertEqual(r["quota"]["direct256"], n)
+                self.assertEqual(r["quota"]["floor128"], 128 if applies else n)
+                self.assertEqual(r["changed"], applies)
+                self.assertEqual(r["quota"]["fixed64"], 64)
+                self.assertEqual(r["quota"]["fixedaxes"], 256)
+        for filename, body in report.artifacts(self.study).items():
+            self.assertEqual(body.encode(), (ROOT / filename).read_bytes(), filename)
+
+    def test_floor_repeat_must_match(self):
+        from scripts.d38.design import ROOT
+        from scripts.d38.measure import check_trials
+        from copy import deepcopy
+        import json
+
+        doc = json.loads((ROOT / "first.json").read_bytes())
+        b = next(b for b in doc["blocks"] if b["batch"] == "Q127-512a")
+        groups, _, _, _ = assignments(self.x)
+        for key in ("order", "finish", "count", "columns"):
+            rows = deepcopy(b["trials"])
+            t = rows["floorrepeat"]
+            if key == "order":
+                t["gpu_small"]["order"] = "changed"
+            if key == "finish":
+                t["finish_ns"][0][0] = 0
+            if key == "count":
+                t["wall_ns"].pop()
+            if key == "columns":
+                t["sides"][0]["columns"] += 1
+            with self.assertRaises(ValueError):
+                check_trials(rows, b["refs"], groups, self.labels)
