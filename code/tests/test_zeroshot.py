@@ -31,6 +31,99 @@ class TestZeroShotPurePython(unittest.TestCase):
         self.assertEqual(stopping_steps_pure_python(scores, 0.85), [1, 3, 2])
         self.assertEqual(stopping_steps_pure_python(scores, 0.05), [4, 4, 4])
 
+    def test_stopping_steps_respects_probe_cadence(self) -> None:
+        # T=6, cadence m=2 probes only 0-indexed steps {0, 2, 4} (1-indexed {1, 3, 5}); step 6 is forced.
+        scores = [
+            [1.0, 0.1, 0.8, 0.1, 0.8, 0.1],   # hits only unprobed even steps -> forced to 6
+            [1.0, 0.1, 0.2, 0.1, 0.2, 0.1],   # skips unprobed step 2, halts at probed step 3
+            [0.2, 0.9, 0.9, 0.9, 0.9, 0.9],   # halts at probed step 1
+            [float("inf")] * 6,               # +inf forbids early exit even at tau=+inf
+        ]
+        self.assertEqual(stopping_steps_pure_python(scores, 0.3, probe_cadence=2), [6, 3, 1, 6])
+        self.assertEqual(stopping_steps_pure_python(scores, float("inf"), probe_cadence=2), [1, 1, 1, 6])
+
+        # Equivalence to forward-filling the last probed score across unprobed steps (Algorithm 1)
+        for tau in (0.05, 0.2, 0.5, 0.9, 1.5):
+            ff = []
+            for row in scores:
+                filled = list(row)
+                for idx in range(len(row) - 1):
+                    if idx % 2 != 0:
+                        filled[idx] = filled[idx - 1]
+                ff.append(filled)
+            self.assertEqual(
+                stopping_steps_pure_python(scores, tau, probe_cadence=2),
+                stopping_steps_pure_python(ff, tau, probe_cadence=1),
+            )
+
+    def test_select_frontier_curve_flags_missing_corrected_sparse_curve(self) -> None:
+        from scripts.analyze_track_a_zeroshot import _select_frontier_curve
+
+        new_entry = {
+            "probe_cadence": 1,
+            "curve": [{"mean_core_passes": 2.0, "metric": 0.3}],
+            "curve_m2": [{"mean_core_passes": 2.0, "metric": 0.3}, {"mean_core_passes": 5.0, "metric": 0.9}],
+        }
+        curve, xk = _select_frontier_curve(new_entry, "mean_core_passes_m2")
+        self.assertEqual(xk, "mean_core_passes")
+        self.assertEqual(curve, new_entry["curve_m2"])
+
+        # Probe-free rules (fixed_step) run no probe passes, so their dense curve is already m=2
+        static_entry = {"probe_cadence": 0, "curve": [{"mean_core_passes_m2": 3.0, "metric": 0.8}]}
+        curve_static, xk_static = _select_frontier_curve(static_entry, "mean_core_passes_m2")
+        self.assertEqual(xk_static, "mean_core_passes_m2")
+        self.assertEqual(curve_static, static_entry["curve"])
+
+        # A probing rule recorded before the fix must be flagged, never read off the dense curve
+        legacy_entry = {"probe_cadence": 1, "curve": [{"mean_core_passes_m2": 3.0, "metric": 0.8}]}
+        with self.assertRaisesRegex(ValueError, "carries no 'curve_m2'"):
+            _select_frontier_curve(legacy_entry, "mean_core_passes_m2")
+        # The step-matched frontier is unaffected and still reads the dense curve
+        self.assertEqual(_select_frontier_curve(legacy_entry, "mean_steps"), (legacy_entry["curve"], "mean_steps"))
+
+    def test_require_sparse_cadence_curves_rejects_legacy_and_mixed_rows(self) -> None:
+        from jgar.zeroshot import require_sparse_cadence_curves
+
+        def _row(seed: int, corrected: bool, split: str = "id_rules") -> dict:
+            probe = {"probe_cadence": 1, "curve": [{"mean_core_passes": 2.0, "metric": 0.5}]}
+            if corrected:
+                probe["curve_m2"] = probe["curve"]
+            return {
+                "seed": seed,
+                split: {"fixed_step": {"probe_cadence": 0, "curve": []}, "kappa_g": probe},
+            }
+
+        require_sparse_cadence_curves("fresh.json", [_row(0, True), _row(1, True, "rules")])
+        with self.assertRaisesRegex(ValueError, r"legacy\.json: seed 0 .*id_rules\.kappa_g"):
+            require_sparse_cadence_curves("legacy.json", [_row(0, False)])
+        with self.assertRaisesRegex(ValueError, r"mixed\.json: seed 1 .*rules\.kappa_g"):
+            require_sparse_cadence_curves("mixed.json", [_row(0, True), _row(1, False, "rules")])
+
+    def test_analyze_track_a_refuses_rows_predating_the_sparse_cadence_fix(self) -> None:
+        import json
+        import tempfile
+        from pathlib import Path
+
+        from scripts.analyze_track_a_zeroshot import main
+
+        legacy = [{"seed": 0, "id_rules": {"kappa_g": {"probe_cadence": 1, "curve": []}}}]
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            (out / "maze.json").write_text(json.dumps(legacy))
+            (out / "lm.json").write_text(json.dumps([]))
+            argv = [
+                "--maze-json", str(out / "maze.json"),
+                "--lm-json", str(out / "lm.json"),
+                "--out-md", str(out / "report.md"),
+                "--out-fig", str(out / "fig.png"),
+                "--out-tests-json", str(out / "tests.json"),
+            ]
+            with self.assertRaisesRegex(ValueError, r"seed 0 .*id_rules\.kappa_g"):
+                main(argv)
+            # Nothing may be written from stale results
+            self.assertFalse((out / "tests.json").exists())
+            self.assertFalse((out / "report.md").exists())
+
     def test_effective_core_passes_accounting(self) -> None:
         # No probe (cadence=0): cost equals executed step
         self.assertEqual(effective_core_passes_for_step(1, 8, probe_cadence=0), 1.0)
@@ -154,6 +247,61 @@ class TestZeroShotPyTorch(unittest.TestCase):
             self.assertAlmostEqual(pt["metric"], exp_val, places=5)
             self.assertAlmostEqual(pt["mean_core_passes"], exp_passes, places=5)
 
+    def test_sparse_cadence_masks_unprobed_steps_and_matches_hand_auc(self) -> None:
+        from jgar.zeroshot import evaluate_rule_pareto_curve
+
+        # Monotonically decreasing scores with concave step quality on T=6.
+        # Under m=2 (probed t in {0,2,4}, forced t=5), legal stops are {1,3,5,6} (passes {2,5,8,9}).
+        # Over [2, 5] passes, items transition directly from (2, 0.3) to (5, 0.9), so exact AUC is 0.60
+        # (not 0.75 from illegally halting at unprobed step 2 with metric 0.8 and 3 passes).
+        scores = torch.tensor(
+            [
+                [1.0, 0.6, 0.4, 0.2, 0.1, 0.05],
+                [1.2, 0.8, 0.5, 0.3, 0.15, 0.08],
+            ],
+            dtype=torch.float64,
+        )
+        vals = torch.tensor([[0.3, 0.8, 0.9, 0.95, 0.98, 1.0]] * 2, dtype=torch.float64)
+
+        res_m1 = evaluate_rule_pareto_curve(scores, vals, probe_cadence=1, target_budgets=(3.0,), auc_range=(2.0, 5.0))
+        res_m2 = evaluate_rule_pareto_curve(scores, vals, probe_cadence=2, target_budgets=(3.0,), auc_range=(2.0, 5.0))
+
+        self.assertAlmostEqual(res_m2["auc_core_passes"], 0.6, places=6)
+        self.assertAlmostEqual(res_m1["auc_core_passes_m2"], 0.6, places=6)
+        self.assertAlmostEqual(res_m1["at_budget"]["3.0"]["metric_at_core_passes_m2"], 0.5, places=6)
+        self.assertAlmostEqual(res_m2["at_budget"]["3.0"]["metric_at_core_passes"], 0.5, places=6)
+
+        # Every point on curve_m2 and res_m2["curve"] matches pure-Python cadence-2 stopping
+        # and obeys the T=6 cadence-2 convex-hull lower bound p >= 2 + (7/5)*(s - 1).
+        scores_py = scores.tolist()
+        vals_py = vals.tolist()
+        for curve in (res_m2["curve"], res_m1["curve_m2"]):
+            self.assertGreater(len(curve), 0)
+            for pt in curve:
+                st = stopping_steps_pure_python(scores_py, pt["threshold"], probe_cadence=2)
+                self.assertTrue(all(s in (1, 3, 5, 6) for s in st), st)
+                exp_steps = sum(st) / len(st)
+                exp_passes = sum(effective_core_passes_for_step(s, 6, probe_cadence=2) for s in st) / len(st)
+                exp_val = sum(vals_py[i][s - 1] for i, s in enumerate(st)) / len(st)
+                self.assertAlmostEqual(pt["mean_steps"], exp_steps, places=5)
+                self.assertAlmostEqual(pt["mean_core_passes"], exp_passes, places=5)
+                self.assertAlmostEqual(pt["metric"], exp_val, places=5)
+                self.assertGreaterEqual(pt["mean_core_passes"], 2.0 + 1.4 * (pt["mean_steps"] - 1.0) - 1e-6)
+
+        # Cadence m=3 on T=8 allows stops only at {1, 4, 7, 8} (probed t in {0, 3, 6}).
+        s8 = torch.linspace(1.0, 0.1, 8, dtype=torch.float64).repeat(3, 1)
+        v8 = torch.linspace(0.2, 0.9, 8, dtype=torch.float64).repeat(3, 1)
+        res_m3 = evaluate_rule_pareto_curve(s8, v8, probe_cadence=3, target_budgets=(4.0,), auc_range=(2.0, 6.0))
+        for pt in res_m3["curve"]:
+            st = stopping_steps_pure_python(s8.tolist(), pt["threshold"], probe_cadence=3)
+            self.assertTrue(all(s in (1, 4, 7, 8) for s in st), st)
+            self.assertAlmostEqual(pt["mean_steps"], sum(st) / len(st), places=5)
+
+        # All-+inf scores must never halt early even when threshold grid contains +inf.
+        inf_scores = torch.full((2, 6), float("inf"), dtype=torch.float64)
+        res_inf = evaluate_rule_pareto_curve(inf_scores, vals, probe_cadence=2, auc_range=(2.0, 5.0))
+        self.assertTrue(all(pt["mean_steps"] == 6.0 for pt in res_inf["curve"]))
+
     def test_maze_anytime_and_traces_smoke(self) -> None:
         from jgar.zeroshot import collect_maze_step_traces, train_anytime_maze_backbone
 
@@ -225,6 +373,54 @@ class TestZeroShotPyTorch(unittest.TestCase):
             self.assertEqual(len(load_resumable(path, {"max_steps": 8, "epochs": 25})), 1)
             with self.assertRaisesRegex(ValueError, "max_steps: saved 8, requested 6"):
                 load_resumable(path, {"max_steps": 6})
+
+    def test_track_a_resume_rejects_rows_predating_the_sparse_cadence_fix(self) -> None:
+        import json
+        import tempfile
+        from pathlib import Path
+
+        from scripts.run_track_a_zeroshot import load_resumable
+
+        corrected = {"probe_cadence": 1, "curve": [], "curve_m2": []}
+        legacy = {"probe_cadence": 1, "curve": []}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "maze.json"
+            path.write_text(json.dumps([{"seed": 0, "max_steps": 8, "id_rules": {"kappa_g": corrected}}]))
+            self.assertEqual(len(load_resumable(path, {"max_steps": 8})), 1)
+
+            # Mixed file: seed 0 was swept with the fix, seed 1 before it
+            path.write_text(
+                json.dumps(
+                    [
+                        {"seed": 0, "max_steps": 8, "id_rules": {"kappa_g": corrected}},
+                        {"seed": 1, "max_steps": 8, "ood_rules": {"kappa_g": legacy}},
+                    ]
+                )
+            )
+            with self.assertRaisesRegex(ValueError, r"Cannot resume .*seed 1 .*ood_rules\.kappa_g"):
+                load_resumable(path, {"max_steps": 8})
+
+    def test_no_probe_threshold_grid_keeps_first_and_last_step_endpoints(self) -> None:
+        from jgar.zeroshot import _build_threshold_grid
+
+        # `logit_kl` has no previous distribution at step 1, so its whole first column is +inf.
+        scores = torch.tensor(
+            [[float("inf"), 0.5, 0.25], [float("inf"), 0.4, 0.2]],
+            dtype=torch.float64,
+        )
+        unmasked = _build_threshold_grid(scores, num_quantiles=3)
+        masked = _build_threshold_grid(scores, num_quantiles=3, masked_columns=True)
+
+        def _holds(grid: list, value: float) -> bool:
+            return any(abs(g - value) < 1e-9 for g in grid)
+
+        # Step-2 quantiles (median 0.45) enter only for sparse sweeps, whose mask blanks columns
+        self.assertFalse(_holds(unmasked, 0.45))
+        self.assertTrue(_holds(masked, 0.45))
+        # Both keep the global quantiles and the final-step endpoint quantiles
+        for value in (0.2, 0.5, 0.225):
+            self.assertTrue(_holds(unmasked, value))
+            self.assertTrue(_holds(masked, value))
 
     def test_lm_anytime_and_causal_state_freeze_identity(self) -> None:
         from jgar.zeroshot import (

@@ -35,14 +35,26 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 # ---------------------------------------------------------------------------
 
 
-def stopping_steps_pure_python(scores: Sequence[Sequence[float]], threshold: float) -> List[int]:
-    """Return 1-indexed stopping step per item: first t with score <= threshold, else T."""
+def stopping_steps_pure_python(
+    scores: Sequence[Sequence[float]],
+    threshold: float,
+    probe_cadence: int = 0,
+) -> List[int]:
+    """Return 1-indexed stopping step per item: first probed t with score <= threshold, else T.
+
+    When ``probe_cadence > 1``, probes execute only on 0-indexed steps ``t % probe_cadence == 0``
+    for ``t < T - 1`` (stopping at the final step ``T - 1`` is forced without a probe), so
+    unprobed intermediate steps cannot trigger an early exit. Scores of ``+inf`` always forbid
+    early halting even if ``threshold == +inf``.
+    """
     steps: List[int] = []
     for row in scores:
         t_max = len(row)
         chosen = t_max
         for idx, val in enumerate(row):
-            if val <= threshold:
+            if probe_cadence > 1 and idx < t_max - 1 and (idx % probe_cadence) != 0:
+                continue
+            if val < float("inf") and val <= threshold:
                 chosen = idx + 1
                 break
         steps.append(chosen)
@@ -65,6 +77,55 @@ def effective_core_passes_for_step(step: int, max_steps: int, probe_cadence: int
     probed_steps = min(step, max_steps - 1)
     n_probes = (probed_steps + probe_cadence - 1) // probe_cadence if probed_steps > 0 else 0
     return float(step + n_probes)
+
+
+# Key under which `evaluate_rule_pareto_curve` stores the cadence-2 frontier swept with halting
+# restricted to probed steps. Rows written before that sweep existed carry only the dense
+# every-step `mean_core_passes_m2` columns it replaced.
+SPARSE_CADENCE_CURVE_KEY = "curve_m2"
+RULE_SPLIT_KEYS: Tuple[str, ...] = ("id_rules", "ood_rules", "rules")
+
+
+def _legacy_sparse_cadence_rules(
+    row: Dict[str, object],
+    split_keys: Sequence[str] = RULE_SPLIT_KEYS,
+) -> List[str]:
+    """Return `split.rule` paths in one result row that predate the sparse-cadence halting fix.
+
+    A probing rule (`probe_cadence >= 1`) must carry `SPARSE_CADENCE_CURVE_KEY`; without it the
+    only cadence-2 numbers on hand are the dense-sweep ones that halt on unprobed steps.
+    """
+    stale: List[str] = []
+    for split in split_keys:
+        rules = row.get(split)
+        if not isinstance(rules, dict):
+            continue
+        for name in sorted(rules):
+            entry = rules[name]
+            if not isinstance(entry, dict):
+                continue
+            if (entry.get("probe_cadence") or 0) >= 1 and SPARSE_CADENCE_CURVE_KEY not in entry:
+                stale.append(f"{split}.{name}")
+    return stale
+
+
+def require_sparse_cadence_curves(
+    label: str,
+    rows: Sequence[Dict[str, object]],
+    split_keys: Sequence[str] = RULE_SPLIT_KEYS,
+) -> None:
+    """Refuse result rows that predate the sparse-cadence halting fix, whether legacy or mixed.
+
+    Raises ValueError naming the first offending seed and its rules, so stale m=2 numbers are
+    never counted as finished work nor re-reported from the dense curve.
+    """
+    for row in rows:
+        stale = _legacy_sparse_cadence_rules(row, split_keys)
+        if stale:
+            raise ValueError(
+                f"{label}: seed {row.get('seed')} predates the sparse-cadence stopping fix "
+                f"({', '.join(stale)} carry no '{SPARSE_CADENCE_CURVE_KEY}'); re-run these seeds"
+            )
 
 
 def _deduplicate_sorted_curve(
@@ -188,8 +249,31 @@ try:
             return 0.0
         return num / (dx * dy)
 
-    def _build_threshold_grid(scores: Tensor, num_quantiles: int = 100) -> List[float]:
-        """Build a dense sorted threshold grid spanning all achievable budgets."""
+    def _mask_unprobed_scores(scores: Tensor, probe_cadence: int) -> Tensor:
+        """Mask unprobed steps to +inf when `probe_cadence > 1`."""
+        t_max = scores.shape[1]
+        if probe_cadence <= 1 or t_max <= 1:
+            return scores
+        unprobed = [t for t in range(t_max) if t == t_max - 1 or (t % probe_cadence) != 0]
+        if not unprobed:
+            return scores
+        masked = scores.clone()
+        masked[:, unprobed] = float("inf")
+        return masked
+
+    def _build_threshold_grid(
+        scores: Tensor,
+        num_quantiles: int = 100,
+        masked_columns: bool = False,
+    ) -> List[float]:
+        """Build a dense sorted threshold grid spanning all achievable budgets.
+
+        `masked_columns` is set only for sparse-cadence sweeps, where `_mask_unprobed_scores`
+        blanks whole columns and the endpoint quantiles must come from the outermost columns that
+        still hold finite scores. Unmasked (no-probe and cadence m=1) sweeps keep the first and
+        last step as endpoints, so their grids are unchanged for rules that are +inf at step 1
+        (`logit_kl`) or at the final step.
+        """
         flat = scores.reshape(-1)
         finite = flat[torch.isfinite(flat)]
         if finite.numel() == 0:
@@ -203,9 +287,14 @@ try:
         qs = torch.linspace(0.0, 1.0, steps=num_quantiles, dtype=torch.float64)
         q_vals = torch.quantile(finite_sub.to(torch.float64), qs).tolist()
 
-        # Also add per-step quantiles of step 0 and final step so endpoints resolve smoothly
+        # Also add per-step quantiles of the first and last active steps so endpoints resolve smoothly
+        if masked_columns:
+            finite_cols = [c for c in range(scores.shape[1]) if torch.isfinite(scores[:, c]).any().item()]
+            extra_cols = sorted({finite_cols[0], finite_cols[-1]}) if finite_cols else []
+        else:
+            extra_cols = [0, scores.shape[1] - 1]
         extra: List[float] = []
-        for col_idx in (0, scores.shape[1] - 1):
+        for col_idx in extra_cols:
             col = scores[:, col_idx]
             col_fin = col[torch.isfinite(col)]
             if col_fin.numel() > 0:
@@ -239,7 +328,8 @@ try:
             difficulty: Optional per-item ground-truth difficulty Tensor of shape (N,)
                 (BFS depth d*(x) on Maze, or final-step surprisal on LM).
             probe_cadence: 0 if zero extra probe passes; m >= 1 if direct-G FD probe runs
-                every m steps (never on the forced final step T).
+                every m steps (never on the forced final step T). When m > 1, unprobed steps
+                cannot trigger early halting.
             target_budgets: Target mean-step budgets T* at which to evaluate interpolated
                 metric and difficulty Spearman correlation.
             auc_range: (T_low, T_high) range for normalized trapezoidal AUC.
@@ -255,48 +345,47 @@ try:
         item_idx = torch.arange(n_items, dtype=torch.int64)
         t_fill = torch.full((n_items, t_max), t_max, dtype=torch.int64)
 
-        # Lookup table: effective core passes for each stopping step 1..T_max
-        pass_lut = torch.tensor(
-            [effective_core_passes_for_step(s, t_max, probe_cadence=probe_cadence) for s in range(1, t_max + 1)],
-            dtype=torch.float64,
-        )
-        pass_lut_m2 = torch.tensor(
-            [
-                effective_core_passes_for_step(s, t_max, probe_cadence=(2 if probe_cadence > 0 else 0))
-                for s in range(1, t_max + 1)
-            ],
-            dtype=torch.float64,
-        )
+        def _sweep(cadence: int, track_budgets: Sequence[float]) -> Tuple[List[Dict[str, float]], Dict[float, Tuple[float, float, Tensor]]]:
+            active_scores = _mask_unprobed_scores(scores_cpu, cadence)
+            pass_lut = torch.tensor(
+                [effective_core_passes_for_step(s, t_max, probe_cadence=cadence) for s in range(1, t_max + 1)],
+                dtype=torch.float64,
+            )
+            pts: List[Dict[str, float]] = []
+            best: Dict[float, Tuple[float, float, Tensor]] = {}
+            for tau in _build_threshold_grid(
+                active_scores, num_quantiles=num_quantiles, masked_columns=cadence > 1
+            ):
+                hit = (active_scores < float("inf")) & (active_scores <= tau)
+                stop_steps = torch.where(hit, step_idx, t_fill).min(dim=1).values  # (N,) in [1..T]
+                stop_zero = stop_steps - 1
+                mean_steps = float(stop_steps.to(torch.float64).mean().item())
+                mean_passes = float(pass_lut[stop_zero].mean().item())
+                metric = float(vals_cpu[item_idx, stop_zero].mean().item())
 
-        thresholds = _build_threshold_grid(scores_cpu, num_quantiles=num_quantiles)
-        curve: List[Dict[str, float]] = []
-        best_threshold_per_budget: Dict[float, Tuple[float, float, Tensor]] = {}  # budget -> (|T-T*|, tau, stop_steps)
+                pt: Dict[str, float] = {
+                    "threshold": float(tau),
+                    "mean_steps": round(mean_steps, 6),
+                    "mean_core_passes": round(mean_passes, 6),
+                    "metric": round(metric, 6),
+                }
+                if sec_cpu is not None:
+                    pt["secondary_metric"] = round(float(sec_cpu[item_idx, stop_zero].mean().item()), 6)
+                pts.append(pt)
 
-        for tau in thresholds:
-            hit = scores_cpu <= tau
-            stop_steps = torch.where(hit, step_idx, t_fill).min(dim=1).values  # (N,) in [1..T]
-            stop_zero = stop_steps - 1
-            mean_steps = float(stop_steps.to(torch.float64).mean().item())
-            mean_passes = float(pass_lut[stop_zero].mean().item())
-            mean_passes_m2 = float(pass_lut_m2[stop_zero].mean().item())
-            metric = float(vals_cpu[item_idx, stop_zero].mean().item())
+                for b in track_budgets:
+                    err = abs(mean_steps - b)
+                    prev = best.get(b)
+                    if prev is None or err < prev[0]:
+                        best[b] = (err, float(tau), stop_steps)
+            return pts, best
 
-            pt: Dict[str, float] = {
-                "threshold": float(tau),
-                "mean_steps": round(mean_steps, 6),
-                "mean_core_passes": round(mean_passes, 6),
-                "mean_core_passes_m2": round(mean_passes_m2, 6),
-                "metric": round(metric, 6),
-            }
-            if sec_cpu is not None:
-                pt["secondary_metric"] = round(float(sec_cpu[item_idx, stop_zero].mean().item()), 6)
-            curve.append(pt)
-
-            for b in target_budgets:
-                err = abs(mean_steps - b)
-                prev = best_threshold_per_budget.get(b)
-                if prev is None or err < prev[0]:
-                    best_threshold_per_budget[b] = (err, float(tau), stop_steps)
+        curve, best_threshold_per_budget = _sweep(probe_cadence, target_budgets)
+        if probe_cadence <= 0 or probe_cadence == 2:
+            curve_m2 = curve
+        else:
+            # Sparse cadence m=2 must evaluate halting only on probed steps t % 2 == 0 (plus forced T)
+            curve_m2, _ = _sweep(2, ())
 
         # Interpolate primary metric & compute difficulty alignment at each target budget
         at_budget: Dict[str, Dict[str, Optional[float]]] = {}
@@ -310,7 +399,7 @@ try:
             )
             interp_passes = interpolate_frontier(curve, b, x_key="mean_steps", y_key="mean_core_passes")
             interp_flop_m = interpolate_frontier(curve, b, x_key="mean_core_passes", y_key="metric")
-            interp_flop_m2 = interpolate_frontier(curve, b, x_key="mean_core_passes_m2", y_key="metric")
+            interp_flop_m2 = interpolate_frontier(curve_m2, b, x_key="mean_core_passes", y_key="metric")
 
             rho = None
             closest_tau = None
@@ -339,16 +428,19 @@ try:
         auc_steps = compute_frontier_auc(curve, auc_range[0], auc_range[1], x_key="mean_steps", y_key="metric")
         auc_passes = compute_frontier_auc(curve, auc_range[0], auc_range[1], x_key="mean_core_passes", y_key="metric")
         auc_passes_m2 = compute_frontier_auc(
-            curve, auc_range[0], auc_range[1], x_key="mean_core_passes_m2", y_key="metric"
+            curve_m2, auc_range[0], auc_range[1], x_key="mean_core_passes", y_key="metric"
         )
 
-        # Downsample stored curve to ~45 evenly-spaced points along mean_steps for compact JSON
-        pts_sorted = sorted(curve, key=lambda p: p["mean_steps"])
-        if len(pts_sorted) > 48:
-            idxs = [round(i * (len(pts_sorted) - 1) / 47) for i in range(48)]
-            compact_curve = [pts_sorted[i] for i in sorted(set(idxs))]
-        else:
-            compact_curve = pts_sorted
+        # Downsample stored curves to ~48 evenly-spaced points for compact JSON
+        def _downsample(pts: List[Dict[str, float]], sort_key: str) -> List[Dict[str, float]]:
+            pts_sorted = sorted(pts, key=lambda p: p[sort_key])
+            if len(pts_sorted) > 48:
+                idxs = [round(i * (len(pts_sorted) - 1) / 47) for i in range(48)]
+                return [pts_sorted[i] for i in sorted(set(idxs))]
+            return pts_sorted
+
+        compact_curve = _downsample(curve, "mean_steps")
+        compact_curve_m2 = compact_curve if curve_m2 is curve else _downsample(curve_m2, "mean_core_passes")
 
         return {
             "probe_cadence": probe_cadence,
@@ -358,6 +450,7 @@ try:
             "auc_core_passes_m2": None if auc_passes_m2 is None else round(auc_passes_m2, 6),
             "at_budget": at_budget,
             "curve": compact_curve,
+            "curve_m2": compact_curve_m2,
         }
 
     def evaluate_fixed_step_curve(
